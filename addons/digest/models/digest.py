@@ -396,7 +396,10 @@ class DigestDigest(models.Model):
           concatenated with /odoo/action-{action}
         :rtype: dict
         """
-        return {}
+        return {
+            'kpi_res_users_connected': f"base.action_res_users?menu_id={self.env.ref('base.menu_administration').id}",
+            'kpi_mail_message_total': f"mail.action_discuss?menu_id={self.env.ref('mail.menu_root_discuss').id}",
+        }
 
     def _compute_preferences(self, company, user):
         """ Give an optional text for preferences, like a shortcut for configuration.
