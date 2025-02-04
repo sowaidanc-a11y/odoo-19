@@ -423,6 +423,16 @@ actual arch.
         return True
 
     def _check_xml(self):
+        # Force the constrainst of _check_recursive_inherit_id before because _check_xml cannot manage recursion issue
+        to_check = self.env.transaction.to_check
+        if (
+            self._name in to_check and
+            '_check_recursive_inherit_id' in to_check[self._name] and
+            not set(self._ids).isdisjoint(to_check[self._name]['_check_recursive_inherit_id'])
+        ):
+            records_to_check = self.browse(to_check[self._name].pop('_check_recursive_inherit_id'))
+            records_to_check._check_recursive_inherit_id()
+
         # Sanity checks: the view should not break anything upon rendering!
         # Any exception raised below will cause a transaction rollback.
         partial_validation = self.env.context.get('ir_ui_view_partial_validation')
@@ -539,9 +549,7 @@ actual arch.
                 raise ValidationError(_("Inherited view cannot have 'Groups' define on the record. Use 'groups' attributes inside the view definition"))
 
     @api.constrains('inherit_id')
-    def _check_000_inheritance(self):
-        # NOTE: constraints methods are check alphabetically. Always ensure this method will be
-        #       called before other constraint methods to avoid infinite loop in `_get_combined_arch`.
+    def _check_recursive_inherit_id(self):
         if self._has_cycle('inherit_id'):
             raise ValidationError(_('You cannot create recursive inherited views.'))
 
