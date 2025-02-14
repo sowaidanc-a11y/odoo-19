@@ -1,3 +1,4 @@
+import { HtmlViewer } from "@html_editor/components/html_viewer/html_viewer";
 import { HtmlField } from "@html_editor/fields/html_field";
 import { onWillStart } from "@odoo/owl";
 
@@ -6,9 +7,26 @@ import { RecordSelector } from "@web/core/record_selectors/record_selector";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
+class MailTemplatePreviewBodyHtmlViewer extends HtmlViewer {
+    updateIframeContent(content) {
+        super.updateIframeContent(content);
+        this.resizeIframe();
+    }
+
+    resizeIframe() {
+        const iframe = this.iframeRef.el;
+        // remove d-none before measuring height
+        iframe.classList.remove("d-none");
+        const height = Math.ceil(
+            iframe.contentDocument.querySelector("html").getBoundingClientRect().height
+        );
+        iframe.style.height = height + "px";
+    }
+}
 class MailTemplatePreviewBodyField extends HtmlField {
     static components = {
         ...super.components,
+        HtmlViewer: MailTemplatePreviewBodyHtmlViewer,
         RecordSelector,
         Pager,
     };
