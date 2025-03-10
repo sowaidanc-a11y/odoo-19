@@ -25,6 +25,7 @@
         'wizard/mrp_production_serial_numbers.xml',
         'views/mrp_views_menus.xml',
         'views/stock_move_views.xml',
+        'views/stock_move_line_views.xml',
         'views/mrp_workorder_views.xml',
         'views/mrp_workcenter_views.xml',
         'views/mrp_bom_views.xml',
@@ -38,7 +39,6 @@
         'views/stock_rule_views.xml',
         'views/mrp_unbuild_views.xml',
         'views/res_config_settings_views.xml',
-        'views/stock_scrap_views.xml',
         'wizard/stock_replenishment_info.xml',  # needs views/mrp_workcenter_views.xml to load first
         'report/report_deliveryslip.xml',
         'report/mrp_report_views_main.xml',

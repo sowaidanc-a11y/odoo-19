@@ -130,3 +130,25 @@ class StockMoveLine(models.Model):
             self.move_id.unbuild_id
             and not self.move_id.origin_returned_move_id.move_line_ids.lot_id
         ) or super()._exclude_requiring_lot()
+
+    def do_replenish(self, values=False):
+        self.ensure_one()
+        values = values or {}
+        if self.production_id and self.production_id.production_group_id:
+            values.update({
+                'production_group_id': self.production_id.production_group_id.id,
+            })
+        super().do_replenish(values)
+
+    def _prepare_scrap_move_vals(self):
+        self.ensure_one()
+        res = super()._prepare_scrap_move_vals()
+        res.update({
+            'production_id': False,
+            'raw_material_production_id': False,
+        })
+        if self.product_id in self.production_id.move_finished_ids.product_id:
+            res['production_id'] = self.production_id.id
+        else:
+            res['raw_material_production_id'] = self.production_id.id
+        return res

@@ -245,19 +245,18 @@ class TestWarehouseMrp(common.TestMrpCommon):
         location_id = production_3.move_raw_ids.filtered(lambda x: x.state not in ('done', 'cancel')) and production_3.location_src_id.id or production_3.location_dest_id.id,
 
         # Scrap Product Wood without lot to check assert raise ?.
-        scrap_id = self.env['stock.scrap'].with_context(active_model='mrp.production', active_id=production_3.id).create({'product_id': self.product_2.id, 'scrap_qty': 1.0, 'product_uom_id': self.product_2.uom_id.id, 'location_id': location_id, 'production_id': production_3.id})
+        scrap_move_line_id = self.env['stock.move.line'].with_context(active_model='mrp.production', active_id=production_3.id).create({'is_scrap': True, 'product_id': self.product_2.id, 'quantity': 1.0, 'product_uom_id': self.product_2.uom_id.id, 'location_id': location_id, 'location_dest_id': self.scrap_location.id, 'production_id': production_3.id, 'company_id': self.env.company.id})
         with self.assertRaises(UserError):
-            scrap_id.do_scrap()
+            scrap_move_line_id.do_scrap()
 
         # Scrap Product Wood with lot.
-        scrap_id = self.env['stock.scrap'].with_context(active_model='mrp.production', active_id=production_3.id).create({'product_id': self.product_2.id, 'scrap_qty': 1.0, 'product_uom_id': self.product_2.uom_id.id, 'location_id': location_id, 'lot_id': lot_product_2.id, 'production_id': production_3.id})
-        scrap_id.do_scrap()
-        scrap_move = scrap_id.move_ids[0]
+        scrap_move_line_id = self.env['stock.move.line'].with_context(active_model='mrp.production', active_id=production_3.id).create({'is_scrap': True, 'product_id': self.product_2.id, 'quantity': 1.0, 'product_uom_id': self.product_2.uom_id.id, 'location_id': location_id, 'location_dest_id': self.scrap_location.id, 'lot_id': lot_product_2.id, 'production_id': production_3.id, 'company_id': self.env.company.id})
+        scrap_move_line_id.do_scrap()
 
-        self.assertTrue(scrap_move.raw_material_production_id)
-        self.assertEqual(scrap_move.location_dest_usage, 'inventory')
-        self.assertEqual(scrap_move.location_dest_id, scrap_id.scrap_location_id)
-        self.assertEqual(scrap_move.price_unit, scrap_move.product_id.standard_price)
+        self.assertTrue(scrap_move_line_id.move_id.raw_material_production_id)
+        self.assertEqual(scrap_move_line_id.location_dest_id.usage, 'inventory')
+        self.assertTrue(scrap_move_line_id.is_scrap)
+        self.assertEqual(scrap_move_line_id.move_id.price_unit, scrap_move_line_id.product_id.standard_price)
 
         #Check scrap move is created for this production order.
         #TODO: should check with scrap objects link in between
@@ -598,13 +597,13 @@ class TestKitPicking(common.TestMrpCommon):
 
         delivery_form = Form(self.env['stock.picking'])
         delivery_form.picking_type_id = self.picking_type_in
-        with delivery_form.move_ids.new() as move:
+        with delivery_form.non_scrapped_move_ids.new() as move:
             move.product_id = bom_kit.product_id
             move.product_uom_qty = 4
-        with delivery_form.move_ids.new() as move:
+        with delivery_form.non_scrapped_move_ids.new() as move:
             move.product_id = not_kit_1
             move.product_uom_qty = 4
-        with delivery_form.move_ids.new() as move:
+        with delivery_form.non_scrapped_move_ids.new() as move:
             move.product_id = not_kit_2
             move.product_uom_qty = 3
         delivery = delivery_form.save()
@@ -625,41 +624,6 @@ class TestKitPicking(common.TestMrpCommon):
         aggregate_kit_values = delivery.move_line_ids._get_aggregated_product_quantities(kit_name=bom_kit.product_id.name)
         self.assertEqual(len(aggregate_kit_values.keys()), 2)
         self.assertTrue(all('Component' in val for val in aggregate_kit_values), 'Only kit products should be included')
-
-    def test_scrap_consu_kit_not_available(self):
-        """
-        Scrap a consumable kit with one product not available in stock
-        """
-        self._test_scrap_kit_not_available(False)
-
-    def test_scrap_storable_kit_not_available(self):
-        """
-        Scrap a storable kit with one product not available in stock
-        """
-        self._test_scrap_kit_not_available(True)
-
-    def _test_scrap_kit_not_available(self, storable):
-        bom = self.bom_4
-        bom.type = 'phantom'
-
-        kit = bom.product_id
-        component = bom.bom_line_ids.product_id
-        kit.is_storable = storable
-        component.is_storable = True
-
-        scrap = self.env['stock.scrap'].create({
-            'product_id': kit.id,
-            'product_uom_id': kit.uom_id.id,
-            'scrap_qty': 1,
-            'bom_id': bom.id,
-        })
-
-        Form.from_action(self.env, scrap.action_validate()).save().action_done()
-
-        self.assertEqual(scrap.state, 'done')
-        self.assertRecordValues(scrap.move_ids, [
-            {'product_id': component.id, 'quantity': 1, 'state': 'done'}
-        ])
 
     def test_kit_with_packaging_different_uom(self):
         """
@@ -727,37 +691,3 @@ class TestKitPicking(common.TestMrpCommon):
         self.assertNotIn(self.kit_1, products)  # 12
         self.assertIn(self.kit_2, products)     # 6
         self.assertNotIn(self.kit_3, products)  # 3
-
-    def test_scrap_change_product(self):
-        """ Ensure a scrap order automatically updates the BoM when its product is changed,
-        selecting the product's first BoM if it's a kit or set the field empty otherwise."""
-        bom_a = self.bom_1
-        bom_a.type = 'phantom'
-        product_a = bom_a.product_id
-
-        bom_b = self.bom_3
-        bom_b.type = 'phantom'
-        product_b = bom_b.product_id
-
-        product_c = self.env['product.product'].create({'name': 'product_c', 'is_storable': True})
-
-        form = Form(self.env['stock.scrap'])
-        form.product_id = product_a
-        form.bom_id = bom_a
-        form.scrap_qty = 1
-        scrap = form.save()
-
-        # assert the scrap's bom_id is set to bom_a
-        self.assertEqual(scrap.bom_id, bom_a)
-
-        form.product_id = product_b
-        scrap = form.save()
-
-        # assert the scrap's bom_id is set to bom_b after updating the product
-        self.assertEqual(scrap.bom_id, bom_b)
-
-        form.product_id = product_c
-        scrap = form.save()
-
-        # assert the scrap's bom_id is updated to False after updating the product
-        self.assertFalse(scrap.bom_id)

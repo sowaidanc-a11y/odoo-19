@@ -133,7 +133,7 @@ class StockMove(models.Model):
              "The other possibility allows you to directly create a procurement on the source location (and thus ignore "
              "its current stock) to gather products. If we want to chain moves and have this one to wait for the previous, "
              "this second option should be chosen.")
-    scrap_id = fields.Many2one('stock.scrap', 'Scrap operation', readonly=True, check_company=True, index='btree_not_null')
+    is_scrap = fields.Boolean(compute='_compute_is_scrap', search='_search_is_scrap')
     procurement_values = fields.Json(store=False, help="Dummy field to store procurement values to propagate them to later steps")
     reference_ids = fields.Many2many(
         'stock.reference', 'stock_reference_move_rel', 'move_id', 'reference_id', string='References')
@@ -177,7 +177,7 @@ class StockMove(models.Model):
     is_initial_demand_editable = fields.Boolean('Is initial demand editable', compute='_compute_is_initial_demand_editable')
     is_date_editable = fields.Boolean("Is Date Editable", compute="_compute_is_date_editable")
     is_quantity_done_editable = fields.Boolean('Is quantity done editable', compute='_compute_is_quantity_done_editable')
-    reference = fields.Char(compute='_compute_reference', string="Reference", store=True)
+    reference = fields.Char(compute='_compute_reference', string="Reference", store=True, readonly=False)
     move_lines_count = fields.Integer(compute='_compute_move_lines_count')
     display_assign_serial = fields.Boolean(compute='_compute_display_assign_serial')
     display_import_lot = fields.Boolean(compute='_compute_display_assign_serial')
@@ -193,6 +193,7 @@ class StockMove(models.Model):
     show_quant = fields.Boolean("Show Quant", compute="_compute_show_info")
     show_lots_m2o = fields.Boolean("Show lot_id", compute="_compute_show_info")
     show_lots_text = fields.Boolean("Show lot_name", compute="_compute_show_info")
+    scrap_reason_tag_ids = fields.Many2many(related='move_line_ids.scrap_reason_tag_ids', readonly=False)
 
     _product_location_index = models.Index("(product_id, location_id, location_dest_id, company_id, state)")
 
@@ -223,6 +224,8 @@ class StockMove(models.Model):
         customer_loc, __ = self.env['stock.warehouse']._get_partner_locations()
         inter_comp_location = self.env.ref('stock.stock_location_inter_company', raise_if_not_found=False)
         for move in self:
+            if move.is_scrap:
+                continue
             location_dest = False
             if move.picking_id:
                 location_dest = move.picking_id.location_dest_id
@@ -285,6 +288,14 @@ class StockMove(models.Model):
     def _inverse_picked(self):
         for move in self:
             move.move_line_ids.picked = move.picked
+
+    @api.depends('move_line_ids', 'move_line_ids.is_scrap')
+    def _compute_is_scrap(self):
+        for move in self:
+            move.is_scrap = len(move.move_line_ids) == 1 and move.move_line_ids.is_scrap
+
+    def _search_is_scrap(self, operator, value):
+        return ['|', ('move_line_ids', '=', False), ('move_line_ids.is_scrap', operator, value)]
 
     @api.depends('picking_id.priority')
     def _compute_priority(self):
@@ -350,12 +361,10 @@ class StockMove(models.Model):
         for move in self:
             move.is_quantity_done_editable = move.product_id
 
-    @api.depends('picking_id.name', 'scrap_id.name', 'location_dest_usage', 'is_inventory', 'inventory_name')
+    @api.depends('picking_id.name', 'is_inventory', 'inventory_name')
     def _compute_reference(self):
         for move in self:
-            if move.scrap_id:
-                move.reference = move.scrap_id.name
-            elif move.is_inventory:
+            if move.is_inventory:
                 if move.inventory_name:
                     move.reference = move.inventory_name
                 else:
@@ -468,7 +477,7 @@ Please change the quantity done or the rounding precision in your settings.""",
                              product=move.product_id.display_name))
                 continue
             delta_qty = move.quantity - move._quantity_sml()
-            if move.product_uom.compare(delta_qty, 0) > 0:
+            if move.product_uom.compare(delta_qty, 0) > 0 and not (self.env.context.get('default_is_scrap') and self.env.context.get('default_lot_id')):
                 _process_increase(move, delta_qty)
             elif move.product_uom.compare(delta_qty, 0) < 0:
                 _process_decrease(move, abs(delta_qty))
@@ -2116,7 +2125,7 @@ Please change the quantity done or the rounding precision in your settings.""",
 
         # We don't want to create back order for scrap moves
         # Replace by a kwarg in master
-        if self.env.context.get('is_scrap'):
+        if all(m.is_scrap for m in self):
             return moves
 
         if picking and not cancel_backorder:
@@ -2485,13 +2494,6 @@ Please change the quantity done or the rounding precision in your settings.""",
         """ Open the form view of the move's reference document, if one exists, otherwise open form view of self
         """
         self.ensure_one()
-        if not self.is_inventory and self.location_dest_usage == 'inventory':
-            return {
-                'res_model': 'stock.scrap',
-                'type': 'ir.actions.act_window',
-                'views': [[False, 'form']],
-                'res_id': self.scrap_id.id,
-            }
         source = self.picking_id
         if source and source.browse().has_access('read'):
             return {

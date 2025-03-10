@@ -63,7 +63,7 @@
             <field name="model">stock.move</field>
             <field eval="50" name="priority"/>
             <field name="arch" type="xml">
-                <list decoration-muted="scrap_id or state == 'cancel' or (state == 'done' and is_locked == True)" string="Stock Moves" editable="bottom">
+                <list decoration-muted="is_scrap or state == 'cancel' or (state == 'done' and is_locked == True)" string="Stock Moves" editable="bottom">
                     <field name="company_id" column_invisible="True"/>
                     <field name="date" column_invisible="True"/>
                     <field name="state" readonly="0" column_invisible="True"/>
@@ -286,13 +286,16 @@
                                 <field name="date" readonly="1" string="Move Date" invisible="state != 'done'"
                                     help="The actual date when the transfer was processed."/>
                                 <field name="date_deadline" force_save="1"/>
+                                <field name="is_scrap" readonly="1"/>
+                                <field name="scrap_reason_tag_ids" widget="many2many_tags" invisible="not is_scrap"/>
+                                <field name="lot_ids" string="Scrapped Lots" widget="many2many_tags" invisible="not is_scrap or has_tracking == 'none'"/>
                             </group>
                         </group>
                         <group name="origin_grp" string="Origin" groups="base.group_no_one" >
                             <field name="origin"/>
                             <field name="procure_method" readonly="state != 'draft'" groups="stock.group_adv_location"/>
                         </group>
-                        <group name="linked_group" string="Linked Moves" groups="base.group_no_one" colspan="2">
+                        <group name="linked_group" string="Linked Moves" groups="base.group_no_one" colspan="2" invisible="is_scrap">
                             <field name="move_orig_ids" string="Origin Moves" readonly="1">
                                 <list>
                                     <field name="location_id"/>
@@ -337,6 +340,8 @@
                     <filter string="Incoming" name="incoming" domain="[('location_id.usage', 'not in', ('internal', 'transit')), ('location_dest_id.usage', 'in', ('internal', 'transit'))]"/>
                     <filter string="Outgoing" name="outgoing" domain="[('location_id.usage', 'in', ('internal', 'transit')), ('location_dest_id.usage', 'not in', ('internal', 'transit'))]"/>
                     <filter string="Inventory" name="inventory" domain="[('is_inventory', '=', True)]"/>
+                    <separator/>
+                    <filter string="Scrapped" name="scrapped" domain="[('is_scrap', '=', True)]" invisible="context.get('from_scrap_menu')"/>
                     <separator/>
                     <filter string="Date" name="today" date="date" help="Scheduled or processing date"/>
                     <group>
@@ -436,5 +441,4 @@
         </record>
 
     <menuitem action="stock_move_action" id="stock_move_menu" name="Moves Analysis" parent="stock.menu_warehouse_report" sequence="230"/>
-
 </odoo>

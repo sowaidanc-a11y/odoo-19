@@ -60,6 +60,7 @@ class StockLot(models.Model):
     location_id = fields.Many2one(
         'stock.location', 'Location', compute='_compute_single_location', store=True, readonly=False,
         inverse='_set_single_location', domain="[('usage', '!=', 'view')]", group_expand='_read_group_location_id')
+    is_scrap = fields.Boolean('Is Scrapped', compute='_compute_is_scrap', store=True)
 
     @api.depends('product_id')
     def _compute_name(self):
@@ -176,6 +177,12 @@ class StockLot(models.Model):
             quants.move_quants(location_dest_id=self.location_id, message=_("Lot/Serial Number Relocated"), unpack=unpack)
         elif len(quants.location_id) > 1:
             raise UserError(_('You can only move a lot/serial to a new location if it exists in a single location.'))
+
+    def _compute_is_scrap(self):
+        scrap_moves_by_lot = self.env['stock.move.line']._read_group([('is_scrap', '=', True), ('lot_id', 'in', self.ids)], ['lot_id'], ['__count'])
+        scrapped_lots = {lot for lot, count in scrap_moves_by_lot if count > 0}
+        for lot in self:
+            lot.is_scrap = lot in scrapped_lots
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -344,3 +351,35 @@ class StockLot(models.Model):
 
             delivery_by_lot[lot.id] = list(delivery_ids)
         return delivery_by_lot
+
+    def action_open_scrap_moves(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Scraps of %s', self.name),
+            'res_model': 'stock.move.line',
+            'views': [(self.env.ref('stock.view_scrapped_move_line_list').id, 'list'), (self.env.ref('stock.view_scrap_move_line_form').id, 'form')],
+            'domain': [('lot_id', '=', self.id), ('is_scrap', '=', True)],
+        }
+
+    def button_scrap(self):
+        self.ensure_one()
+        default_scrap_location = self.env['stock.location'].search([('usage', '=', 'inventory'), ('company_id', '=', self.company_id.id or self.env.company.id)], limit=1)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Scrap %(lot_name)s', lot_name=self.name),
+            'res_model': 'stock.move.line',
+            'views': [(self.env.ref('stock.view_scrap_move_line_form').id, 'form')],
+            'context': {
+                'default_is_scrap': True,
+                'default_product_id': self.product_id.id,
+                'default_quantity': self.product_qty,
+                'default_lot_id': self.id,
+                'default_location_id': self.location_id.id,
+                'default_location_dest_id': default_scrap_location.id,
+                'default_state': 'draft',
+                'default_company_id': self.company_id.id or self.env.company.id,
+                'product_ids': self.product_id.ids,
+                'lot_ids': self.ids,
+            }
+        }
