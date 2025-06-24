@@ -383,8 +383,11 @@ class Cart(PaymentPortal):
                 line_sudo.linked_line_id.product_type == 'combo'
                 or not line_sudo._is_sellable()
                 or (
-                    request.website.prevent_zero_price_sale
-                    and line_sudo.product_id._get_combination_info_variant()['price'] == 0
+                    request.website.prevent_sale
+                    and request.website._prevent_product_sale(
+                        line_sudo.product_id,
+                        line_sudo.product_id._get_combination_info_variant()['price'] == 0
+                    )
                 )
             ):
                 continue
