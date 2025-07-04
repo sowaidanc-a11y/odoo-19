@@ -1,11 +1,13 @@
 import { toRaw } from "@odoo/owl";
 
+import { Action, ACTION_TAGS, useAction, UseActions } from "@mail/core/common/action";
+import { ForwardDialog } from "@mail/core/common/forward_dialog";
+import { QuickReactionMenu } from "@mail/core/common/quick_reaction_menu";
+
 import { _t } from "@web/core/l10n/translation";
 import { download } from "@web/core/network/download";
 import { registry } from "@web/core/registry";
-import { Action, ACTION_TAGS, useAction, UseActions } from "@mail/core/common/action";
 import { useEmojiPicker } from "@web/core/emoji_picker/emoji_picker";
-import { QuickReactionMenu } from "@mail/core/common/quick_reaction_menu";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { rpc } from "@web/core/network/rpc";
 
@@ -191,6 +193,19 @@ registerMessageAction("end-poll", {
     name: _t("End Poll"),
     onSelected: ({ message }) => rpc("/mail/poll/end", { poll_id: message.poll.id }),
     sequence: 115,
+});
+registerMessageAction("forward-message", {
+    condition: (component) => true,
+    icon: "fa fa-share",
+    name: _t("Forward"),
+    onClick: (component) => {
+        const dialogService = component.dialog;
+        dialogService.add(ForwardDialog, {
+            message: component.props.message,
+            thread: component.props.thread,
+        });
+    },
+    sequence: 15,
 });
 
 export class MessageAction extends Action {

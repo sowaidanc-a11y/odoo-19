@@ -38,6 +38,7 @@ import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
 import { useForwardRefsToParent, useLongPress } from "@mail/utils/common/hooks";
 import { ActionList } from "@mail/core/common/action_list";
+import { ForwardedMessage } from "@mail/core/common/forwarded_message";
 
 /**
  * @typedef {Object} Props
@@ -71,6 +72,7 @@ export class Message extends Component {
         PollResult,
         RelativeTime,
         NotificationMessage,
+        ForwardedMessage,
     };
     static defaultProps = {
         hasActions: true,
