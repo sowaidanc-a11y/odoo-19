@@ -1,0 +1,26 @@
+import { Interaction } from "@web/public/interaction";
+import { registry } from "@web/core/registry";
+import { LocationSelectorComponent } from "@website/components/location_selector/location_selector_component/location_selector_component";
+
+export class StoreLocator extends Interaction {
+    static selector = ".s_store_locator";
+
+    start() {
+        const dataset = this.el.dataset;
+        const props = {
+            mapZoom: dataset.mapZoom,
+            offscreenLocationsHidden: dataset.mapHideOffscreenLocations,
+            rootEl: this.el,
+            showDetailsTextArea: dataset.mapDetails == "area",
+            showDetailsTooltip: dataset.mapDetails == "tooltip",
+            showEmail: dataset.mapShowEmail,
+            showPhone: dataset.mapShowPhone,
+            showSearchbar: dataset.mapSearchbar,
+            showSidebar: dataset.mapSidebar,
+            sidebarLocation: dataset.mapSidebarLocation,
+        };
+        this.mountComponent(this.el.querySelector("div"), LocationSelectorComponent, props);
+    }
+}
+
+registry.category("public.interactions").add("website.store_locator", StoreLocator);
