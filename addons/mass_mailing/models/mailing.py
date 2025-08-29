@@ -223,6 +223,7 @@ class MailingMailing(models.Model):
     opened_ratio = fields.Float(compute="_compute_statistics", string='Opened Ratio')
     replied_ratio = fields.Float(compute="_compute_statistics", string='Replied Ratio')
     bounced_ratio = fields.Float(compute="_compute_statistics", string='Bounced Ratio')
+    failed_bounced_total = fields.Integer(compute="_compute_statistics")
     clicks_ratio = fields.Float(compute="_compute_clicks_ratio", string="Number of Clicks")
     link_trackers_count = fields.Integer(compute="_compute_link_trackers_count", string="Link Trackers Count")
     next_departure = fields.Datetime(compute="_compute_next_departure", string='Scheduled date')
@@ -281,6 +282,9 @@ class MailingMailing(models.Model):
 
     def _compute_total(self):
         for mass_mailing in self:
+            if mass_mailing.mailing_model_real not in self.env:
+                mass_mailing.total = 0
+                continue
             total = self.env[mass_mailing.mailing_model_real].search_count(mass_mailing._get_recipients_domain())
             if total and mass_mailing.ab_testing_enabled and mass_mailing.ab_testing_pc < 100:
                 total = max(int(total / 100.0 * mass_mailing.ab_testing_pc), 1)
@@ -334,6 +338,7 @@ class MailingMailing(models.Model):
                 'failed': line['error'],
                 'clicked': line['links_click_datetime'],
                 'sent': line['sent_datetime'],
+                'failed_bounced_total': line['bounce'] + line['error'],
             }
             total = (values['expected'] - values['canceled']) or 1
             total_no_error = (values['expected'] - values['canceled'] - values['bounced'] - values['failed']) or 1
@@ -628,14 +633,14 @@ class MailingMailing(models.Model):
             }
         return False
 
-    def action_test(self):
+    def action_preview(self):
         self.ensure_one()
-        ctx = dict(self.env.context, default_mass_mailing_id=self.id, dialog_size='medium')
+        ctx = dict(self.env.context, default_mass_mailing_id=self.id, dialog_size='large')
         return {
-            'name': _('Test Mailing'),
+            'name': _('Preview Your Mailing'),
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
-            'res_model': 'mailing.mailing.test',
+            'res_model': 'mailing.mailing.preview',
             'target': 'new',
             'context': ctx,
         }

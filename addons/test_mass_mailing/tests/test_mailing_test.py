@@ -38,9 +38,10 @@ class TestMailingTest(TestMassMailCommon):
     @mute_logger('odoo.addons.mail.models.mail_render_mixin')
     def test_mailing_test_button(self):
         mailing = self.test_mailing_bl.with_env(self.env)
-        mailing_test = self.env['mailing.mailing.test'].create({
-            'email_to': 'test@test.com',
-            'mass_mailing_id': mailing.id,
+        record = self.env[mailing.mailing_model_real].search([], limit=1)
+        mailing_test = self.env["mailing.mailing.test"].with_context(preview_id=record.id).create({
+            "email_to": "test@test.com",
+            "mass_mailing_id": mailing.id,
         })
 
         with self.mock_mail_gateway():
@@ -48,7 +49,6 @@ class TestMailingTest(TestMassMailCommon):
 
         # not great but matches send_mail_test, maybe that should be a method
         # on mailing_test?
-        record = self.env[mailing.mailing_model_real].search([], limit=1)
         first_child = lxml.html.fromstring(self._mails.pop()['body']).xpath('//body/*[1]')[0]
         self.assertEqual(first_child.tag, 'div')
         self.assertIn('display:none', first_child.get('style'),
@@ -86,7 +86,8 @@ class TestMailingTest(TestMassMailCommon):
         This also checks that other links containing the /view route aren't replaced along the way.
         """
         mailing = self.test_mailing_bl.with_env(self.env)
-        mailing_test = self.env['mailing.mailing.test'].create({
+        record = self.env[mailing.mailing_model_real].search([], limit=1)
+        mailing_test = self.env['mailing.mailing.test'].with_context(preview_id=record.id).create({
             'email_to': 'test@test.com',
             'mass_mailing_id': mailing.id,
         })
@@ -124,7 +125,8 @@ class TestMailingTest(TestMassMailCommon):
             'body_html': '<p>Hello {{ object.name }} <t t-out="object.name"/></p>',
             'subject': 'Subject {{ object.name }} <t t-out="object.name"/>',
         })
-        mailing_test = self.env['mailing.mailing.test'].create({
+        record = self.env[mailing.mailing_model_real].search([], limit=1)
+        mailing_test = self.env['mailing.mailing.test'].with_context(preview_id=record.id).create({
             'email_to': 'test@test.com',
             'mass_mailing_id': mailing.id,
         })
@@ -153,12 +155,17 @@ class TestMailingTest(TestMassMailCommon):
             body_content=expected_body,
         )
 
+    def test_mailing_test_last_email(self):
+        mailing = self.test_mailing_bl.with_env(self.env)
+        self.env["mailing.mailing.test"].create({
+            "email_to": "test@test.com",
+            "mass_mailing_id": mailing.id,
+        })
+
         self.assertEqual(
-            self.env['mailing.mailing.test'].create({
-                'mass_mailing_id': mailing.id,
-            }).email_to,
+            self.env['mailing.mailing.test'].get_last_used_test_email(),
             'test@test.com',
-            "Should use the value of the previous record's email_to as default",
+            "Should use the value of the previous record's email_to as last used test email",
         )
 
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="mass_mailing.MailingTestPopover">
+        <div class="p-3">
+            <h5>To which address should we send a test email?</h5>
+            <input type="text" placeholder="eg. email@example.com" t-model="state.value"/>
+            <small t-if="state.error" class="text-danger o-xsmaller mb-2">Please provide a valid email</small>
+            <div class="mt-1 pt-1">
+                <button class="btn btn-primary me-2" t-on-click="sendTestEmail">Send</button>
+                <button class="btn btn-secondary" t-on-click="closePopover">Discard</button>
+            </div>
+        </div>
+    </t>
+
+</templates>
