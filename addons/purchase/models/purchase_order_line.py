@@ -573,7 +573,7 @@ class PurchaseOrderLine(models.Model):
             name += '\n' + product_lang.description_purchase
 
         date_planned = self.order_id.date_planned or self._get_date_planned(seller, po=po)
-        discount = seller.discount or 0.0
+        discount = seller.discount if seller and seller.discount else 0.0
 
         return {
             'name': name,
