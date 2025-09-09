@@ -43,6 +43,9 @@ export class Form extends Interaction {
             }),
         },
         "input[type=file]": { "t-on-change": this.changeFile },
+        "select.form-select, div.s_website_form_multiple": {
+            "t-on-change": this.onChangeSelectOrRadio,
+        },
         "input.o_add_files_button": { "t-on-click": this.clickAddFilesButton },
         ".s_website_form_field[data-type=binary]": { "t-on-click": this.clickFileDelete }, // delegate on ".o_file_delete"
         ".s_website_form_field": {
@@ -78,6 +81,18 @@ export class Form extends Interaction {
         this.disableDateTimePickers = [];
         this.preFillValues = {};
         this.lastFormData = this.getFormDataIncludingDisabledFields(this.el);
+        // Show the "Other" input box for fields with a default selection of
+        // "Other" option
+        for (const fieldEl of this.el.querySelectorAll(".s_website_form_field")) {
+            const selectEl = fieldEl.querySelector("select.form-select");
+            const radioContainer = fieldEl.querySelector(".s_website_form_multiple");
+
+            if (selectEl || radioContainer) {
+                this.onChangeSelectOrRadio({
+                    currentTarget: selectEl || radioContainer || fieldEl,
+                });
+            }
+        }
     }
 
     async willStart() {
@@ -311,6 +326,11 @@ export class Form extends Interaction {
         const formFields = [];
         new FormData(this.el).forEach((value, key) => {
             const inputElement = this.el.querySelector(`[name="${CSS.escape(key)}"]`);
+            // Override the value with the user-provided input when "Other" is
+            // selected
+            if (value === "_other") {
+                return;
+            }
             if (inputElement && inputElement.type !== "file") {
                 formFields.push({ name: key, value: value });
             }
@@ -1005,7 +1025,36 @@ export class Form extends Interaction {
         // Update the input files.
         fileInputEl.files = fileInputEl.fileList.files;
     }
+    /**
+     * Handle change on select or radio inputs.
+     *
+     * Shows the "Other" input field when the value "_other" is selected, and
+     * hides it otherwise. The field also becomes required when visible.
+     *
+     * @param {Event} ev
+     */
+    onChangeSelectOrRadio(ev) {
+        const target = ev?.currentTarget;
+        if (!target) {
+            return;
+        }
 
+        let selectedValue;
+
+        if (target.tagName === "SELECT") {
+            selectedValue = target.value;
+        } else if (target.classList.contains("s_website_form_multiple")) {
+            selectedValue = target.querySelector("input[type='radio']:checked")?.value;
+        }
+        const otherInput = target.parentElement.querySelector(".o_other_input");
+        if (!otherInput) {
+            return;
+        }
+        // Toggle the visibility and required status of the "other" input field
+        const show = selectedValue === "_other";
+        otherInput.classList.toggle("d-none", !show);
+        otherInput.toggleAttribute("required", show);
+    }
     /**
      * Called when a file is deleted by clicking on the cross on the block
      * describing it.
