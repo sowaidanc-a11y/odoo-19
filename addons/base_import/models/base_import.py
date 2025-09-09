@@ -577,7 +577,10 @@ class Import(models.TransientModel):
             if bom and csv_data.startswith(bom):
                 encoding = options['encoding'] = encoding[:-2]
 
-        csv_text = csv_data.decode(encoding)
+        try:
+            csv_text = csv_data.decode(encoding)
+        except UnicodeDecodeError:
+            raise ImportValidationError(_("There was an issue decoding the file. Please check the file encoding."))
 
         separator = options.get('separator')
         if not separator:
