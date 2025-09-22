@@ -46,6 +46,16 @@ class PosOrder(models.Model):
                 invoice_vals['partner_id'] = sale_orders[0].partner_invoice_id.id
         return invoice_vals
 
+    def action_pos_order_paid(self):
+        res = super().action_pos_order_paid()
+        if any(payment.payment_method_id._is_online_payment() for payment in self.payment_ids):
+            sale_orders = self.env['sale.order']
+            sale_orders |= self.lines.mapped('sale_order_line_id.order_id')
+            sale_orders |= self.lines.mapped('sale_order_origin_id')
+            for sale_order in sale_orders.filtered(lambda so: so.state in ('draft', 'sent')):
+                sale_order.action_confirm()
+        return res
+
     @api.model
     def sync_from_ui(self, orders):
         data = super().sync_from_ui(orders)
@@ -85,6 +95,8 @@ class PosOrder(models.Model):
             if order.state != 'draft':
                 # confirm the unconfirmed sale orders that are linked to the sale order lines
                 sale_orders = so_lines.mapped('order_id')
+                if not sale_orders:
+                    sale_orders = order.lines.mapped('sale_order_origin_id')
                 for sale_order in sale_orders.filtered(lambda so: so.state in ['draft', 'sent']):
                     sale_order.action_confirm()
 
