@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 
 import pytz
-from datetime import datetime
+from datetime import datetime, date
 from unittest.mock import patch
 
-from odoo import fields
+from odoo import fields, Command
 from odoo.tests import new_test_user
 from odoo.tests.common import tagged, TransactionCase, freeze_time
+from odoo.tools import float_compare
 
 
 @tagged('attendance_process')
@@ -27,6 +28,43 @@ class TestHrAttendance(TransactionCase):
             'name': "Machiavel",
             'pin': '5678',
         })
+
+        one_week_calendar_attendances = []
+        for i in range(5):
+            one_week_calendar_attendances.extend(cls._get_day_attendances(str(i)))
+        cls.one_week_calendar = cls.env['resource.calendar'].create({
+            'name': 'One week Calendar',
+            'attendance_ids': one_week_calendar_attendances,
+        })
+        cls.one_week_employee = cls.env['hr.employee'].create({
+            'name': "One week employee",
+            'pin': '1111',
+            'resource_calendar_id': cls.one_week_calendar.id,
+        })
+
+        two_weeks_calendar_attendances = []
+        for i in range(5):
+            two_weeks_calendar_attendances.extend(cls._get_day_attendances(str(i), '0'))
+            # Second week, the employee works from Wednesday to Sunday
+            two_weeks_calendar_attendances.extend(cls._get_day_attendances(str(i + 2), '1'))
+        cls.two_weeks_calendar = cls.env['resource.calendar'].create({
+            'name': 'Two weeks Calendar',
+            'attendance_ids': two_weeks_calendar_attendances,
+            'two_weeks_calendar': True,
+        })
+        cls.two_weeks_employee = cls.env['hr.employee'].create({
+            'name': "Two weeks employee",
+            'pin': '2222',
+            'resource_calendar_id': cls.two_weeks_calendar.id,
+        })
+
+    @classmethod
+    def _get_day_attendances(cls, day_of_week, week_type=False):
+        return (
+            Command.create({'name': 'Monday Morning', 'dayofweek': day_of_week, 'hour_from': 8, 'hour_to': 12, 'day_period': 'morning', 'week_type': week_type}),
+            Command.create({'name': 'Monday Lunch', 'dayofweek': day_of_week, 'hour_from': 12, 'hour_to': 13, 'day_period': 'lunch', 'week_type': week_type}),
+            Command.create({'name': 'Monday Afternoon', 'dayofweek': day_of_week, 'hour_from': 13, 'hour_to': 17, 'day_period': 'afternoon', 'week_type': week_type}),
+        )
 
     def setUp(self):
         super().setUp()
@@ -131,3 +169,67 @@ class TestHrAttendance(TransactionCase):
         self.assertEqual(attendance.in_mode, 'manual')
         self.assertEqual(attendance.out_mode, 'manual')
         self.assertEqual(attendance.color, 0)
+
+    def test_expected_hours_one_week(self):
+        """ For an employee who's supposed to be working from Monday to Friday,
+            assert the `expected_hours` of his attendances are computed correctly
+        """
+        week_expected_hours = (8.0, 8.0, 8.0, 8.0, 8.0, 0, 0)
+        for i in range(7):
+            # Starting with 2025-11-03 which is a Monday
+            day = i + 3
+            attendance = self.env['hr.attendance'].create({
+                'check_in': datetime(2025, 11, day, 8, 0, 0),
+                'check_out': datetime(2025, 11, day, 17, 0, 0),
+                'employee_id': self.one_week_employee.id,
+            })
+            self.assertTrue(float_compare(attendance.expected_hours, week_expected_hours[i], precision_digits=2) == 0,
+                f"For iteration '{i}', `expected_hours` is not computed correctly. Expected {week_expected_hours[i]}, got {attendance.expected_hours}")
+
+    def test_expected_hours_multiple_attendances(self):
+        """ For an employee who's supposed to be working from Monday to Friday,
+            assert the `expected_hours` of his attendances are computed correctly
+            when there are multiple attendances on the same day
+        """
+        week_expected_hours = (8.0, 8.0, 8.0, 8.0, 8.0, 0, 0)
+        for week_day in range(7):
+            # Starting with 2025-11-03 which is a Monday
+            day = week_day + 3
+            day_attendances = []
+            # Add (week_day + 1) attendances of 1 hour
+            for hour in range(8, week_day + 9):
+                day_attendances.append(self.env['hr.attendance'].create({
+                    'check_in': datetime(2025, 11, day, hour, 0, 0),
+                    'check_out': datetime(2025, 11, day, hour, 59, 59),
+                    'employee_id': self.one_week_employee.id,
+                }))
+            # For the pivot view, the `expected_hours`
+            expected_expected_hour = week_expected_hours[week_day] / (week_day + 1)
+            for attendance in day_attendances:
+                self.assertTrue(float_compare(attendance.expected_hours, expected_expected_hour, precision_digits=4) == 0,
+                    f"For iteration '{week_day}', `expected_hours` is not computed correctly. Expected {expected_expected_hour}, got {attendance.expected_hours}")
+
+    def test_expected_hours_two_weeks(self):
+        """ For an employee who's supposed to be working from Monday to Friday on week A and from Wednesday to Sunday on week B,
+            assert the `expected_hours` of his attendances are computed correctly
+        """
+        week_0_expected_hours = (8.0, 8.0, 8.0, 8.0, 8.0, 0, 0)
+        week_1_expected_hours = (0, 0, 8.0, 8.0, 8.0, 8.0, 8.0)
+        # Starting with 2025-11-03 which is a Monday
+        day = 3
+        for week in range(2):
+            week_type = self.env['resource.calendar.attendance'].get_week_type(date(2025, 11, day))
+            if week_type == 0:
+                week_expected_hours = week_0_expected_hours
+            else:
+                week_expected_hours = week_1_expected_hours
+            for week_day in range(7):
+                attendance = self.env['hr.attendance'].create({
+                    'check_in': datetime(2025, 11, day, 8, 0, 0),
+                    'check_out': datetime(2025, 11, day, 17, 0, 0),
+                    'employee_id': self.two_weeks_employee.id,
+                })
+                self.assertTrue(float_compare(attendance.expected_hours, week_expected_hours[week_day], precision_digits=2) == 0,
+                    f"For {date(2025, 11, day)}, at day loop iteration '{week_day}' (day '{day}') of week loop iteration '{week}' (week_type '{week_type}'),"
+                    f"`expected_hours` should be '{week_expected_hours[week_day]}' but is '{attendance.expected_hours}'.")
+                day += 1
