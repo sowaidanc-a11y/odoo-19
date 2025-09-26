@@ -12,10 +12,11 @@ export class AnimateOption extends BaseOptionComponent {
     static exclude =
         "[data-oe-xpath], .o_not-animable, .s_col_no_resize.row > div, .s_col_no_resize";
     static props = {
+        isFloatingToolbar: { type: Boolean, optional: true, default: false },
         requireAnimation: { type: Boolean, optional: true },
         slots: { type: Object, optional: true },
     };
-    static defaultProps = { requireAnimation: false };
+    static defaultProps = { isFloatingToolbar: false, requireAnimation: false };
 
     setup() {
         super.setup();
