@@ -6,18 +6,15 @@ from calendar import monthrange
 from collections import defaultdict
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
-from operator import itemgetter
 from pytz import timezone, utc
 from random import randint
 
 from odoo.http import request
 from odoo import models, fields, api, exceptions, _
 from odoo.fields import Domain
-from odoo.tools.float_utils import float_is_zero
 from odoo.exceptions import AccessError
 from odoo.tools import convert, format_duration, format_time, format_datetime
 from odoo.tools.intervals import Intervals
-from odoo.tools.float_utils import float_compare
 
 def get_google_maps_url(latitude, longitude):
     return "https://maps.google.com?q=%s,%s" % (latitude, longitude)
@@ -653,7 +650,6 @@ class HrAttendance(models.Model):
                 expected_worked_hours = sum(
                     att.employee_id.resource_calendar_id.attendance_ids.filtered(
                         lambda a: a.dayofweek == str(check_in_datetime.weekday())
-                            and (not a.two_weeks_calendar or a.week_type == str(a.get_week_type(check_in_datetime.date())))
                     ).mapped("duration_hours")
                 )
 
