@@ -202,6 +202,25 @@ registry.category("web_tour.tours").add("test_reload_page_before_payment_with_cu
         ].flat(),
 });
 
+registry.category("web_tour.tours").add("test_edit_payments_to_invoice", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.addOrderline("Desk Organizer"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+            FeedbackScreen.clickEditPayment(),
+            // Add customer
+            PaymentScreen.clickPartnerButton(),
+            PaymentScreen.clickCustomer("Partner Test 1"),
+            PaymentScreen.clickInvoiceButton(),
+            PaymentScreen.clickValidate(),
+        ].flat(),
+});
+
 registry.category("web_tour.tours").add("test_cash_in_out", {
     steps: () =>
         [

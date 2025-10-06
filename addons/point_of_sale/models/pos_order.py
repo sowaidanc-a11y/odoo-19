@@ -76,12 +76,7 @@ class PosOrder(models.Model):
             order['source'] = 'pos'
 
         if order.get('partner_id'):
-            partner_id = self.env['res.partner'].browse(order['partner_id'])
-            if not partner_id.exists():
-                order.update({
-                    "partner_id": False,
-                    "to_invoice": False,
-                })
+            self.update_order_partner(order)
 
         pos_order = False
         record_uuid_mapping = order.pop('relations_uuid_mapping', {})
@@ -147,13 +142,34 @@ class PosOrder(models.Model):
             self._create_order_picking()
             self._compute_total_cost_in_real_time()
 
+        self._generate_order_invoice()
+        return self.id
+
+    def _generate_order_invoice(self):
         if self.to_invoice and self.state == 'paid' and self.config_id.invoice_journal_id:
             self._generate_pos_order_invoice()
         elif not self.config_id.invoice_journal_id:
             _logger.warning('Trying to create an invoice without any journal configured')
             raise UserError(_('No invoice journal configured for this POS session.'))
 
-        return self.id
+    def update_order_partner(self, order):
+        partner_id = self.env['res.partner'].browse(order['partner_id'])
+        if not partner_id.exists():
+            order.update({
+                "partner_id": False,
+                "to_invoice": False,
+            })
+
+    def process_saved_payments(self, order, existing_order):
+        """This will process and save payment related changes performed on UI"""
+        if order.get('partner_id'):
+            self.update_order_partner(order)
+        # update pickings
+        if order.get('shipping_date'):
+            existing_order.picking_ids.filtered(lambda p: p.state not in ['done', 'cancel']).write({'scheduled_date': order.get('shipping_date')})
+        existing_order.write(order)
+        self._process_payment_lines(order, existing_order, existing_order.session_id, False)
+        existing_order._generate_order_invoice()
 
     def _clean_payment_lines(self):
         self.ensure_one()
@@ -180,7 +196,6 @@ class PosOrder(models.Model):
 
         # Recompute amount paid because we don't trust the client
         order.write({'amount_paid': order._compute_amount_paid()})
-
         if not draft and not float_is_zero(pos_order['amount_return'], prec_acc):
             cash_payment_method = pos_session.payment_method_ids.filtered('is_cash_count')[:1]
             if not cash_payment_method:
@@ -1190,6 +1205,8 @@ class PosOrder(models.Model):
                 # In theory, this situation is unintended
                 # In practice it can happen when "Tip later" option is used
                 existing_order._ensure_to_keep_last_preparation_change(order)
+                if existing_order.state == "paid" and not existing_order.nb_print:
+                    self.process_saved_payments(order, existing_order)
                 order_ids.append(existing_order.id)
                 _logger.info("PoS synchronisation #%d order %s sync ignored for existing PoS order %s (state: %s)", sync_token, order_log_name, existing_order, existing_order.state)
 
@@ -1220,7 +1237,7 @@ class PosOrder(models.Model):
         account_moves = self.sudo().account_move | self.sudo().payment_ids.account_move_id
         return {
             'pos.order': self._load_pos_data_read(self, config) if config else [],
-            'pos.session': [],
+            'pos.session': self.env['pos.session']._load_pos_data_read(self.session_id, config) if config else [],
             'pos.payment': self.env['pos.payment']._load_pos_data_read(self.payment_ids, config) if config else [],
             'pos.order.line': self.env['pos.order.line']._load_pos_data_read(self.lines, config) if config else [],
             'pos.pack.operation.lot': self.env['pos.pack.operation.lot']._load_pos_data_read(self.lines.pack_lot_ids, config) if config else [],
