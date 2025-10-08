@@ -745,6 +745,13 @@
                                     invisible="is_downpayment"
                                     optional="hide"
                                 />
+                                <widget
+                                    name="section_state"
+                                    options="{
+                                        'collapse_composition': 'fa fa-compress',
+                                        'collapse_prices': 'fa fa-eye-slash'
+                                    }"
+                                />
                             </list>
                             <kanban class="o_kanban_mobile">
                                 <field name="display_type"/>
