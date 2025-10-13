@@ -2,4 +2,11 @@
     min-width: unset;
     width: 300px;
     overflow-y: auto;
+
+    // Apply 10px to the visible sublevel when it's the 2nd child,
+    // or to the 3rd child when the 2nd child is hidden (.d-none).
+    & .hb-row:nth-child(2).hb-row-sublevel-1:not(.d-none) > .hb-row-label::after,
+    & .hb-row:nth-child(2).hb-row-sublevel-1.d-none + .hb-row.hb-row-sublevel-1 > .hb-row-label::after {
+        top: 10px;
+    }
 }
