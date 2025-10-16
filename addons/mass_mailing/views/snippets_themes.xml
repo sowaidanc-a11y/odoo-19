@@ -102,6 +102,7 @@
             <t t-snippet="mass_mailing.s_video" string="Video" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_video.svg"/>
             <t t-snippet="mass_mailing.s_badge" string="Badge" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_badge.svg"/>
             <t t-snippet="mass_mailing.s_cta_badge" string="CTA Badge" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_cta_badge.svg"/>
+            <t t-snippet="mass_mailing.s_social_media" string="Social Media" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_social_media.svg"/>
         </snippets>
     </t>
 </template>
@@ -117,7 +118,7 @@
                     </h1>
                 </div>
                 <div class="col-md-8 o_mail_header_social" style="text-align: right;">
-                    <t t-call="mass_mailing.social_links"/>
+                    <t t-call="mass_mailing.s_social_media"/>
                 </div>
             </div>
         </div>

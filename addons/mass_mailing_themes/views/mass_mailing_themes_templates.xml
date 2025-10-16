@@ -58,22 +58,8 @@
                              <img src="/mass_mailing_themes/static/src/img/theme_event/s_default_image_logo.png" style="height: auto; max-width: 100%; width: 194px;"  width="194" alt="Your Logo" class="img-fluid" />
                         </a>
                     </div>
-                    <div class="col-md-8 o_mail_header_social" style="text-align: right;" t-translation="off">
-                        <a title="Facebook" href="https://www.facebook.com/Odoo">
-                            <span class="fa fa-facebook text-white" style="background-color: rgb(43, 59, 88) !important;"/>
-                        </a>&amp;nbsp;&amp;nbsp;
-                        <a style="margin-left:10px" title="LinkedIn" href="https://www.linkedin.com/company/odoo">
-                            <span class="fa fa-linkedin text-white" style="background-color: rgb(43, 59, 88) !important;"/>
-                        </a>&amp;nbsp;&amp;nbsp;
-                        <a style="margin-left:10px" title="X" href="https://twitter.com/Odoo">
-                            <span class="fa fa-twitter text-white" style="background-color: rgb(43, 59, 88) !important;"/>
-                        </a>&amp;nbsp;&amp;nbsp;
-                        <a style="margin-left:10px" title="Instagram" href="https://www.instagram.com/explore/tags/odoo/">
-                            <span class="fa fa-instagram text-white" style="background-color: rgb(43, 59, 88) !important;"/>
-                        </a>&amp;nbsp;&amp;nbsp;
-                        <a style="margin-left:10px" title="TikTok" href="https://www.tiktok.com/@odoo">
-                            <span class="fa fa-tiktok text-white" style="background-color: rgb(43, 59, 88) !important;"/>
-                        </a>
+                    <div class="col-md-8 o_mail_header_social s_social_media" style="text-align: right;" t-translation="off">
+                        <t t-call="mass_mailing.s_social_media"/>
                     </div>
                 </div>
             </div>
@@ -196,26 +182,7 @@
                         </a>
                     </div>
                     <div class="col-md-8 o_mail_header_social" style="text-align:right;">
-                        <a title="Facebook" href="https://www.facebook.com/Odoo">
-                            <span class="fa fa-facebook" style="color: rgb(54, 166, 210) !important; font-size: 18px;"/>
-                        </a>
-                        &amp;nbsp; &amp;nbsp;
-                        <a style="margin-left:10px" title="LinkedIn" href="https://www.linkedin.com/company/odoo">
-                            <span class="fa fa-linkedin" style="color: rgb(54, 166, 210) !important; font-size: 18px;"/>
-                        </a>
-                        &amp;nbsp; &amp;nbsp;
-                        <a style="margin-left:10px" title="X" href="https://twitter.com/Odoo">
-                            <span class="fa fa-twitter" style="color: rgb(54, 166, 210) !important; font-size: 18px;"/>
-                        </a>
-                        &amp;nbsp; &amp;nbsp;
-                        <a style="margin-left:10px" title="Instagram" href="https://www.instagram.com/explore/tags/odoo/">
-                            <span class="fa fa-instagram" style="color: rgb(54, 166, 210) !important; font-size: 18px;"/>
-                        </a>
-                        &amp;nbsp; &amp;nbsp;
-                        <a style="margin-left:10px" title="TikTok" href="https://www.tiktok.com/@odoo">
-                            <span class="fa fa-tiktok" style="color: rgb(54, 166, 210) !important; font-size: 18px;"/>
-                        </a>
-                        &amp;nbsp; &amp;nbsp;
+                        <t t-call="mass_mailing.s_social_media"/>
                     </div>
                 </div>
             </div>
@@ -845,21 +812,7 @@
                     </div>
                     <div class="col-md-6">
                         <div class="pb16" style="text-align: right;" t-translation="off">
-                            <a aria-label="Facebook" title="Facebook" href="https://www.facebook.com/Odoo">
-                                <span class="fa fa-facebook bg-black" style="color: rgb(255, 187, 0) !important;"/>
-                            </a>&amp;nbsp;&amp;nbsp;
-                            <a style="margin-left:10px" aria-label="LinkedIn" title="LinkedIn" href="https://www.linkedin.com/company/odoo">
-                                <span class="fa fa-linkedin bg-black" style="color: rgb(255, 187, 0) !important;"/>
-                            </a>&amp;nbsp;&amp;nbsp;
-                            <a style="margin-left:10px" aria-label="X" title="X" href="https://twitter.com/Odoo">
-                                <span class="fa fa-twitter bg-black" style="color: rgb(255, 187, 0) !important;"/>
-                            </a>&amp;nbsp;&amp;nbsp;
-                            <a aria-label="Instagram" title="Instagram" href="https://www.instagram.com/explore/tags/odoo/">
-                                <span class="fa fa-instagram bg-black" style="color: rgb(255, 187, 0) !important;"/>
-                            </a>&amp;nbsp;&amp;nbsp;
-                            <a aria-label="TikTok" title="TikTok" href="https://www.tiktok.com/@odoo">
-                                <span class="fa fa-tiktok bg-black" style="color: rgb(255, 187, 0) !important;"/>
-                            </a>
+                            <t t-call="mass_mailing.s_social_media"/>
                         </div>
                         <p style="text-align: right">
                             <font style="color: rgb(137, 101, 1);">© <t t-out="now.strftime('%Y')" /> All Rights Reserved</font>
@@ -910,15 +863,10 @@
                         </a>
                     </div>
                     <div class="col-md-4 o_mail_header_social" style="text-align: right">
-                        <a aria-label="Facebook" title="Facebook" target="_blank" href="https://www.facebook.com/Odoo">
-                            <span class="fa fa-facebook" style="color: rgb(84, 52, 39) !important; background-color: rgb(211, 197, 177) !important;"></span>
-                        </a>&amp;nbsp;&amp;nbsp;
-                        <a style="margin-left:10px" aria-label="X" title="X" target="_blank" href="https://twitter.com/Odoo">
-                            <span class="fa fa-twitter" style="color: rgb(84, 52, 39) !important; background-color: rgb(211, 197, 177) !important;"></span>
-                        </a>&amp;nbsp;&amp;nbsp;
-                        <a style="margin-left:10px" aria-label="Instagram" title="Instagram" target="_blank" href="https://www.instagram.com/explore/tags/odoo/">
-                            <span class="fa fa-instagram" style="color: rgb(84, 52, 39) !important; background-color: rgb(211, 197, 177) !important;"></span>
-                        </a>
+                        <t t-call="mass_mailing.s_social_media">
+                            <t t-set="hide_linkedin" t-value="True"/>
+                            <t t-set="hide_tiktok" t-value="True"/>
+                        </t>
                     </div>
                 </div>
             </div>

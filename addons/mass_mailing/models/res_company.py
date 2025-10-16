@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import models
+from odoo import models, _
+from odoo.exceptions import UserError
 
 
 class ResCompany(models.Model):
@@ -15,4 +16,14 @@ class ResCompany(models.Model):
             'social_twitter': self.social_twitter,
             'social_instagram': self.social_instagram,
             'social_tiktok': self.social_tiktok,
+            'social_youtube': self.social_youtube,
+            'social_github': self.social_github,
+            'social_discord': self.social_discord,
         }
+
+    def update_social_links(self, social_links):
+        authorized_keys = self._get_social_media_links()
+        for key in social_links:
+            if authorized_keys.get(key) is None:
+                raise UserError(_("You are updating another field than a social link with this method."))
+        self.write({**social_links})
