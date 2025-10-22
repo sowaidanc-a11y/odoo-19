@@ -33,6 +33,16 @@ class AccountChartTemplate(models.AbstractModel):
                 'reconcile': True,
                 'non_trade': True,
             },
+            'l10n_ng_raw_materials': {
+                'name': _("Raw Materials"),
+                'code': '501000',
+                'account_type': 'expense',
+            },
+            'l10n_ng_stock_variation': {
+                'name': _("Stock Variation"),
+                'code': '502000',
+                'account_type': 'expense',
+            },
         }
 
     @template('ng')
