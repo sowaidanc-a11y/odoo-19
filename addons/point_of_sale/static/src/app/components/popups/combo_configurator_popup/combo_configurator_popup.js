@@ -4,6 +4,7 @@ import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { ProductCard } from "@point_of_sale/app/components/product_card/product_card";
 import { QuantityButtons } from "@point_of_sale/app/components/buttons/quantity_buttons/quantity_buttons";
 import { useService } from "@web/core/utils/hooks";
+const { DateTime } = luxon;
 
 export class ComboConfiguratorPopup extends Component {
     static template = "point_of_sale.ComboConfiguratorPopup";
@@ -203,6 +204,17 @@ export class ComboConfiguratorPopup extends Component {
         });
 
         return [itemsIncluded, itemsExtra];
+    }
+    getProductAvailability(product) {
+        return !this.pos.models["pos.snooze"]
+            .getAll()
+            .some(
+                (snooze) =>
+                    snooze.product_template_id?.id == product.id &&
+                    snooze.start_time <= DateTime.now().toUTC() &&
+                    (snooze.end_time ? snooze.end_time >= DateTime.now().toUTC() : true) &&
+                    snooze.pos_config_id?.id == this.pos.config.id
+            );
     }
 
     async onClickProduct(product, combo_item) {

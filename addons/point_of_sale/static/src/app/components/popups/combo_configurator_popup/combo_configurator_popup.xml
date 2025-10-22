@@ -27,6 +27,7 @@
                                 class="'flex-column h-100 border'"
                                 isComboPopup="true"
                                 productId="product.id"
+                                available="getProductAvailability(product)"
                                 product="product"
                                 comboExtraPrice="formattedComboPrice(combo_item)"
                                 imageUrl="product.getImageUrl()"

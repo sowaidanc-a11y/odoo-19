@@ -25,6 +25,7 @@ import {
     filterChangeByCategories,
 } from "@point_of_sale/app/models/utils/order_change";
 import { EpsonPrinter } from "@point_of_sale/app/utils/printer/epson_printer";
+const { DateTime } = luxon;
 
 export class SelfOrder extends Reactive {
     constructor(...args) {
@@ -71,6 +72,7 @@ export class SelfOrder extends Reactive {
         this.currentCategory = null;
         this.productByCategIds = {};
         this.availableCategories = [];
+        this.snoozedProducts = [];
 
         this.initData();
         if (this.config.self_ordering_mode === "kiosk") {
@@ -80,6 +82,10 @@ export class SelfOrder extends Reactive {
         }
 
         this.data.connectWebSocket("ORDER_STATE_CHANGED", () => this.getUserDataFromServer());
+        this.data.connectWebSocket("SNOOZE_CHANGED", async (payload) => {
+            await this.models.connectNewData(payload);
+            this.initSnoozedProducts();
+        });
         this.data.connectWebSocket("PRODUCT_CHANGED", (payload) => {
             const productTemplateIds = payload["product.template"].map((tmpl) => tmpl.id);
             const existingProductIds = this.models["product.template"].filter((tmpl) =>
@@ -432,6 +438,7 @@ export class SelfOrder extends Reactive {
     initData() {
         this.initProducts();
         this._initLanguages();
+        this.initSnoozedProducts();
 
         for (const printerConfig of this.models["pos.printer"].getAll()) {
             const printer = this.createPrinter(printerConfig);
@@ -453,6 +460,22 @@ export class SelfOrder extends Reactive {
             lg.display_name = lg.name.split("/").pop();
         });
         cookie.set("frontend_lang", this.currentLanguage?.code || "en_US");
+    }
+
+    initSnoozedProducts() {
+        const snoozes = this.models["pos.snooze"]?.getAll() || [];
+        console.log(this.config);
+        const now = DateTime.now().toUTC();
+        this.snoozedProducts = new Set(
+            snoozes
+                .filter(
+                    (snooze) =>
+                        snooze.start_time <= now &&
+                        (snooze.end_time ? snooze.end_time >= now : true) &&
+                        snooze.pos_config_id?.id == this.config.id
+                )
+                .map((snooze) => snooze.product_template_id?.id)
+        );
     }
 
     createPrinter(printer) {

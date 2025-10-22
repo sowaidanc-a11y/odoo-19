@@ -31,12 +31,14 @@ export class ConfirmationDialog extends Component {
         confirmClass: { type: String, optional: true },
         cancel: { type: Function, optional: true },
         cancelLabel: { type: String, optional: true },
+        cancelClass: { type: String, optional: true },
         dismiss: { type: Function, optional: true },
     };
     static defaultProps = {
         confirmLabel: _t("Ok"),
         cancelLabel: _t("Cancel"),
         confirmClass: "btn-primary",
+        cancelClass: "btn-secondary",
         title: _t("Confirmation"),
     };
 

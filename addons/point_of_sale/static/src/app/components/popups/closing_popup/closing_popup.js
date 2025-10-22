@@ -196,6 +196,7 @@ export class ClosePosPopup extends Component {
         if (!syncSuccess) {
             return;
         }
+        await this.pos.data.call("pos.snooze", "close_session_snoozes", [this.pos.config.id]);
         if (this.pos.config.cash_control) {
             const response = await this.pos.data.call(
                 "pos.session",

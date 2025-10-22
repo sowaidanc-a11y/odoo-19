@@ -202,6 +202,19 @@ export class ProductScreen extends Component {
             false
         );
     }
+    getProductAvailability(product) {
+        const snooze_ids = this.pos.config.pos_snooze_ids;
+        if (!snooze_ids) {
+            return true;
+        }
+        return !snooze_ids.some(
+            (snooze) =>
+                snooze.product_template_id?.id == product.id &&
+                snooze.start_time <= DateTime.now().toUTC() &&
+                (snooze.end_time ? snooze.end_time >= DateTime.now().toUTC() : true) &&
+                snooze.pos_config_id?.id == this.pos.config.id
+        );
+    }
     getProductName(product) {
         return product.name;
     }

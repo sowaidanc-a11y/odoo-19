@@ -238,6 +238,8 @@ class PosConfig(models.Model):
         store=True, help="These payment methods will be available for fast payment", readonly=False)
     statistics_for_current_session = fields.Json(string="Session Statistics", compute="_compute_statistics_for_session")
 
+    pos_snooze_ids = fields.One2many('pos.snooze', 'pos_config_id', 'Snoozed Products')
+
     def add_receipt_to_print_queue(self, new_receipt):
         """This method is called by the POS to add a receipt to the print queue.
 
