@@ -1,26 +1,14 @@
 import { ACTION_TAGS } from "@mail/core/common/action";
 import { registerThreadAction } from "@mail/core/common/thread_actions";
 import { AttachmentPanel } from "@mail/discuss/core/common/attachment_panel";
+import { ChannelActionDialog } from "@mail/discuss/core/common/channel_action_dialog";
 import { ChannelInvitation } from "@mail/discuss/core/common/channel_invitation";
 import { ChannelMemberList } from "@mail/discuss/core/common/channel_member_list";
 import { DeleteThreadDialog } from "@mail/discuss/core/common/delete_thread_dialog";
 import { NotificationSettings } from "@mail/discuss/core/common/notification_settings";
 
-import { Component, xml } from "@odoo/owl";
-
-import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
-
-class ChannelActionDialog extends Component {
-    static props = ["title", "contentComponent", "contentProps", "close?"];
-    static components = { Dialog };
-    static template = xml`
-        <Dialog size="'md'" title="props.title" footer="false" contentClass="'o-bg-body'" bodyClass="'p-1'">
-            <t t-component="props.contentComponent" t-props="props.contentProps"/>
-        </Dialog>
-    `;
-}
 
 registerThreadAction("notification-settings", {
     actionPanelComponent: NotificationSettings,
@@ -81,7 +69,8 @@ registerThreadAction("invite-people", {
     close: ({ action }) => action.popover?.close(),
     condition: ({ owner, thread }) =>
         thread?.model === "discuss.channel" &&
-        (!owner.props.chatWindow || owner.props.chatWindow.isOpen),
+        (!owner.props.chatWindow || owner.props.chatWindow.isOpen) &&
+        !(owner.isDiscussContent && thread?.hasMemberList),
     panelOuterClass: ({ owner }) =>
         `o-discuss-ChannelInvitation ${
             owner.props.chatWindow ? "bg-inherit" : ""
@@ -91,7 +80,7 @@ registerThreadAction("invite-people", {
     open({ owner, store, thread }) {
         if (owner.isDiscussSidebarChannelActions) {
             store.env.services.dialog?.add(ChannelActionDialog, {
-                title: thread.name,
+                title: thread.name || thread.display_name,
                 contentComponent: ChannelInvitation,
                 contentProps: {
                     autofocus: true,
@@ -120,13 +109,6 @@ registerThreadAction("invite-people", {
 });
 registerThreadAction("member-list", {
     actionPanelComponent: ChannelMemberList,
-    actionPanelComponentProps: ({ owner }) => ({
-        openChannelInvitePanel({ keepPrevious } = {}) {
-            owner.threadActions.actions
-                .find(({ id }) => id === "invite-people")
-                ?.open({ keepPrevious });
-        },
-    }),
     condition: ({ owner, thread }) =>
         thread?.hasMemberList &&
         (!owner.props.chatWindow || owner.props.chatWindow.isOpen) &&
