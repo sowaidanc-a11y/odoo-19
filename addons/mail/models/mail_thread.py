@@ -3470,6 +3470,11 @@ class MailThread(models.AbstractModel):
                     notif_create_values += [{
                         'mail_mail_id': new_email.id,
                         'res_partner_id': recipient_id,
+                        'mail_email_address': self.env['res.partner']
+                            .browse(recipient_id)
+                            .with_prefetch(recipients_ids)
+                            .sudo()
+                            .email_normalized,
                         **base_notification_values,
                     } for recipient_id in recipients_ids_chunk]
                 emails += new_email
