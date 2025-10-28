@@ -84,6 +84,7 @@ class HrJob(models.Model):
         store=True)
 
     job_source_ids = fields.One2many('hr.recruitment.source', 'job_id', groups="hr_recruitment.group_hr_recruitment_interviewer")
+    tag_ids = fields.Many2many('hr.job.tag', string='Tags')
 
     @api.depends('application_ids.date_closed')
     def _compute_no_of_hired_employee(self):
