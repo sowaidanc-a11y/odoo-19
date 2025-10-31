@@ -28,7 +28,7 @@
                     />
                 </div>
                 <MessageLinkPreviewList t-if="props.message.message_link_preview_ids.length > 0 and store.hasLinkPreviewFeature and !props.message.linkPreviewSquash" messageLinkPreviews="props.message.message_link_preview_ids"/>
-                <div t-if="!props.inDialog and props.message.is_forwarded_message_accessible" class="d-inline-flex align-items-center gap-1 p-1 text-muted cursor-pointer rounded-1 custom-hover-transition"
+                <div t-if="!props.inDialog" class="d-inline-flex align-items-center gap-1 p-1 text-muted cursor-pointer rounded-1 custom-hover-transition"
                  role="button"
                  t-on-click="openRecord">
                     <t t-out="state.displayName"/>

@@ -33,7 +33,7 @@
                     <t t-foreach="filteredTargets" t-as="target" t-key="target.id">
                         <label class="list-group-item border-0 p-1 justify-content-between d-flex align-items-center w-100">
                             <div class="d-flex align-items-center gap-1">
-                                <div class="o-mail-Discuss-threadAvatar position-relative align-self-center mx-2 my-1 bg-inherit">
+                                <div class="o-mail-DiscussContent-threadAvatar position-relative align-self-center mx-2 my-1 bg-inherit">
                                     <img class="rounded-3 o_object_fit_cover"
                                         t-att-src="target.parent_channel_id?.avatarUrl ?? target.avatarUrl"
                                         alt="Thread Image"/>

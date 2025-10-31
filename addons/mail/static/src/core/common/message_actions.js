@@ -1,7 +1,6 @@
 import { toRaw } from "@odoo/owl";
 
 import { Action, ACTION_TAGS, useAction, UseActions } from "@mail/core/common/action";
-import { ForwardDialog } from "@mail/core/common/forward_dialog";
 import { QuickReactionMenu } from "@mail/core/common/quick_reaction_menu";
 
 import { _t } from "@web/core/l10n/translation";
@@ -198,13 +197,7 @@ registerMessageAction("forward-message", {
     condition: (component) => true,
     icon: "fa fa-share",
     name: _t("Forward"),
-    onClick: (component) => {
-        const dialogService = component.dialog;
-        dialogService.add(ForwardDialog, {
-            message: component.props.message,
-            thread: component.props.thread,
-        });
-    },
+    onSelected: ({ owner }) => owner.openForwardDialog(),
     sequence: 15,
 });
 

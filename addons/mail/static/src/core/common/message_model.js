@@ -111,8 +111,6 @@ export class Message extends Record {
     parent_id = fields.One("mail.message");
     /** @type {number[]} */
     forwarded_from_id = fields.One("mail.message");
-    /** @type {boolean} */
-    is_forwarded_message_accessible;
     /**
      * When set, this temporary/pending message failed message post, and the
      * value is a callback to re-attempt to post the message.
