@@ -208,3 +208,16 @@ class ResCompany(models.Model):
     def _get_text_validation(self, confirmation_type):
         self.ensure_one()
         return bool(self.stock_text_confirmation and self.stock_confirmation_type == confirmation_type)
+
+    def _get_nearest_parent(self, other_company):
+        self.ensure_one()
+        other_company.ensure_one()
+        self_path = self.parent_path.split('/')
+        other_path = other_company.parent_path.split('/')
+        common_path = []
+        for self_parent, other_parent in zip(self_path, other_path):
+            if self_parent and self_parent == other_parent:
+                common_path.append(self_parent)
+            else:
+                break
+        return self.env['res.company'].browse(int(common_path[-1])) if common_path else self.env['res.company']

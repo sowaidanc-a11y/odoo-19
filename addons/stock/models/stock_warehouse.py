@@ -3,7 +3,7 @@
 
 from collections import namedtuple
 
-from odoo import api, fields, models
+from odoo import api, fields, models, Command
 from odoo.exceptions import UserError, RedirectWarning
 from odoo.tools.translate import _, LazyTranslate
 
@@ -39,6 +39,8 @@ class StockWarehouse(models.Model):
         'res.company', 'Company', default=lambda self: self.env.company,
         readonly=True, required=True,
         help='The company is automatically set from your user preferences.')
+    parent_company_id = fields.Many2one(
+        'res.company', 'Parent Company', compute='_compute_parent_company_id', store=True)
     partner_id = fields.Many2one('res.partner', 'Address', default=lambda self: self.env.company.partner_id, check_company=True)
     view_location_id = fields.Many2one(
         'stock.location', 'View Location',
@@ -307,21 +309,21 @@ class StockWarehouse(models.Model):
         return res
 
     def _check_multiwarehouse_group(self):
-        cnt_by_company = self.env['stock.warehouse'].sudo()._read_group([('active', '=', True)], ['company_id'], aggregates=['__count'])
+        cnt_by_company = self.env['stock.warehouse'].sudo()._read_group([('active', '=', True)], ['parent_company_id'], aggregates=['__count'])
         if cnt_by_company:
             max_count = max(count for company, count in cnt_by_company)
             group_user = self.env.ref('base.group_user')
             group_stock_multi_warehouses = self.env.ref('stock.group_stock_multi_warehouses')
             group_stock_multi_locations = self.env.ref('stock.group_stock_multi_locations')
             if max_count <= 1 and group_stock_multi_warehouses in group_user.implied_ids:
-                group_user.write({'implied_ids': [(3, group_stock_multi_warehouses.id)]})
-                group_stock_multi_warehouses.write({'user_ids': [(3, user.id) for user in group_user.all_user_ids]})
+                group_user.write({'implied_ids': [Command.unlink(group_stock_multi_warehouses.id)]})
+                group_stock_multi_warehouses.write({'user_ids': [Command.unlink(user.id) for user in group_user.all_user_ids]})
             if max_count > 1 and group_stock_multi_warehouses not in group_user.implied_ids:
                 if group_stock_multi_locations not in group_user.implied_ids:
                     self.env['res.config.settings'].create({
                         'group_stock_multi_locations': True,
                     }).execute()
-                group_user.write({'implied_ids': [(4, group_stock_multi_warehouses.id), (4, group_stock_multi_locations.id)]})
+                group_user.write({'implied_ids': [Command.link(group_stock_multi_warehouses.id), Command.link(group_stock_multi_locations.id)]})
 
     def _create_or_update_sequences_and_picking_types(self):
         """ Create or update existing picking types for a warehouse.
@@ -679,10 +681,10 @@ class StockWarehouse(models.Model):
         Rule = self.env['stock.rule']
 
         dummy, output_location = self._get_input_output_locations(self.reception_steps, self.delivery_steps)
-        internal_transit_location, external_transit_location = self._get_transit_locations()
 
         for supplier_wh in supplier_warehouses:
-            transit_location = internal_transit_location if supplier_wh.company_id == self.company_id else external_transit_location
+            internal_transit_location, inter_company_transit_location = self._get_transit_locations(supplier_wh)
+            transit_location = internal_transit_location if supplier_wh.company_id._get_nearest_parent(self.company_id) else inter_company_transit_location
             if not transit_location:
                 continue
             transit_location.active = True
@@ -699,7 +701,7 @@ class StockWarehouse(models.Model):
 
             pull_rules_list = supplier_wh._get_supply_pull_rules_values(
                 [self.Routing(output_location, transit_location, supplier_wh.out_type_id, 'pull')],
-                values={'route_id': inter_wh_route.id, 'location_dest_from_rule': True})
+                values={'route_id': inter_wh_route.id, 'location_dest_from_rule': True, 'partner_address_id': self.partner_id.id})
             if supplier_wh.delivery_steps != 'ship_only':
                 # Replenish from Output location
                 pull_rules_list += supplier_wh._get_supply_pull_rules_values(
@@ -707,7 +709,7 @@ class StockWarehouse(models.Model):
                     values={'route_id': inter_wh_route.id})
             pull_rules_list += self._get_supply_pull_rules_values(
                 [self.Routing(transit_location, self.lot_stock_id, self.in_type_id, 'pull')],
-                values={'route_id': inter_wh_route.id})
+                values={'route_id': inter_wh_route.id, 'partner_address_id': supplier_wh.partner_id.id})
             for pull_rule_vals in pull_rules_list:
                 Rule.create(pull_rule_vals)
 
@@ -718,8 +720,8 @@ class StockWarehouse(models.Model):
         return (self.lot_stock_id if reception_steps == 'one_step' else self.wh_input_stock_loc_id,
                 self.lot_stock_id if delivery_steps == 'ship_only' else self.wh_output_stock_loc_id)
 
-    def _get_transit_locations(self):
-        return self.company_id.internal_transit_location_id, self.env.ref('stock.stock_location_inter_company', raise_if_not_found=False) or self.env['stock.location']
+    def _get_transit_locations(self, supplier_warehouse):
+        return self.company_id._get_nearest_parent(supplier_warehouse.company_id).internal_transit_location_id, self.env.ref('stock.stock_location_inter_company', raise_if_not_found=False) or self.env['stock.location']
 
     @api.model
     def _get_partner_locations(self):
@@ -789,7 +791,7 @@ class StockWarehouse(models.Model):
             'product_categ_selectable': True,
             'supplied_wh_id': self.id,
             'supplier_wh_id': supplier_warehouse.id,
-            'company_id': (self.company_id & supplier_warehouse.company_id).id,
+            'company_id': (self.company_id._get_nearest_parent(supplier_warehouse.company_id)).id,
         }
 
     # Pull / Push tools
@@ -1137,3 +1139,9 @@ class StockWarehouse(models.Model):
 
     def get_current_warehouses(self):
         return self.env['stock.warehouse'].search_read(fields=['id', 'name', 'code'])
+
+    @api.depends('company_id', 'company_id.parent_path')
+    def _compute_parent_company_id(self):
+        for warehouse in self:
+            parent_id = warehouse.company_id.parent_path.split('/')[0]
+            warehouse.parent_company_id = self.env['res.company'].browse(int(parent_id)) if parent_id else False
