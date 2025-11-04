@@ -194,6 +194,11 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(self.code_promo_program.pos_order_count, 2)
         self.assertEqual(self.coupon_program.pos_order_count, 3)
 
+        last_order = self.main_pos_config.current_session_id.order_ids[-1]
+        html = last_order.order_receipt_generate_html()
+        self.assertTrue(last_order.lines.coupon_id.point_name in html)
+        self.assertTrue(last_order.lines.coupon_id.points_display in html)
+
     def test_loyalty_validity_dates_and_use(self):
         # Tests date validity and max usage for an automatic program.
         self.auto_promo_program_current.write({

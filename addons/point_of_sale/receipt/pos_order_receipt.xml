@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <template id="point_of_sale.pos_order_receipt">
+            <html>
+                <head>
+                    <meta charset="UTF-8"></meta>  <!--  Needed for wkhtmltoimage to render UTF-8 characters properly -->
+                    <t t-call="point_of_sale.pos_order_receipt_style" />
+                </head>
+                <div style="padding-left: 0.5rem; padding-right: 0.5rem;" id="pos-receipt">
+                    <div class="w-100 text-normal mb-3">
+                        <t t-call="point_of_sale.pos_order_receipt_header" />
+                        <div class="w-100 mt-3">
+                            <table t-foreach="lines" t-as="line" style="width:100%" t-att-class="{'mt-2': not line['combo_parent_id'], 'mt-1': line['combo_parent_id']}">
+                                <tbody>
+                                    <t t-call="point_of_sale.pos_orderline_receipt" />
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="w-100 text-normal mb-3" name="prices">
+                        <table class="w-100">
+                            <tbody>
+                                <tr>
+                                    <td class="text-start w-70 pb-1" name="subtotal">Subtotal:</td>
+                                    <td class="text-end w-30 pb-1"><t t-out="extra_data['prices']['subtotal_amount']" /></td>
+                                </tr>
+                                <t t-foreach="extra_data['prices']['taxes']" t-as="tax">
+                                    <tr name="taxes_line">
+                                        <td class="text-start w-70 pb-1">
+                                            <span><t t-out="tax['name']" /></span>
+                                        </td>
+                                        <td class="text-end w-30 pb-1">
+                                            <span><t t-out="tax['amount']" /></span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="not extra_data['prices']['same_tax_base']">
+                                        <td class="text-start w-70 pb-1">
+                                            <span>Base <t t-out="tax['name']" /></span>
+                                        </td>
+                                        <td class="text-end w-30 pb-1">
+                                            <span><t t-out="tax['amount_base']" /></span>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr class="text-bold" t-if="extra_data['prices'].get('rounding_amount')">
+                                    <td class="text-start w-70 pb-1" name="rounding">Rounding:</td>
+                                    <td class="text-end w-30 pb-1" t-out="extra_data['prices']['rounding_amount']" />
+                                </tr>
+                                <tr class="text-bold">
+                                    <td class="text-start w-70 pb-1" name="total">Total:</td>
+                                    <td class="text-end w-30 pb-1"><t t-out="extra_data['prices']['total_amount']" /></td>
+                                </tr>
+                                <tr class="text-bold" t-if="extra_data['prices'].get('discount_amount')">
+                                    <td class="text-start w-70 pb-1" name="discount">Discount:</td>
+                                    <td class="text-end w-30 pb-1" t-out="extra_data['prices']['discount_amount']" />
+                                </tr>
+                                <tr t-foreach="payments" t-as="payment">
+                                    <td class="text-start w-70 pb-1">
+                                        <span><t t-out="payment['payment_method_data']['name']" /></span>
+                                    </td>
+                                    <td class="text-end w-30 pb-1">
+                                        <span><t t-out="payment['amount']" /></span>
+                                    </td>
+                                </tr>
+                                <tr class="text-bold" t-if="order.get('amount_return') &gt; 0">
+                                    <td class="text-start w-70 pb-1" name="change">Change:</td>
+                                    <td class="text-end w-30 pb-1" t-out="order['amount_return']" />
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-foreach="payments" t-as="payment">
+                            <div t-if="payment['ticket']" class="pt-3">
+                                <pre t-out="line['ticket']" />
+                            </div>
+                        </t>
+                    </div>
+                    <div class="w-100" t-if="conditions['use_self_invoicing']">
+                        <table class="w-100">
+                            <tbody>
+                                <tr>
+                                    <td class="w-25" t-if="conditions['display_qr_code']">
+                                        <img t-att-src="image['invoice_qr_code']" />
+                                    </td>
+                                    <td class="text-start top w-75 pe-1" t-if="conditions['display_url']">
+                                        <p class="text-bold">Need an invoice?</p>
+                                        <span class="text-small" t-out="extra_data['self_invoicing_url']" /><br/>
+                                        <span class="text-small">Code: <t t-out="order['ticket_code']"/></span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div name="before-footer" />
+                    <t t-call="point_of_sale.pos_order_receipt_footer" />
+                </div>
+            </html>
+        </template>
+
+        <template id="point_of_sale.pos_order_receipt_header">
+            <div class="w-100 text-center mb-3" name="logo">
+                <img t-if="image['logo']" t-att-src="image['logo']" style="max-height: 75px" />
+            </div>
+            <div class="w-100 text-center">
+                <span name="ticket_reference">
+                    <span name="ticket">Ticket</span> <t t-if="conditions['display_vat']">VAT </t>
+                    <t t-out="order['pos_reference']" />
+                </span><br/>
+                <span t-out="order['date_order']" />
+            </div>
+            <div class="w-100 text-center mb-2" t-if="extra_data['cashier_name']" name="cashier_name">
+                <span name="served_by">Served by:</span> <t t-out="extra_data['cashier_name']" />
+            </div>
+            <div class="w-100 text-center" t-if="partner" name="partner_info">
+                <span t-out="partner['name']" /><br/>
+                <span>
+                    <t t-if="partner['street']" t-out="partner['street']" /><br/>
+                    <t t-if="partner['zip']" t-out="partner['zip']" /> <t t-if="partner['city']" t-out="partner['city']" />
+                </span>
+                <span t-if="partner['vat']">
+                    <br/>VAT: <t t-out="partner['vat']" />
+                </span>
+                <span t-if="partner['phone']">
+                    <br/>Phone: <t t-out="partner['phone']" />
+                </span>
+            </div>
+            <div name="header" />
+            <div class="w-100 text-center" t-if="order['tracking_number'] and conditions['module_pos_restaurant']" name="tracking-number">
+                <p class="text-insane" t-out="order['tracking_number']" />
+            </div>
+        </template>
+
+        <template id="point_of_sale.pos_orderline_receipt">
+            <tr t-if="not line['combo_parent_id']" name="standard-line">
+                <td class="text-start w-10 pb-1 top">
+                    <span><t t-out="line['qty']" /></span>
+                </td>
+                <td class="text-start w-60 pb-1 top">
+                    <span><t t-out="line['product_data']['display_name']" /></span><br/>
+                    <span class="text-small" name="standard-unit-price"><t t-out="line['unit_price']" /> / <t t-out="line['product_uom_name']" /></span>
+                </td>
+                <td class="text-end w-30 pb-1 top" t-out="line['price_subtotal_incl']" />
+            </tr>
+            <tr t-else="" name="combo-child-line">
+                <td class="text-start w-5 pb-1 top"/>
+                <td class="text-start w-10 pb-1 top">
+                    <span><t t-out="line['qty']" /></span>
+                </td>
+                <td class="text-start w-80 pb-1 top">
+                    <span><t t-out="line['product_data']['display_name']" /></span><br/>
+                    <span class="text-small" name="combo-unit-price"><t t-out="line['unit_price']" /> / <t t-out="line['product_uom_name']" /></span>
+                </td>
+            </tr>
+        </template>
+
+        <template id="point_of_sale.pos_order_receipt_footer">
+            <div class="w-100 text-center mt-3">
+                <div class="w-100 mt-2" name="footer" />
+                <table class="w-100 text-small">
+                    <tbody name="company_info">
+                        <tr>
+                            <td class="text-start" t-out="company['name']" />
+                            <td class="text-end">
+                                Tel. <t t-out="company['phone']" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-start">
+                                <t t-out="company['street']" />
+                                <t t-if="company['street2']" t-out="company['street2']" />
+                            </td>
+                            <td class="text-end" t-out="company['email']" />
+                        </tr>
+                        <tr>
+                            <td class="text-start">
+                                <t t-out="company['zip']" /> <t t-out="company['city']" />,
+                                <t t-out="extra_data['state_name']" />
+                            </td>
+                            <td class="text-end" t-out="company['website']" />
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="w-100 text-center mt-3">
+                    Powered by <strong>Odoo</strong>
+                </div>
+            </div>
+        </template>
+
+        <template id="point_of_sale.pos_order_receipt_style">
+            <style>
+                /** We don't import full bootstrap classes to improve rendering time */
+                .w-100 { width: 100% !important }
+                .w-80 { width: 80% !important }
+                .w-75 { width: 75% !important }
+                .w-70 { width: 70% !important }
+                .w-60 { width: 60% !important }
+                .w-50 { width: 50% !important }
+                .w-33 { width: 33% !important }
+                .w-30 { width: 30% !important }
+                .w-25 { width: 25% !important }
+                .w-10 { width: 10% !important }
+                .w-5 { width: 5% !important }
+                .mb-1 { margin-bottom: 0.25rem !important; }
+                .mb-2 { margin-bottom: 0.5rem !important; }
+                .mb-3 { margin-bottom: 1rem !important; }
+                .mt-1 { margin-top: 0.25rem !important; }
+                .mt-2 { margin-top: 0.5rem !important; }
+                .mt-3 { margin-top: 1rem !important; }
+                .pb-1 { padding-bottom: 0.25rem !important; }
+                .pb-2 { padding-bottom: 0.5rem !important; }
+                .pb-3 { padding-bottom: 1rem !important; }
+                .pe-1 { padding-left: 0.25rem !important; }
+                .text-center { text-align: center !important; }
+                .text-start { text-align: left !important; }
+                .text-end { text-align: right !important; }
+                .overflow-hidden { overflow: hidden !important; }
+                .text-small { font-size: 0.875rem !important; }
+                .text-normal { font-size: 1rem !important; }
+                .text-large { font-size: 1.25rem !important; }
+                .text-insane { font-size: 2.5rem !important; }
+                .text-bold { font-weight: bold !important; }
+                .top { vertical-align: top !important; }
+            </style>
+        </template>
+    </data>
+</odoo>

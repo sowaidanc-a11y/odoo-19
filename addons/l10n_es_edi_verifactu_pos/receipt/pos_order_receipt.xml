@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <template id="l10n_es_edi_verifactu_pos.pos_order_receipt_footer" inherit_id="point_of_sale.pos_order_receipt_footer">
+            <div name="footer" position="before">
+                <div t-if="image.get('l10n_es_edi_verifactu_qr_code')" class="w-100 text-center mt-2 mb-2">
+                    <span class="text-bold mb-1">QR tributario:</span><br/>
+                    <img t-att-src="image['l10n_es_edi_verifactu_qr_code']" alt="QR Code" class="w-50" /><br/>
+                    <span class="text-bold pt-1">VERI*FACTU</span><br/>
+                </div>
+            </div>
+        </template>
+    </data>
+</odoo>

@@ -10,7 +10,7 @@ patch(OrderPaymentValidation.prototype, {
                 "get_l10n_es_pos_tbai_qrurl",
                 [order.id]
             );
-            order.l10n_es_pos_tbai_qrsrc = l10n_es_pos_tbai_qrurl
+            order.uiState.l10n_es_pos_tbai_qrsrc = l10n_es_pos_tbai_qrurl
                 ? qrCodeSrc(l10n_es_pos_tbai_qrurl)
                 : undefined;
         }

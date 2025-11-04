@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <template id="pos_loyalty.pos_order_receipt_footer" inherit_id="point_of_sale.pos_order_receipt_footer">
+            <div name="footer" position="before">
+                <table t-if="extra_data.get('loyalties')" class="w-100 mt-2">
+                    <tbody>
+                        <tr t-foreach="extra_data['loyalties']" t-as="loyalty">
+                            <td class="text-start w-50 pb-1 text-center" >
+                                <span t-out="loyalty['name']"/>
+                            </td>
+                            <td class="text-end w-50 pb-1 text-center">
+                                <span t-out="loyalty['points_display']"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+    </data>
+</odoo>

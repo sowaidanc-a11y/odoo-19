@@ -9,3 +9,7 @@ class TestGenericCO(TestGenericLocalization):
     @AccountTestInvoicingCommon.setup_country('co')
     def setUpClass(cls):
         super().setUpClass()
+
+    def test_generic_localization(self):
+        order, html_data = super().test_generic_localization()
+        self.assertTrue(order.name in html_data)

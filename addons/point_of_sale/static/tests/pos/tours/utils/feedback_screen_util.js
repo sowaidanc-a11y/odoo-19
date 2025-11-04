@@ -1,6 +1,7 @@
 /* global posmodel */
 
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
+import { GeneratePrinterData } from "@point_of_sale/app/utils/generate_printer_data";
 
 export function clickNextOrder() {
     return [
@@ -95,10 +96,8 @@ export function checkTicketData(data, basic = false) {
     //   }],
     // }
     const check = async (data, basic) => {
-        const ticket = await posmodel.printer.renderer.toHtml(posmodel.orderReceiptComponent, {
-            order: posmodel.getOrder(),
-            basic_receipt: basic,
-        });
+        const generator = new GeneratePrinterData(posmodel.getOrder());
+        const ticket = await generator.generateHtml();
 
         if (!ticket && !Object.keys(data).length) {
             return true;

@@ -8,5 +8,6 @@
             </div>
         </div>
         <MainComponentsContainer/>
+        <div id="receipt-iframe-container" style="display:none" />
     </t>
 </templates>

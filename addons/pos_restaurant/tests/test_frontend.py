@@ -288,6 +288,13 @@ class TestFrontend(TestFrontendCommon):
         order4 = self.env['pos.order'].search([('pos_reference', 'ilike', '%-000004')], limit=1, order='id desc')
         self.assertEqual(order4.customer_count, 2)
 
+        order5 = self.env['pos.order'].search([('pos_reference', 'ilike', '%-000005')], limit=1, order='id desc')
+        html = order5.order_receipt_generate_html()
+        self.assertTrue(f"Table {order5.table_id.table_number}" in html)
+        self.assertTrue("15% Tip:" in html)
+        self.assertTrue("20% Tip:" in html)
+        self.assertTrue("25% Tip:" in html)
+
     def test_06_split_bill_screen(self):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('SplitBillScreenTour2')
