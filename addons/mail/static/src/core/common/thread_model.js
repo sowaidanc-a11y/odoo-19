@@ -96,7 +96,7 @@ export class Thread extends Record {
     displayToSelf = fields.Attr(false, {
         compute() {
             return (
-                this.self_member_id?.is_pinned ||
+                this.channel?.self_member_id?.is_pinned ||
                 (["channel", "group"].includes(this.channel?.channel_type) &&
                     this.hasSelfAsMember &&
                     !this.parent_channel_id)

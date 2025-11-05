@@ -462,7 +462,7 @@ export class Store extends BaseStore {
             return;
         }
         let chat = partner.searchChat();
-        if (!chat?.self_member_id?.is_pinned) {
+        if (!chat?.channel?.self_member_id?.is_pinned) {
             chat = await this.joinChat(partner.id);
         }
         if (!chat) {
