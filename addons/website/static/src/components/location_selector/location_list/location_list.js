@@ -5,6 +5,11 @@ export class LocationList extends Component {
     static components = { Location };
     static template = "website.locationSelector.locationList";
     static props = {
+        hiddenLocations: {
+            type: Array,
+            element: String,
+            optional: true,
+        },
         locations: {
             type: Array,
             element: {
@@ -33,7 +38,12 @@ export class LocationList extends Component {
         },
         selectedLocationId: [String, { value: false }],
         setSelectedLocation: Function,
-        validateSelection: Function,
+        showIndexes: { type: Boolean, optional: true },
+        validateSelection: { type: Function, optional: true },
+    };
+    static defaultProps = {
+        hiddenLocations: [],
+        showIndexes: true,
     };
 
     setup() {

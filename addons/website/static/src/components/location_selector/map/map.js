@@ -3,6 +3,8 @@
 import { Component, useEffect, useRef } from "@odoo/owl";
 import { renderToString } from "@web/core/utils/render";
 
+const OSM_MAX_ZOOM = 19;
+
 export class Map extends Component {
     static template = "website.locationSelector.map";
     static props = {
@@ -34,6 +36,10 @@ export class Map extends Component {
         },
         selectedLocationId: [String, { value: false }],
         setSelectedLocation: Function,
+        setHiddenLocations: Function,
+        showDetailsTooltip: Boolean,
+        showIndexes: Boolean,
+        mapZoom: String,
     };
 
     setup() {
@@ -45,16 +51,21 @@ export class Map extends Component {
         useEffect(
             () => {
                 this.leafletMap = L.map(this.mapRef.el, {
-                    zoom: 13,
+                    zoom: parseInt(this.props.mapZoom),
                 });
                 this.leafletMap.attributionControl.setPrefix(
                     '<a href="https://leafletjs.com" title="A JavaScript library for interactive maps">Leaflet</a>'
                 );
+
                 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                    maxZoom: 19,
+                    maxZoom: OSM_MAX_ZOOM,
                     attribution:
                         "&copy; <a href='http://www.openstreetmap.org/copyright'>OpenStreetMap</a>",
                 }).addTo(this.leafletMap);
+
+                this.leafletMap.addEventListener("moveend", () => {
+                    this.props.setHiddenLocations?.(this.getHiddenMarkers(this.leafletMap));
+                });
                 return () => {
                     this.leafletMap.remove();
                 };
@@ -105,7 +116,7 @@ export class Map extends Component {
                     ? "o_location_selector_marker_icon_selected"
                     : "o_location_selector_marker_icon",
                 html: renderToString("website.locationSelector.map.marker", {
-                    number: locations.indexOf(loc) + 1,
+                    number: this.props.showIndexes && locations.indexOf(loc) + 1,
                 }),
                 iconSize: [30, 40],
                 iconAnchor: [15, 40],
@@ -126,6 +137,19 @@ export class Map extends Component {
             marker.addEventListener("click", () => {
                 this.props.setSelectedLocation(loc.id);
             });
+
+            if (this.props.showDetailsTooltip) {
+                const markerTooltipText =
+                    "<b>" +
+                    loc.name +
+                    "</b><br>" +
+                    loc.street +
+                    "<br>" +
+                    loc.zip_code +
+                    " " +
+                    loc.city;
+                marker.bindTooltip(markerTooltipText, { direction: "bottom", permanent: "true" });
+            }
 
             this.markers.push(marker);
         }
@@ -151,5 +175,23 @@ export class Map extends Component {
      */
     get selectedLocation() {
         return this.props.locations.find((l) => String(l.id) === this.props.selectedLocationId);
+    }
+
+    /**
+     * Find the locations placed outside the portion of the map currently in view.
+     *
+     * @return {Array} The list of hidden markers
+     */
+    getHiddenMarkers() {
+        const map = this.leafletMap;
+        const hiddenMarkers = [];
+        map.eachLayer(function (layer) {
+            if (layer instanceof L.Marker) {
+                if (!map.getBounds().contains(layer.getLatLng())) {
+                    hiddenMarkers.push(String(layer.options.title));
+                }
+            }
+        });
+        return hiddenMarkers;
     }
 }
