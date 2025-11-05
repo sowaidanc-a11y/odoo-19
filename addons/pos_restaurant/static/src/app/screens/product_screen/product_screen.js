@@ -29,7 +29,7 @@ patch(ProductScreen.prototype, {
         return this.pos.config.module_pos_restaurant && this.pos.config.preparationCategories.size;
     },
     get displayCategoryCount() {
-        return this.pos.categoryCount.slice(0, 3);
+        return this.pos.getCategoryCount().slice(0, 3);
     },
     get primaryReviewButton() {
         return (
