@@ -147,9 +147,6 @@ const threadPatch = {
                 );
             },
         });
-        this.self_member_id = fields.One("discuss.channel.member", {
-            inverse: "threadAsSelf",
-        });
         this.scrollUnread = true;
         this.toggleBusSubscription = fields.Attr(false, {
             /** @this {import("models").Thread} */

@@ -101,6 +101,9 @@ export class DiscussChannel extends Record {
             return this.typingMembers.filter((member) => !member.persona?.eq(this.store.self));
         },
     });
+    self_member_id = fields.One("discuss.channel.member", {
+        inverse: "channelAsSelf",
+    });
     thread = fields.One("mail.thread", {
         compute() {
             return { id: this.id, model: "discuss.channel" };
