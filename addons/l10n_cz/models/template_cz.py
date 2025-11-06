@@ -65,3 +65,23 @@ class AccountChartTemplate(models.AbstractModel):
                 if invoice_date := vals.get('invoice_date'):
                     vals['taxable_supply_date'] = invoice_date
         return data
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'cz':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'chart_cz_131000',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'cz':
+            data['chart_cz_131000'].update({
+                'account_stock_expense_id': 'chart_cz_504000',
+                'account_stock_variation_id': 'chart_cz_583000',
+            })
+        return data

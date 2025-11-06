@@ -30,3 +30,23 @@ class AccountChartTemplate(models.AbstractModel):
                 'expense_account_id': 'account_account_template_0_511301',
             },
         }
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'cr':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'account_account_template_0_113101',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'cr':
+            data['account_account_template_0_113101'].update({
+                'account_stock_expense_id': 'account_account_template_0_511302',
+                'account_stock_variation_id': 'account_account_template_0_520001',
+            })
+        return data

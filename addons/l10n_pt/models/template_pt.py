@@ -43,3 +43,23 @@ class AccountChartTemplate(models.AbstractModel):
             if 'bank' in vals:
                 vals['bank']['default_account_id'] = 'chart_12'
         return vals
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'pt':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'chart_331',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'pt':
+            data['chart_331'].update({
+                'account_stock_expense_id': 'chart_612',
+                'account_stock_variation_id': 'chart_6228',
+            })
+        return data

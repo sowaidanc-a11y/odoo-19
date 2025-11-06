@@ -45,3 +45,23 @@ class AccountChartTemplate(models.AbstractModel):
                 "refund_sequence": False,
             },
         }
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if 'ar_base' in self._get_parent_template(template_code):
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'base_mercaderia_reventa',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if 'ar_base' in self._get_parent_template(template_code):
+            data['base_mercaderia_reventa'].update({
+                'account_stock_expense_id': 'base_compra_mercaderia',
+                'account_stock_variation_id': 'base_variacion_mercaderia_reventa',
+            })
+        return data

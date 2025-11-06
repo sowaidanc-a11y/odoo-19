@@ -81,3 +81,23 @@ class AccountChartTemplate(models.AbstractModel):
                 (purchase_journal := self.ref('purchase', raise_if_not_found=False)) and \
                 (non_deductible_account := self.ref('a416', raise_if_not_found=False)):
             purchase_journal.non_deductible_account_id = non_deductible_account
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if 'be' in self._get_parent_template(template_code):
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'a300',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if 'be' in self._get_parent_template(template_code):
+            data['a300'].update({
+                'account_stock_expense_id': 'a600',
+                'account_stock_variation_id': 'a6090',
+            })
+        return data

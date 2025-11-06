@@ -61,3 +61,22 @@ class AccountChartTemplate(models.AbstractModel):
         if template_code == 'uy':
             company.partner_id.l10n_latam_identification_type_id = self.env.ref('l10n_uy.it_rut')
         return res
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'uy':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'uy_code_11704',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'uy':
+            data['uy_code_11704'].update({
+                'account_stock_variation_id': 'uy_code_5401',
+            })
+        return data

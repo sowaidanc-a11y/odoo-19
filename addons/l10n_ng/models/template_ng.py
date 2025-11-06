@@ -7,7 +7,6 @@ from odoo.addons.account.models.chart_template import template
 class AccountChartTemplate(models.AbstractModel):
     _inherit = 'account.chart.template'
 
-    @template('ng', 'account.account')
     def _get_ng_account_account(self):
         """ Nigerian companies are fine with using the generic COA
         but we need to add Nigeria-specific taxes and a tax report
@@ -61,6 +60,27 @@ class AccountChartTemplate(models.AbstractModel):
         res_company_data['account_fiscal_country_id'] = 'base.ng'
 
         for field, value in res_company_data.items():
-            if 'account_id' in field:
+            if 'account_id' in field or field == 'account_stock_valuation_id':
                 res_company_data[field] = f'l10n_ng_{value}'
         return {self.env.company.id: res_company_data}
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'ng':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'stock_valuation',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'ng':
+            data = self._get_ng_account_account()
+            data['l10n_ng_stock_valuation'].update({
+                'account_stock_expense_id': 'l10n_ng_raw_materials',
+                'account_stock_variation_id': 'l10n_ng_stock_variation',
+            })
+        return data

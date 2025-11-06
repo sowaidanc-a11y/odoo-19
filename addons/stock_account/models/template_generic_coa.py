@@ -7,7 +7,8 @@ class AccountChartTemplate(models.AbstractModel):
 
     def _post_load_data(self, template_code, company, template_data):
         res = super()._post_load_data(template_code, company, template_data)
-        company.account_stock_valuation_id.account_stock_variation_id = company.expense_account_id
+        if not company.account_stock_valuation_id.account_stock_variation_id:
+            company.account_stock_valuation_id.account_stock_variation_id = company.expense_account_id
         return res
 
     @template('generic_coa', 'res.company')

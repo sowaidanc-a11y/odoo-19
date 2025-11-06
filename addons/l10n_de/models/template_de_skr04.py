@@ -137,3 +137,23 @@ class AccountChartTemplate(models.AbstractModel):
                 ],
             },
         }
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'de_skr04':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'chart_skr04_1000',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'de_skr04':
+            data['chart_skr04_1000'].update({
+                'account_stock_expense_id': 'chart_skr04_5000',
+                'account_stock_variation_id': 'chart_skr04_5880',
+            })
+        return data
