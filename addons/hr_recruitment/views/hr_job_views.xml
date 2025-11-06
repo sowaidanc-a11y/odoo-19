@@ -271,18 +271,6 @@
         </field>
     </record>
 
-    <record id="view_hr_job_tags" model="ir.ui.view">
-        <field name="name">Tags</field>
-        <field name="model">hr.job</field>
-        <field name="inherit_id" ref="hr.view_hr_job_form"/>
-        <field name="priority">999</field>
-        <field name="arch" type="xml">
-            <xpath expr="//group[@name='hiring_process']" position="inside">
-                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create_edit': True}"/>
-            </xpath>
-        </field>
-    </record>
-
     <record id="create_job_simple" model="ir.actions.act_window">
         <field name="name">Create a Job Position</field>
         <field name="res_model">hr.job</field>
@@ -337,6 +325,7 @@
                             class="copy_alias_email" options="{'btn_class': 'link'}" string=""/>
                     </div>
                 </div>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create_edit': True}"/>
             </group>
 
             <group name="job" position="inside">
@@ -451,7 +440,7 @@
                 <field name="alias_name" column_invisible="True"/>
                 <field name="alias_id" invisible="not alias_name" optional="hide"
                     groups="hr_recruitment.group_hr_recruitment_interviewer"/>
-                <field name="allowed_user_ids" optional="hide"/>
+                <field name="allowed_user_ids"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="show"
                     groups="hr_recruitment.group_hr_recruitment_interviewer,hr.group_hr_user"/>
             </field>

@@ -191,19 +191,19 @@
                         <group>
                             <group string="Salary Package" name="recruitment_contract" groups="hr_recruitment.group_hr_recruitment_user">
                                 <label for="salary_expected"/>
-                                <div class="d-flex">
-                                    <field name="salary_expected" placeholder="Expected" class="oe_inline"/>
-                                    <span class="ms-2 me-2" invisible="not payment_interval"> per </span>
-                                    <field name="payment_interval" class="oe_inline"/>
-                                    <span class="ms-2 me-2" style="margin-top: 1px;" invisible="not salary_expected_extra"> + </span>
+                                <div class="d-flex gap-2 align-items-baseline">
+                                    <field name="salary_expected" placeholder="Expected" class="oe_inline" widget="monetary"/>
+                                    <span> per </span>
+                                    <field name="schedule_pay" class="oe_inline" placeholder="Month"/>
+                                    <span invisible="not salary_expected_extra"> + </span>
                                     <field name="salary_expected_extra" placeholder="Other benefits"/>
                                 </div>
                                 <label for="salary_proposed"/>
-                                <div class="d-flex">
-                                    <field name="salary_proposed" placeholder="Expected" class="oe_inline"/>
-                                    <span class="ms-2 me-2" invisible="not payment_interval"> per </span>
-                                    <field name="payment_interval" class="oe_inline"/>
-                                    <span class="ms-2 me-2" style="margin-top: 1px;" invisible="not salary_proposed_extra"> + </span>
+                                <div class="d-flex gap-2 align-items-baseline">
+                                    <field name="salary_proposed" placeholder="Expected" class="oe_inline" widget="monetary"/>
+                                    <span> per </span>
+                                    <field name="schedule_pay" class="oe_inline" placeholder="Month"/>
+                                    <span invisible="not salary_proposed_extra"> + </span>
                                     <field name="salary_proposed_extra" placeholder="Other benefits"/>
                                 </div>
                             </group>

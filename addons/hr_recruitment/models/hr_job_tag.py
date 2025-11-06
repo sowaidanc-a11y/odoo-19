@@ -5,17 +5,17 @@ from random import randint
 from odoo import fields, models
 
 
-class HrJobTags(models.Model):
+class HrJobTag(models.Model):
     _name = 'hr.job.tag'
     _description = "Tag"
 
     def _get_default_color(self):
         return randint(1, 11)
 
-    name = fields.Char("Tag Name", required=True)
+    name = fields.Char("Tag Name", required=True, translate=True)
     color = fields.Integer(string='Color Index', default=_get_default_color)
 
-    _name_uniq = models.Constraint(
-        'unique (name)',
-        'Tag name already exists!',
+    _unique_name_index = models.UniqueIndex(
+        "(lower(name->>'en_US'))",
+        "Tag name already exists!",
     )
