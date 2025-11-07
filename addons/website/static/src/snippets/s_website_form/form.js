@@ -769,6 +769,14 @@ export class Form extends Interaction {
                     return !value.includes(trimmed_word);
                 });
             }
+            case "domain": {
+                const domainlist = JSON.parse(comparable);
+                if (!domainlist.length) {
+                    // if no domain is provided, bypass the check.
+                    return true;
+                }
+                return domainlist.some((obj) => value.endsWith(`@${obj.domain.trim()}`));
+            }
             case "equal":
             case "selected":
                 return value === comparable;

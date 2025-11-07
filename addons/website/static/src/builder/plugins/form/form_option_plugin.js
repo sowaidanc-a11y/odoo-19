@@ -827,6 +827,12 @@ export class FormOptionPlugin extends Plugin {
      * @returns {string} The default error message.
      */
     defaultMessage(comparator, condition, between, type) {
+        if (condition && comparator === "domain") {
+            const domainslist = JSON.parse(condition);
+            const domains = domainslist.map((obj) => obj.domain.trim());
+            return _t("Please enter email address with one the allowed domains: '%s'", domains);
+        }
+
         if (condition && comparator === "substring") {
             const wordlist = JSON.parse(condition);
             const words = wordlist.map((obj) => obj.word.trim());

@@ -239,6 +239,7 @@
             <BuilderSelectItem id="'no_requirement_opt'" dataAttributeActionValue="''">None</BuilderSelectItem>
             <BuilderSelectItem dataAttributeActionValue="'substring'">Contains</BuilderSelectItem>
             <BuilderSelectItem dataAttributeActionValue="'!substring'">Doesn't contain</BuilderSelectItem>
+            <BuilderSelectItem dataAttributeActionValue="'domain'" t-if="['email'].includes(domStateCurrentFieldInput.type)">Matches domain</BuilderSelectItem>
         </BuilderSelect>
         <BuilderSelect id="'require_condition_num_opt'"
                 t-elif="domStateCurrentFieldInput.type === 'number'"
@@ -316,6 +317,20 @@
                 addItemTitle.translate="Add"
                 itemShape="{ word: 'text'}"
                 default="{ word: ''}"
+            />
+        </div>
+    </BuilderRow>
+    <BuilderRow t-if="['domain'].includes(domState.elDataset.requirementComparator)">
+        <div class="d-flex flex-column w-100">
+            <p class="hb-row-label mb-0 flex-grow-0 flex-shrink-0 flex-basis-auto">
+                <t t-out="'Allowed Domains'" />
+            </p>
+            <BuilderList
+                dataAttributeAction="'requirementCondition'"
+                action="'setDefaultErrorMessage'"
+                addItemTitle.translate="Add"
+                itemShape="{ domain: 'text'}"
+                default="{ domain: 'gmail.com' }"
             />
         </div>
     </BuilderRow>
