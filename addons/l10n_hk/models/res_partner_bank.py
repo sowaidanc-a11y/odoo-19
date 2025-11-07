@@ -16,7 +16,7 @@ class ResPartnerBank(models.Model):
     @api.constrains('proxy_type', 'proxy_value', 'partner_id')
     def _check_hk_proxy(self):
         auto_mobn_re = re.compile(r"^[+]\d{1,3}-\d{6,12}$")
-        for bank in self.filtered(lambda b: b.country_code == 'HK'):
+        for bank in self.filtered(lambda b: b.bank_country_code == 'HK'):
             if bank.proxy_type not in ['id', 'mobile', 'email', 'none', False]:
                 raise ValidationError(_("The FPS Type must be either ID, Mobile or Email to generate a FPS QR code for account number %s.", bank.acc_number))
             if bank.proxy_type == 'id' and (not bank.proxy_value or len(bank.proxy_value) not in [7, 9]):
@@ -26,22 +26,22 @@ class ResPartnerBank(models.Model):
             if bank.proxy_type == 'email' and (not bank.proxy_value or not single_email_re.match(bank.proxy_value)):
                 raise ValidationError(_("Invalid Email! Please enter a valid email address for account number %s.", bank.acc_number))
 
-    @api.depends('country_code')
+    @api.depends('bank_country_code')
     def _compute_country_proxy_keys(self):
-        bank_hk = self.filtered(lambda b: b.country_code == 'HK')
+        bank_hk = self.filtered(lambda b: b.bank_country_code == 'HK')
         bank_hk.country_proxy_keys = 'id,mobile,email'
         super(ResPartnerBank, self - bank_hk)._compute_country_proxy_keys()
 
-    @api.depends('country_code')
+    @api.depends('bank_country_code')
     def _compute_display_qr_setting(self):
-        bank_hk = self.filtered(lambda b: b.country_code == 'HK')
+        bank_hk = self.filtered(lambda b: b.bank_country_code == 'HK')
         bank_hk.display_qr_setting = True
         super(ResPartnerBank, self - bank_hk)._compute_display_qr_setting()
 
     # Follow the documentation of FPS QR Code Standard [1]
     # [1]: https://www.hkma.gov.hk/media/eng/doc/key-functions/financial-infrastructure/infrastructure/retail-payment-initiatives/Common_QR_Code_Specification.pdf
     def _get_merchant_account_info(self):
-        if self.country_code == 'HK':
+        if self.bank_country_code == 'HK':
             fps_type_mapping = {
                 'id': 2,
                 'mobile': 3,
@@ -57,12 +57,12 @@ class ResPartnerBank(models.Model):
         return super()._get_merchant_account_info()
 
     def _get_additional_data_field(self, comment):
-        if self.country_code == 'HK':
+        if self.bank_country_code == 'HK':
             return self._serialize(5, comment)
         return super()._get_additional_data_field(comment)
 
     def _get_error_messages_for_qr(self, qr_method, debtor_partner, currency):
-        if qr_method == 'emv_qr' and self.country_code == 'HK':
+        if qr_method == 'emv_qr' and self.bank_country_code == 'HK':
             if currency.name not in ['HKD', 'CNY']:
                 return _("Can't generate a FPS QR code with a currency other than HKD or CNY.")
             return None
@@ -70,7 +70,7 @@ class ResPartnerBank(models.Model):
         return super()._get_error_messages_for_qr(qr_method, debtor_partner, currency)
 
     def _check_for_qr_code_errors(self, qr_method, amount, currency, debtor_partner, free_communication, structured_communication):
-        if qr_method == 'emv_qr' and self.country_code == 'HK' and self.proxy_type not in ['id', 'mobile', 'email']:
+        if qr_method == 'emv_qr' and self.bank_country_code == 'HK' and self.proxy_type not in ['id', 'mobile', 'email']:
             return _("The FPS Type must be either ID, Mobile or Email to generate a FPS QR code.")
 
         return super()._check_for_qr_code_errors(qr_method, amount, currency, debtor_partner, free_communication, structured_communication)

@@ -171,11 +171,10 @@ class TestUblBis3(AccountTestInvoicingCommon):
         self.setup_partner_as_be1(self.env.company.partner_id)
         self.setup_partner_as_be2(self.partner_a)
 
-        bank_kbc = self.env['res.bank'].create({
-            'name': 'KBC',
-            'bic': 'KREDBEBB',
+        self.env.company.bank_ids[0].write({
+            'bank_name': 'KBC',
+            'bank_bic': 'KREDBEBB',
         })
-        self.env.company.bank_ids[0].bank_id = bank_kbc
         tax_21 = self.percent_tax(21.0)
 
         invoice = self.env['account.move'].create({

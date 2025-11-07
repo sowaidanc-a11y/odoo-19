@@ -2,11 +2,7 @@
 
     // Iban widget warning
     .o_iban {
-        display: inline-flex;
-        margin-left: -15px;
-    }
-    .o_iban_fail {
-        cursor: help;
+        font-size: 0.75em!important;
     }
     input.o_input.o_iban_input_with_validator {
         padding-right: 17px!important;

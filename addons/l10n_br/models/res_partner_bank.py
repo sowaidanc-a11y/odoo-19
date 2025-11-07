@@ -27,7 +27,7 @@ class ResPartnerBank(models.Model):
 
     @api.constrains("proxy_type", "proxy_value", "partner_id")
     def _check_br_proxy(self):
-        for bank in self.filtered(lambda bank: bank.country_code == "BR" and bank.proxy_type != "none"):
+        for bank in self.filtered(lambda bank: bank.bank_country_code == "BR" and bank.proxy_type != "none"):
             if bank.proxy_type not in ("email", "mobile", "br_cpf_cnpj", "br_random"):
                 raise ValidationError(
                     _(
@@ -61,22 +61,22 @@ class ResPartnerBank(models.Model):
                     )
                 )
 
-    @api.depends('country_code')
+    @api.depends('bank_country_code')
     def _compute_country_proxy_keys(self):
-        bank_br = self.filtered(lambda b: b.country_code == 'BR')
+        bank_br = self.filtered(lambda b: b.bank_country_code == 'BR')
         bank_br.country_proxy_keys = 'email,mobile,br_cpf_cnpj,br_random'
         super(ResPartnerBank, self - bank_br)._compute_country_proxy_keys()
 
-    @api.depends("country_code")
+    @api.depends("bank_country_code")
     def _compute_display_qr_setting(self):
         """Override."""
-        bank_br = self.filtered(lambda b: b.country_code == "BR")
+        bank_br = self.filtered(lambda b: b.bank_country_code == "BR")
         bank_br.display_qr_setting = True
         super(ResPartnerBank, self - bank_br)._compute_display_qr_setting()
 
     def _get_additional_data_field(self, comment):
         """Override."""
-        if self.country_code == "BR":
+        if self.bank_country_code == "BR":
             # Only include characters allowed by the Pix spec.
             return self._serialize(5, re.sub(r"[^a-zA-Z0-9*]", "", comment))
         return super()._get_additional_data_field(comment)
@@ -86,7 +86,7 @@ class ResPartnerBank(models.Model):
         Although not specified explicitly in the spec, not uppercasing causes errors when scanning the code. Also ensure
         there is always some comment set."""
         res = super()._get_qr_code_vals_list(*args, **kwargs)
-        if self.country_code == "BR":
+        if self.bank_country_code == "BR":
             res[5] = (res[5][0], float_repr(res[5][1], 2) if res[5][1] else None)  # amount
             res[7] = (res[7][0], res[7][1].upper())  # merchant_name
             res[8] = (res[8][0], res[8][1].upper())  # merchant_city
@@ -96,7 +96,7 @@ class ResPartnerBank(models.Model):
 
     def _get_merchant_account_info(self):
         """Override."""
-        if self.country_code == "BR":
+        if self.bank_country_code == "BR":
             merchant_account_info_data = (
                 (0, "br.gov.bcb.pix"),  # GUI
                 (1, self.proxy_value),  # key
@@ -107,7 +107,7 @@ class ResPartnerBank(models.Model):
 
     def _get_error_messages_for_qr(self, qr_method, debtor_partner, currency):
         """Override."""
-        if qr_method == "emv_qr" and self.country_code == "BR":
+        if qr_method == "emv_qr" and self.bank_country_code == "BR":
             if currency.name != "BRL":
                 return _("Can't generate a Pix QR code with a currency other than BRL.")
             return None
@@ -120,7 +120,7 @@ class ResPartnerBank(models.Model):
         """Override."""
         if (
             qr_method == "emv_qr"
-            and self.country_code == "BR"
+            and self.bank_country_code == "BR"
             and self.proxy_type not in ("email", "mobile", "br_cpf_cnpj", "br_random")
         ):
             return _(

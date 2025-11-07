@@ -10,7 +10,6 @@ The kernel of Odoo, needed for all installation.
 ===================================================
 """,
     'data': [
-        'data/res_bank.xml',
         'data/res.lang.csv',
         'data/res_lang_data.xml',
         'data/res_partner_data.xml',
@@ -64,7 +63,7 @@ The kernel of Odoo, needed for all installation.
         'views/res_company_views.xml',
         'views/res_lang_views.xml',
         'views/res_partner_views.xml',
-        'views/res_bank_views.xml',
+        'views/res_partner_bank_views.xml',
         'views/res_country_views.xml',
         'views/res_currency_views.xml',
         'views/res_groups_views.xml',
@@ -81,7 +80,6 @@ The kernel of Odoo, needed for all installation.
         'data/res_partner_bank_demo.xml',
         'data/res_currency_demo.xml',
         'data/res_currency_rate_demo.xml',
-        'data/res_bank_demo.xml',
         'data/res_partner_demo.xml',
         'data/res_partner_image_demo.xml',
     ],

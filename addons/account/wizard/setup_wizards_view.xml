@@ -40,7 +40,6 @@
                     <sheet>
                         <group>
                             <field name="acc_number" placeholder="e.g BE15001559627230"/>
-                            <field name="bank_id" placeholder="e.g Bank of America"/>
                             <field name="bank_bic" placeholder="e.g GEBABEBB" string="Bank Identifier Code"/>
                             <field name="linked_journal_id"
                                    options="{'no_create': True}"
@@ -66,7 +65,7 @@
                     <sheet>
                         <group>
                             <field name="acc_number" placeholder="e.g BE15001559627230"/>
-                            <field name="bank_id" placeholder="e.g Bank of America"/>
+                            <field name="bank_bic" placeholder="e.g GEBABEBB"/>
                             <field name="linked_journal_id"
                                    options="{'no_create': True}"
                                    placeholder="Leave empty to create new"

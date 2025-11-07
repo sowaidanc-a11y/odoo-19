@@ -23,7 +23,9 @@
         <field name="acc_number">0134567890</field>
         <field name="partner_id" ref="base.partner_demo_company_mx"/>
         <field name="company_id" ref="base.demo_company_mx"/>
-        <field name="bank_id" ref="l10n_mx.acc_bank_014_SANTANDER"/>
+        <field name="bank_name">SANTANDER</field>
+        <field name="bank_idc_label">mx</field>
+        <field name="bank_idc">014</field>
         <field name="allow_out_payment" eval="True"/>
     </record>
 

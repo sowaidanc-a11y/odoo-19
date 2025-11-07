@@ -18,12 +18,11 @@ class ResPartnerBank(models.Model):
         'account.journal', 'bank_account_id', domain=[('type', '=', 'bank')], string='Account Journal', readonly=True,
         check_company=True,
         help="The accounting journal corresponding to this bank account.")
-    has_iban_warning = fields.Boolean(
-        compute='_compute_display_account_warning',
-        help='Technical field used to display a warning if the IBAN country is different than the holder country.',
+    address_warning = fields.Char(
+        compute='_compute_address_warning',
+        help="Technical field used to display a warning if the IBAN country, the holder country, and the bank country don't match",
         store=True,
     )
-    partner_country_name = fields.Char(related='partner_id.country_id.name')
     has_money_transfer_warning = fields.Boolean(
         compute='_compute_display_account_warning',
         help='Technical field used to display a warning if the account is a transfer service account.',
@@ -35,11 +34,10 @@ class ResPartnerBank(models.Model):
     related_moves = fields.One2many('account.move', inverse_name='partner_bank_id')
 
     # Add tracking to the base fields
-    bank_id = fields.Many2one(tracking=True)
+    bank_bic = fields.Char(tracking=True)
     active = fields.Boolean(tracking=True)
     acc_number = fields.Char(tracking=True)
     acc_holder_name = fields.Char(tracking=True)
-    clearing_number = fields.Char(tracking=True)
     partner_id = fields.Many2one(tracking=True)
     user_has_group_validate_bank_account = fields.Boolean(compute='_compute_user_has_group_validate_bank_account')
     allow_out_payment = fields.Boolean(
@@ -51,6 +49,11 @@ class ResPartnerBank(models.Model):
     currency_id = fields.Many2one(tracking=True)
     lock_trust_fields = fields.Boolean(compute='_compute_lock_trust_fields')
     duplicate_bank_partner_ids = fields.Many2many('res.partner', compute="_compute_duplicate_bank_partner_ids")
+
+    def _get_fiscal_country_codes(self):
+        return ','.join(self.env.companies.mapped('account_fiscal_country_id.code'))
+
+    fiscal_country_codes = fields.Char(store=False, default=_get_fiscal_country_codes)
 
     @api.constrains('journal_id')
     def _check_journal_id(self):
@@ -92,18 +95,27 @@ class ResPartnerBank(models.Model):
             duplicate_record = [x for x in duplicate_record if x]
             bank.duplicate_bank_partner_ids = self.env['res.partner'].browse(duplicate_record) if duplicate_record else False
 
-    @api.depends('partner_id.country_id', 'sanitized_acc_number', 'allow_out_payment', 'acc_type')
+    @api.depends('sanitized_acc_number', 'allow_out_payment', 'acc_type')
     def _compute_display_account_warning(self):
         for bank in self:
             if bank.allow_out_payment or not bank.sanitized_acc_number or bank.acc_type != 'iban':
-                bank.has_iban_warning = False
                 bank.has_money_transfer_warning = False
-                continue
-            bank_country = bank.sanitized_acc_number[:2]
-            bank.has_iban_warning = bank.partner_id.country_id and bank_country != bank.partner_id.country_id.code
+            else:
+                bank_institution_code = bank.sanitized_acc_number[4:7]
+                bank.has_money_transfer_warning = bank_institution_code in bank._get_money_transfer_services()
 
-            bank_institution_code = bank.sanitized_acc_number[4:7]
-            bank.has_money_transfer_warning = bank_institution_code in bank._get_money_transfer_services()
+    @api.depends('allow_out_payment', 'acc_type', 'sanitized_acc_number', 'partner_id.country_id', 'bank_country_id')
+    def _compute_address_warning(self):
+        for bank in self:
+            bank.address_warning = False
+            if not bank.allow_out_payment and bank.sanitized_acc_number:
+                iban_country = bank.acc_type == 'iban' and self.env['res.country'].search([('code', '=', bank.sanitized_acc_number[:2])], limit=1)
+                partner_country = bank.partner_id.country_id
+                bank_country = bank.bank_country_id
+                if iban_country and partner_country and iban_country != partner_country:
+                    bank.address_warning = self.env._("IBAN is in %(iban_country)s but account holder is in %(partner_country)s", iban_country=iban_country.name, partner_country=partner_country.name)
+                elif bank_country and partner_country and bank_country != partner_country:
+                    bank.address_warning = self.env._("Bank is in %(bank_country)s but account holder in %(partner_country)s", bank_country=bank_country.name, partner_country=partner_country.name)
 
     @api.depends('sanitized_acc_number', 'allow_out_payment')
     def _compute_money_transfer_service_name(self):

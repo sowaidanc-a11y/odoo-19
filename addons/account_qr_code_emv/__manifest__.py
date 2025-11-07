@@ -9,7 +9,7 @@ Bridge module addings support for EMV Merchant-Presented QR-code generation for 
     'author': 'Odoo S.A.',
     'depends': ['account'],
     'data': [
-        'views/res_bank_views.xml',
+        'views/res_partner_bank_views.xml',
     ],
     'license': 'LGPL-3',
 }

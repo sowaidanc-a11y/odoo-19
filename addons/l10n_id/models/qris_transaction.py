@@ -21,7 +21,7 @@ class L10n_IdQrisTransaction(models.Model):
     qris_content = fields.Char(readonly=True)
     qris_creation_datetime = fields.Datetime(readonly=True)
 
-    bank_id = fields.Many2one("res.partner.bank", help="Bank used to generate the current QRIS transaction")
+    partner_bank_id = fields.Many2one("res.partner.bank", help="Bank used to generate the current QRIS transaction")
     paid = fields.Boolean(help="Payment Status of QRIS")
 
     def _get_supported_models(self):
@@ -58,7 +58,7 @@ class L10n_IdQrisTransaction(models.Model):
         # Looping to make requests is far from ideal, but we have no choices as they don't allow getting multiple QR result at once.
         # Ensure to loop in reverse and check from the most recent QR code.
         for transaction in self.sorted(lambda t: t.qris_creation_datetime):
-            status_response = self.sudo().bank_id._l10n_id_qris_fetch_status(transaction)
+            status_response = self.sudo().partner_bank_id._l10n_id_qris_fetch_status(transaction)
             if status_response['data'].get('qris_status') == 'paid':
                 transaction.paid = True
                 return {

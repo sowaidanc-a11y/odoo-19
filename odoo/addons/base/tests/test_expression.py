@@ -1634,27 +1634,27 @@ class TestBypassAccess(TransactionExpressionCase):
             "bypass_search_access on: ('child_ids.state_id.country_id.code', 'like', '..') incorrect result")
 
     def test_nullfields(self):
-        obj1 = self.env['res.bank'].create({'name': 'c0'})
-        obj2 = self.env['res.bank'].create({'name': 'c1', 'city': 'Ljósálfaheimr'})
-        obj3 = self.env['res.bank'].create({'name': 'c2', 'city': 'York'})
-        obj4 = self.env['res.bank'].create({'name': 'c3', 'city': 'Springfield'})
+        obj1 = self.env['res.partner'].create({'name': 'c0'})
+        obj2 = self.env['res.partner'].create({'name': 'c1', 'city': 'Ljósálfaheimr'})
+        obj3 = self.env['res.partner'].create({'name': 'c2', 'city': 'York'})
+        obj4 = self.env['res.partner'].create({'name': 'c3', 'city': 'Springfield'})
 
         self.assertEqual(
-            self.env['res.bank'].search([
+            self.env['res.partner'].search([
                 ('id', 'in', (obj1 | obj2 | obj3 | obj4).ids),
                 ('city', '!=', 'York'),
             ]),
             (obj1 | obj2 | obj4),
-            "Should have returned all banks whose city is not York"
+            "Should have returned all partners whose city is not York"
         )
 
         self.assertEqual(
-            self.env['res.bank'].search([
+            self.env['res.partner'].search([
                 ('id', 'in', (obj1 | obj2 | obj3 | obj4).ids),
                 ('city', 'not ilike', 'field'),
             ]),
             (obj1 | obj2 | obj3),
-            "Should have returned all banks whose city doesn't contain field"
+            "Should have returned all partners whose city doesn't contain field"
         )
 
 

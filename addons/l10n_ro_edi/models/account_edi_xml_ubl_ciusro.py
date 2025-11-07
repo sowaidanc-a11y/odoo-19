@@ -42,18 +42,14 @@ class AccountEdiXmlUbl_Ro(models.AbstractModel):
     def _get_address_node(self, vals):
         address_node = super()._get_address_node(vals)
         partner = vals['partner']
+        bank_prefix = 'bank_' if partner._name == 'res.partner.bank' else ''
 
-        if partner._name == 'res.bank':
-            state = partner.state
-        else:
-            state = partner.state_id
-
-        if state:
-            address_node['cbc:CountrySubentity']['_text'] = partner.country_code + '-' + state.code
+        if state := partner[bank_prefix + 'state_id']:
+            address_node['cbc:CountrySubentity']['_text'] = partner[bank_prefix + 'country_code'] + '-' + state.code
 
             # Romania requires the CityName to be in the format of "SECTORX" if the address state is in Bucharest.
-            if state.code == 'B' and partner.city:
-                address_node['cbc:CityName']['_text'] = get_formatted_sector_ro(partner.city)
+            if state.code == 'B' and partner[bank_prefix + 'city']:
+                address_node['cbc:CityName']['_text'] = get_formatted_sector_ro(partner[bank_prefix + 'city'])
 
         return address_node
 

@@ -7,8 +7,8 @@
         <field name="inherit_id" ref="base.view_partner_bank_form"/>
         <field name="arch" type="xml">
             <field name="include_reference" position="after">
-                <p invisible="country_code != 'SG'">
-                    <widget name="documentation_link" path="/applications/finance/fiscal_localizations/singapore.html" label="Documentation"/>
+                <p invisible="bank_country_code != 'HK'">
+                    <widget name="documentation_link" path="/applications/finance/fiscal_localizations/hong_kong.html" label="Documentation"/>
                 </p>
             </field>
         </field>

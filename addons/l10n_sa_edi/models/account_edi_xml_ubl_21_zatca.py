@@ -235,24 +235,23 @@ class AccountEdiXmlUbl_21Zatca(models.AbstractModel):
 
     def _get_address_node(self, vals):
         partner = vals['partner']
-        country = partner['country' if partner._name == 'res.bank' else 'country_id']
-        state = partner['state' if partner._name == 'res.bank' else 'state_id']
+        bank_prefix = 'bank_' if partner._name == 'res.partner.bank' else ''
         building_number = partner.l10n_sa_edi_building_number if partner._name == 'res.partner' else ''
         edi_plot_identification = partner.l10n_sa_edi_plot_identification if partner._name == 'res.partner' else ''
 
         return {
-            'cbc:StreetName': {'_text': partner.street},
+            'cbc:StreetName': {'_text': partner[bank_prefix + 'street']},
             'cbc:BuildingNumber': {'_text': building_number},
             'cbc:PlotIdentification': {'_text': edi_plot_identification},
-            'cbc:CitySubdivisionName': {'_text': partner.street2},
-            'cbc:CityName': {'_text': partner.city},
-            'cbc:PostalZone': {'_text': partner.zip},
-            'cbc:CountrySubentity': {'_text': state.name},
-            'cbc:CountrySubentityCode': {'_text': state.code},
+            'cbc:CitySubdivisionName': {'_text': partner[bank_prefix + 'street2']},
+            'cbc:CityName': {'_text': partner[bank_prefix + 'city']},
+            'cbc:PostalZone': {'_text': partner[bank_prefix + 'zip']},
+            'cbc:CountrySubentity': {'_text': partner[bank_prefix + 'state_id'].name},
+            'cbc:CountrySubentityCode': {'_text': partner[bank_prefix + 'state_id'].code},
             'cac:AddressLine': None,
             'cac:Country': {
-                'cbc:IdentificationCode': {'_text': country.code},
-                'cbc:Name': {'_text': country.name},
+                'cbc:IdentificationCode': {'_text': partner[bank_prefix + 'country_id'].code},
+                'cbc:Name': {'_text': partner[bank_prefix + 'country_id'].name},
             }
         }
 
