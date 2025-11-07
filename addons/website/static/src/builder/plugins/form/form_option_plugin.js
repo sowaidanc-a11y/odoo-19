@@ -827,11 +827,21 @@ export class FormOptionPlugin extends Plugin {
      * @returns {string} The default error message.
      */
     defaultMessage(comparator, condition, between, type) {
+        if (condition && comparator === "substring") {
+            const wordlist = JSON.parse(condition);
+            const words = wordlist.map((obj) => obj.word.trim());
+            return _t("This field must include keywords: '%s'", words);
+        }
+
+        if (condition && comparator === "!substring") {
+            const wordlist = JSON.parse(condition);
+            const words = wordlist.map((obj) => obj.word.trim());
+            return _t("This field must not include keywords: '%s'", words);
+        }
+
         const textMessages = {
             contains: _t("This field must include keyword %s.", condition),
             "!contains": _t("This field must not include keyword %s.", condition),
-            substring: _t("This field must include keyword %s.", condition),
-            "!substring": _t("This field must not include keyword %s.", condition),
             greater: _t("Invalid: field is not greater than %s.", condition),
             less: _t("Invalid: field is not less than %s.", condition),
             "greater or equal": _t("Invalid: field is not greater than or equal to %s.", condition),
