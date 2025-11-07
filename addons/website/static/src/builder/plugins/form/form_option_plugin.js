@@ -167,6 +167,7 @@ export class FormOptionPlugin extends Plugin {
             SetDefaultErrorMessageAction,
             SetRequirementComparatorAction,
             SetMultipleFilesAction,
+            ToggleCharacterLimitAction,
         },
         content_not_editable_selectors: ".s_website_form form",
         content_editable_selectors: [
@@ -1323,6 +1324,18 @@ export class SetRequirementComparatorAction extends BuilderAction {
     static dependencies = ["websiteFormOption"];
     apply({ editingElement: fieldEl }) {
         this.dependencies.websiteFormOption.clearValidationDataset(fieldEl);
+    }
+}
+
+export class ToggleCharacterLimitAction extends BuilderAction {
+    static id = "toggleCharacterLimit";
+    apply({ editingElement: inputEl }) {
+        inputEl.dataset.maxChars = 100;
+        inputEl.dataset.minChars = 0;
+    }
+    clean({ editingElement: inputEl }) {
+        delete inputEl.dataset.maxChars;
+        delete inputEl.dataset.minChars;
     }
 }
 /**
