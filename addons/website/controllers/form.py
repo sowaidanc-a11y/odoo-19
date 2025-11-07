@@ -16,6 +16,7 @@ from odoo.tools import plaintext2html
 from odoo.exceptions import AccessDenied, ValidationError, UserError
 from odoo.tools.misc import hmac, consteq
 from odoo.tools.translate import _, LazyTranslate
+from odoo.tools.mimetypes import guess_mimetype
 
 _lt = LazyTranslate(__name__)
 
@@ -26,6 +27,12 @@ class WebsiteForm(http.Controller):
     def website_form_empty(self, **kwargs):
         # This is a workaround to don't add language prefix to <form action="/website/form/" ...>
         return ""
+
+    @http.route('/website/form/check_type', type='jsonrpc', auth='user', methods=['POST'])
+    def file_mime(self, file_data):
+        return json.dumps({
+            'mimetype': guess_mimetype(base64.b64decode(file_data))
+        })
 
     # Check and insert values from the form on the model <model>
     @http.route('/website/form/<string:model_name>', type='http', auth="public", methods=['POST'], website=True, csrf=False, captcha='website_form')

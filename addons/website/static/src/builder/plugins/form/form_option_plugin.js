@@ -168,6 +168,9 @@ export class FormOptionPlugin extends Plugin {
             SetRequirementComparatorAction,
             SetMultipleFilesAction,
             ToggleCharacterLimitAction,
+            ToggleRestrictFileTypesAction,
+            SetFileTypesAction,
+            SetOnlyPdfAction,
         },
         content_not_editable_selectors: ".s_website_form form",
         content_editable_selectors: [
@@ -1336,6 +1339,53 @@ export class ToggleCharacterLimitAction extends BuilderAction {
     clean({ editingElement: inputEl }) {
         delete inputEl.dataset.maxChars;
         delete inputEl.dataset.minChars;
+    }
+}
+export class ToggleRestrictFileTypesAction extends BuilderAction {
+    static id = "toggleRestrictFileTypes";
+    clean({ editingElement: inputEl }) {
+        delete inputEl.dataset.allowedFileTypes;
+        delete inputEl.dataset.onlyPdf;
+    }
+}
+
+export class SetOnlyPdfAction extends BuilderAction {
+    static id = "setOnlyPdf";
+    apply({ editingElement: inputEl }) {
+        delete inputEl.dataset.allowedFileTypes;
+    }
+}
+
+export class SetFileTypesAction extends BuilderAction {
+    static id = "setFileTypes";
+    apply({ editingElement: inputEl, params: { mainParam: value } }) {
+        let allowedFileTypes = [];
+        if (inputEl.dataset.allowedFileTypes) {
+            allowedFileTypes = JSON.parse(inputEl.dataset.allowedFileTypes);
+        }
+        if (!allowedFileTypes.includes(value)) {
+            allowedFileTypes.push(value);
+        }
+        inputEl.dataset.allowedFileTypes = JSON.stringify(allowedFileTypes);
+        delete inputEl.dataset.onlyPdf;
+    }
+    clean({ editingElement: inputEl, params: { mainParam: value } }) {
+        if (inputEl.dataset.allowedFileTypes) {
+            let allowedFileTypes = JSON.parse(inputEl.dataset.allowedFileTypes);
+            allowedFileTypes = allowedFileTypes.filter((fileType) => fileType !== value);
+            if (allowedFileTypes.length) {
+                inputEl.dataset.allowedFileTypes = JSON.stringify(allowedFileTypes);
+            } else {
+                delete inputEl.dataset.allowedFileTypes;
+            }
+        }
+    }
+    isApplied({ editingElement: inputEl, params: { mainParam: value } }) {
+        if (inputEl.dataset.allowedFileTypes) {
+            const currentValue = JSON.parse(inputEl.dataset.allowedFileTypes);
+            return currentValue.includes(value);
+        }
+        return false;
     }
 }
 /**
