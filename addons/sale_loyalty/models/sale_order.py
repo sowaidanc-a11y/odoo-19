@@ -139,12 +139,17 @@ class SaleOrder(models.Model):
                 })
 
         loyalty_history = self.env['loyalty.history']
-        loyalty_history.create(create_values)
+        created_lines = loyalty_history.create(create_values)
 
-        # Merge reward and compensation records to process redemptions for current order
-        redemption_records = reward_records + compensation_records
-        if redemption_records:
-            loyalty_history.redeem_loyalty_points(redemption_records)
+        for history_line in created_lines:
+            for record in reward_records + compensation_records:
+                if record['card_id'] == history_line.card_id.id:
+                    record['redeemer_history_line_id'] = history_line.id
+
+        if reward_records:
+            loyalty_history.redeem_loyalty_points(reward_records)
+        if compensation_records:
+            loyalty_history.compensate_existing_debts(compensation_records)
 
     def _get_no_effect_on_threshold_lines(self):
         """Return the lines that have no effect on the minimum amount to reach."""
@@ -205,67 +210,134 @@ class SaleOrder(models.Model):
         return res
 
     def _action_cancel(self):
+        """
+        Cancel orders and adjust loyalty points, handling:
+        - Refunding used points back to non-expired issuers
+        - Re-allocating points for dependent redeemers
+        - Recalculating card balance based on remaining history lines and debts
+        """
         previously_confirmed = self.filtered(lambda s: s.state == 'sale')
         res = super()._action_cancel()
-        redemption_records = []
         loyalty_history = self.env['loyalty.history']
+        history_lines_mapping = self.env['loyalty.history.link'].sudo()
         today = fields.Date.today()
 
-        # Add/remove the points to our coupons
+        # Track which cards need balance recalculation
+        affected_cards = set()
+
         for coupon, points in previously_confirmed.filtered(
             lambda s: s.state != 'sale',
         )._get_point_changes().items():
 
-            # points issued on order getting cancelled
-            issued_points = points['issued']
-            # Refers to the 'used' field on the order being cancelled.
-            # These points are not necessarily drawn from this order's issued points.
-            used_points = points['used']
-            net_changes = issued_points - used_points
+            affected_cards.add(coupon)
 
-            order_history_line = loyalty_history.with_context(active_test=False).search([
+            order_history_lines = loyalty_history.with_context(active_test=False).search([
                 ('card_id', '=', coupon.id),
                 ('order_model', '=', self._name),
                 ('order_id', 'in', previously_confirmed.ids),
             ])
 
-            # Represents the number of points utilized either within this order or by other orders.
-            consumed = order_history_line.issued - order_history_line.available_issued_points
+            order_history_lines = order_history_lines.sorted(key=lambda line: line.id)
 
-            is_expired = (
-                order_history_line.expiration_date
-                and order_history_line.expiration_date < today
-            )
+            # Get all redeemer lines being cancelled
+            redeemer_lines_being_cancelled = loyalty_history.with_context(active_test=False).search([
+                ('order_id', 'in', previously_confirmed.ids),
+                ('order_model', '=', self._name),
+            ]).ids
 
-            if order_history_line:
+            for order_history_line in order_history_lines:
+
+                # Refund used points (if this line was a redeemer)
+                if order_history_line.used > 0:
+                    # Get mappings to see where points came from
+                    mappings = history_lines_mapping.search([
+                        ('redeemer_line_id', '=', order_history_line.id),
+                    ], order='id asc')
+
+                    for mapping in mappings:
+                        if mapping.points < 0:
+                            # This is a debt mapping will be deleted, reducing debt
+                            pass
+                        elif mapping.points > 0:
+                            # This is a normal allocation
+                            if mapping.issuer_line_id:
+                                issuer = mapping.issuer_line_id
+                                issuer_expired = (
+                                    issuer.expiration_date
+                                    and issuer.expiration_date < today
+                                )
+
+                                if not issuer_expired:
+                                    # Restore points to non-expired issuer
+                                    issuer.available_issued_points += mapping.points
+                                    issuer.active = True
+
+                        mapping.sudo().unlink()
+
+                # Find active redeemers that depend on this issuer
+                issuer_mappings = history_lines_mapping.search([
+                    ('issuer_line_id', '=', order_history_line.id),
+                ])
+
+                dependent_redeemers = {}
+                for mapping in issuer_mappings:
+                    redeemer_id = mapping.redeemer_line_id.id
+                    if redeemer_id not in redeemer_lines_being_cancelled:
+                        # This redeemer is still active and needs reallocation
+                        dependent_redeemers[redeemer_id] = dependent_redeemers.get(redeemer_id, 0.0) + mapping.points
+
+                # Re-allocate points for dependent redeemers
+                for redeemer_id, needed_points in dependent_redeemers.items():
+                    if needed_points <= 0:
+                        continue
+
+                    # Try to reallocate from other available issuers
+                    # This will either find available issuers or create debt
+                    loyalty_history.redeem_loyalty_points([{
+                        'card_id': coupon.id,
+                        'points_to_redeem': needed_points,
+                        'redeemer_history_line_id': redeemer_id,
+                        'exclude_issuer_ids': [order_history_line.id],
+                    }])
+
+                # Clean up mappings for this cancelled issuer
+                issuer_mappings_to_delete = history_lines_mapping.search([
+                    ('issuer_line_id', '=', order_history_line.id),
+                ])
+                issuer_mappings_to_delete.unlink()
+
+                # Delete the history line
                 order_history_line.sudo().unlink()
 
-            # Update coupon total points only for history lines that are not expired
-            if not is_expired:
-                coupon.points -= net_changes
+        # Recalculate balance for all affected cards
+        for coupon in affected_cards:
+            # Get all remaining active history lines for this card
+            remaining_lines = loyalty_history.search([
+                ('card_id', '=', coupon.id),
+                ('active', '=', True),
+            ])
 
-            # If order getting cancelled had its issued points already spent elsewhere,
-            # we try to redeem from other available issuer lines to cover the debt.
-            if net_changes > 0 and consumed > 0:
-                redemption_records.append({
-                    'card_id': coupon.id,
-                    'points_to_redeem': consumed,
-                })
-                loyalty_history.redeem_loyalty_points(redemption_records)
+            # Sum up all available issued points
+            total_available = sum(line.available_issued_points for line in remaining_lines)
 
-            # If order getting cancelled used points from another (possibly archived) order,
-            # we refund those points to the issuer line and restore it.
-            if used_points > 0:
-                available_to_refund = min(used_points, coupon.points)
-                if available_to_refund > 0:
-                    loyalty_history.refund_points_to_used_lines(coupon.id, available_to_refund)
+            # Get all debt mappings for this card
+            debt_mappings = history_lines_mapping.search([
+                ('issuer_line_id', '=', False),
+                ('points', '<', 0),
+                ('redeemer_line_id.card_id', '=', coupon.id),
+            ])
 
-        # Remove any rewards
-        self.order_line.filtered(lambda l: l.is_reward_line).unlink()
+            # Sum up all debts (negative values)
+            total_debt = sum(abs(debt.points) for debt in debt_mappings)
+
+            coupon.points = total_available - total_debt
+
+        self.order_line.filtered(lambda line: line.is_reward_line).unlink()
         self.coupon_point_ids.coupon_id.sudo().filtered(
-            lambda c: not c.program_id.is_nominative and c.order_id in self and not c.use_count)\
-            .unlink()
+            lambda c: not c.program_id.is_nominative and c.order_id in self and not c.use_count
+        ).unlink()
         self.coupon_point_ids.unlink()
+
         return res
 
     def action_open_reward_wizard(self):
@@ -883,6 +955,7 @@ class SaleOrder(models.Model):
         order_coupon_history.redeem_loyalty_points([{
             'card_id': coupon_id.id,
             'points_to_redeem': points,
+            'redeemer_history_line_id': order_coupon_history.id,
         }])
 
     def _remove_program_from_points(self, programs):

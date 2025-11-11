@@ -36,6 +36,14 @@ class LoyaltyHistory(models.Model):
     order_id = fields.Many2oneReference(model_field='order_model', readonly=True)
 
     def _get_sorted_history_lines(self, lines):
+        """
+        Sorts loyalty history lines by redemption priority.
+
+        Points are ordered by:
+            1. Nearest expiration date (soonest first).
+            2. Earlier creation order, if expiration dates are equal.
+            3. Points without an expiration date are placed last.
+        """
         return lines.sorted(
             key=lambda line: (
                 line.expiration_date is False,
@@ -72,32 +80,142 @@ class LoyaltyHistory(models.Model):
             for line in self:
                 if line.expiration_date < today:
                     line.card_id.points -= line.available_issued_points
+                    line.available_issued_points = 0
                     line.active = False
         return result
 
+    def compensate_existing_debts(self, compensation_records):
+        """
+        When new points are issued,
+        settle any existing negative (debt) mappings for same card.
+        """
+        history_lines_mapping = self.env['loyalty.history.link'].sudo()
+
+        for coupon in compensation_records:
+            card_id = coupon.get('card_id')
+            new_issuer_line_id = coupon.get('redeemer_history_line_id')
+
+            new_issuer_line = self.browse(new_issuer_line_id)
+
+            # Debt history lines that have negative points which needs to be compensated.
+            debts = history_lines_mapping.search([
+                ('issuer_line_id', '=', False),
+                ('points', '<', 0),
+                ('redeemer_line_id.card_id', '=', card_id),
+            ])
+
+            for debt in debts:
+                debt_points = abs(debt.points)
+                compensate = min(debt_points, new_issuer_line.available_issued_points)
+
+                history_lines_mapping.create({
+                    'issuer_line_id': new_issuer_line.id,
+                    'redeemer_line_id': debt.redeemer_line_id.id,
+                    'points': compensate,
+                })
+
+                debt.points += compensate
+                if debt.points == 0:
+                    debt.unlink()
+
+                new_issuer_line.available_issued_points -= compensate
+                if new_issuer_line.available_issued_points <= 0:
+                    new_issuer_line.active = False
+                    break
+
     def redeem_loyalty_points(self, redemption_records):
         """
-        Redeems loyalty points by prioritizing those closest to expiration.
-
-        Points are consumed in the following order:
-        1. Points with the nearest upcoming expiration date (soonest first).
-        2. If expiration dates are the same, older earned points are used first.
-        3. Points without any expiration date are used last.
+        Attempts to allocate available issuer history lines to fulfill the redeemer's request.
+        If available points are insufficient, a debt entry is created with no issuer line linked
         """
+        history_lines_mapping = self.env['loyalty.history.link'].sudo()
+
         for coupon in redemption_records:
             card_id = coupon.get('card_id')
             points_to_redeem = coupon.get('points_to_redeem')
+            redeemer_line_id = coupon.get('redeemer_history_line_id')
+            exclude_issuer_ids = coupon.get('exclude_issuer_ids') or []
 
+            # find redeemable issuer lines and sort them to use them in order
             redeemable_history_lines = self.search([('card_id', '=', card_id)])
-            sorted_redeemable_lines = self._get_sorted_history_lines(redeemable_history_lines)
-            for history_line in sorted_redeemable_lines:
-                redeemable_points = min(history_line.available_issued_points, points_to_redeem)
-                history_line.available_issued_points -= redeemable_points
+            sorted_lines = self._get_sorted_history_lines(redeemable_history_lines)
+
+            for issuer_line in sorted_lines:
+                if issuer_line.id in exclude_issuer_ids:
+                    continue
+
+                redeemable_points = min(issuer_line.available_issued_points, points_to_redeem)
+                issuer_line.available_issued_points -= redeemable_points
+                if issuer_line.available_issued_points == 0:
+                    issuer_line.active = False
+
+                # create mapping of issuer -> redeemer further reference
+                mapping_vals = {
+                    'issuer_line_id': issuer_line.id,
+                    'redeemer_line_id': redeemer_line_id,
+                    'points': redeemable_points,
+                }
+                history_lines_mapping.create(mapping_vals)
+
                 points_to_redeem -= redeemable_points
-                if history_line.available_issued_points == 0:
-                    history_line.active = False
-                if points_to_redeem == 0:
+                if points_to_redeem <= 0:
                     break
+
+            # If not fully covered, create debt mapping only for an active redeemer
+            if points_to_redeem > 0 and redeemer_line_id:
+                history_lines_mapping.create({
+                    'issuer_line_id': False,
+                    'redeemer_line_id': redeemer_line_id,
+                    'points': -points_to_redeem,
+                })
+
+    def refund_points_to_used_lines(self, points_to_refund, redeemer_line_id=None):
+        """
+        Refund points back to issuer lines, skipping expired ones.
+        Returns the amount of points that couldn't be refunded due to expiration.
+        """
+        today = fields.Date.today()
+
+        history_lines_mapping = self.env['loyalty.history.link'].sudo().search([
+            ('points', '>', 0),
+            ('redeemer_line_id', '=', redeemer_line_id),
+        ], order='id asc')
+
+        expired_points_not_refunded = 0
+
+        for history_line_link in history_lines_mapping:
+            refundable = min(history_line_link.points, points_to_refund)
+            if history_line_link.issuer_line_id:
+                issuer = history_line_link.issuer_line_id
+
+                # Check if issuer line is expired
+                is_expired = (
+                    issuer.expiration_date
+                    and issuer.expiration_date < today
+                )
+
+                if not is_expired:
+                    # Restore points to non-expired issuer
+                    issuer.available_issued_points += refundable
+                    issuer.active = True
+                else:
+                    # Track points that couldn't be refunded due to expiration
+                    expired_points_not_refunded += refundable
+
+                # Reduce/remove mapping regardless of expiration
+                history_line_link.points -= refundable
+                if history_line_link.points == 0:
+                    history_line_link.sudo().unlink()
+            else:
+                # This was a debt mapping
+                # Reduce the negative debt
+                history_line_link.points += refundable
+                if history_line_link.points == 0:
+                    history_line_link.sudo().unlink()
+
+            points_to_refund -= refundable
+
+        return expired_points_not_refunded
 
     @api.model
     def _cron_expire_loyalty_points(self):
@@ -105,7 +223,9 @@ class LoyaltyHistory(models.Model):
         Expire and archive history lines and recompute total card balance.
         """
         today = fields.Date.today()
-        expired_lines = self.search([('expiration_date', '<', today)])
+        expired_lines = self.with_context(active_test=False).search([
+            ('expiration_date', '<', today),
+        ])
 
         if not expired_lines:
             return
@@ -117,38 +237,3 @@ class LoyaltyHistory(models.Model):
             'available_issued_points': 0,
             'active': False,
         })
-
-    def refund_points_to_used_lines(self, card_id, points_to_refund):
-        """
-        Refund points to partially consumed issuer history lines for a given loyalty card.
-
-        1. Fetches all issuer history lines where some points have been consumed.
-        2. Sorts lines to prioritize refunds:
-            - Lines with earliest expiration are refunded first.
-            - For same expiration date, older history lines are prioritized.
-            - Lines without expiration date come last.
-        3. Refunds points to lines sequentially until the requested amount is restored.
-        """
-        history_lines = self.with_context(active_test=False).search([
-            ('card_id', '=', card_id),
-            ('issued', '>', 0),
-        ]).filtered(lambda line: line.available_issued_points < line.issued)
-
-        sorted_lines = self._get_sorted_history_lines(history_lines)
-
-        today = fields.Date.today()
-        for line in sorted_lines:
-            used = line.issued - line.available_issued_points
-            # Skip refund to the lines which are already expired.
-            # deduct such points from the refund total to avoid reviving them.
-            if line.expiration_date and line.expiration_date < today:
-                points_to_refund -= used
-                line.card_id.points -= used
-                continue
-            refund = min(used, points_to_refund)
-            line.available_issued_points += refund
-            points_to_refund -= refund
-            if line.available_issued_points > 0 and not line.active:
-                line.active = True
-            if points_to_refund == 0:
-                break

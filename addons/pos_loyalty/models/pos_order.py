@@ -59,7 +59,7 @@ class PosOrder(models.Model):
         id_mapping = {item['old_id']: int(item['id']) for item in coupon_updates}
         compensation_records = []
         history_lines_create_vals = []
-        reward_redemptions = []
+        reward_records = []
         for coupon in coupon_data:
             card_id = id_mapping.get(int(coupon['card_id']), False) or int(coupon['card_id'])
             loyalty_card = self.env['loyalty.card'].browse(card_id)
@@ -81,7 +81,7 @@ class PosOrder(models.Model):
                 })
                 if points_to_redeem:
                     # for redemption of loyalty points used as reward
-                    reward_redemptions.append({
+                    reward_records.append({
                         'card_id': card_id,
                         'points_to_redeem': points_to_redeem,
                     })
@@ -94,12 +94,17 @@ class PosOrder(models.Model):
                     })
 
         loyalty_history = self.env['loyalty.history']
-        loyalty_history.create(history_lines_create_vals)
+        created_lines = loyalty_history.create(history_lines_create_vals)
 
-        # Merge reward and compensation records to process redemptions for current order
-        redemption_records = reward_redemptions + compensation_records
-        if redemption_records:
-            loyalty_history.redeem_loyalty_points(redemption_records)
+        for history_line in created_lines:
+            for record in reward_records + compensation_records:
+                if record['card_id'] == history_line.card_id.id:
+                    record['redeemer_history_line_id'] = history_line.id
+
+        if reward_records:
+            loyalty_history.redeem_loyalty_points(reward_records)
+        if compensation_records:
+            loyalty_history.compensate_existing_debts(compensation_records)
 
     def confirm_coupon_programs(self, coupon_data):
         """
