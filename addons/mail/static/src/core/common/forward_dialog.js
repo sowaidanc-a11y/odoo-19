@@ -66,16 +66,34 @@ export class ForwardDialog extends Dialog {
     }
 
     async confirm() {
-        console.log("Forwarding to:", this.state.selected);
-        console.log("Message:", this.message.text);
+        const { id: forwarded_from_id } = this.props.message;
+        const targetIds = [...this.state.selected]; // clone before close
         const body = await prettifyMessageContent(this.message.text);
         await rpc("/mail/message/forward_to", {
-            forwarded_from_id: this.props.message.id,
+            forwarded_from_id,
             current_body: body,
-            target_channels_ids: this.state.selected,
+            target_channels_ids: targetIds,
             body_is_html: true,
         });
         this.props.close();
+
+        if (targetIds.length === 1) {
+            const id = targetIds[0];
+            this.store["mail.thread"]
+                .getOrFetch({ model: "discuss.channel", id })
+                .then((thread) => {
+                    if (thread) {
+                        thread.open({ focus: true });
+                    } else {
+                        this.env.services.notification.add(
+                            _t("This thread is no longer available."),
+                            {
+                                type: "danger",
+                            }
+                        );
+                    }
+                });
+        }
     }
 
     cancel() {

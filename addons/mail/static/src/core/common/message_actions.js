@@ -194,7 +194,7 @@ registerMessageAction("end-poll", {
     sequence: 115,
 });
 registerMessageAction("forward-message", {
-    condition: ({message, thread}) => !message.poll && thread.model == "discuss.channel",
+    condition: ({ message, thread }) => !message.poll && thread?.model == "discuss.channel",
     icon: "fa fa-share",
     name: _t("Forward"),
     onSelected: ({ owner }) => owner.openForwardDialog(),
