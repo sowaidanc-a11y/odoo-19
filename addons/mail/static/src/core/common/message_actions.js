@@ -194,7 +194,7 @@ registerMessageAction("end-poll", {
     sequence: 115,
 });
 registerMessageAction("forward-message", {
-    condition: (component) => true,
+    condition: ({message}) => !message.poll,
     icon: "fa fa-share",
     name: _t("Forward"),
     onSelected: ({ owner }) => owner.openForwardDialog(),

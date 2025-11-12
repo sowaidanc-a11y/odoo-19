@@ -1,17 +1,18 @@
 /** @odoo-module **/
 
 import { prettifyMessageContent } from "@mail/utils/common/format";
+import { ForwardedMessage } from "@mail/core/common/forwarded_message";
+import { ThreadIcon } from "@mail/core/common/thread_icon";
 
-import { Component, useState } from "@odoo/owl";
+import { useState } from "@odoo/owl";
 
 import { rpc } from "@web/core/network/rpc";
 import { useService } from "@web/core/utils/hooks";
-import { ForwardedMessage } from "./forwarded_message";
-import { ThreadIcon } from "./thread_icon";
 import { isMobileOS } from "@web/core/browser/feature_detection";
+import { Dialog } from "@web/core/dialog/dialog";
 
-export class ForwardDialog extends Component {
-    static components = { ForwardedMessage, ThreadIcon };
+export class ForwardDialog extends Dialog {
+    static components = { ForwardedMessage, ThreadIcon, Dialog };
     static template = "mail.ForwardDialog";
     static props = {
         close: Function,
@@ -73,10 +74,10 @@ export class ForwardDialog extends Component {
             target_channels_ids: this.state.selected,
             body_is_html: true,
         });
-        this.__owl__.remove();
+        this.props.close();
     }
 
     cancel() {
-        this.__owl__.remove();
+        this.props.close();
     }
 }
