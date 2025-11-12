@@ -60,15 +60,12 @@
                     class="form-control flex-grow-1"
                     placeholder="Add an optional message..."
                     t-model="message.text"/>
-                <div class="d-flex gap-2">
-                    <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
-                    <button t-att-disabled="!state.selected.length"
-                        class="btn btn-primary"
-                        t-on-click="confirm">
-                        Send <span t-if="state.selected.length">(<t t-out="state.selected.length"/>)</span>
-                    </button>
-                </div>
-            </div>
+                <button t-att-disabled="!state.selected.length"
+                    class="btn flex-shrink-0 btn-primary"
+                    t-on-click="confirm">
+                    Send <span t-if="state.selected.length">(<t t-out="state.selected.length"/>)</span>
+                </button>
+        </div>
         </t>
     </Dialog>
 </t>
