@@ -10,6 +10,7 @@ import { rpc } from "@web/core/network/rpc";
 import { useService } from "@web/core/utils/hooks";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Dialog } from "@web/core/dialog/dialog";
+import { _t } from "@web/core/l10n/translation";
 
 export class ForwardDialog extends Dialog {
     static components = { ForwardedMessage, ThreadIcon, Dialog };
@@ -79,5 +80,16 @@ export class ForwardDialog extends Dialog {
 
     cancel() {
         this.props.close();
+    }
+
+    get hasReachedSelectionLimit() {
+        return this.state.selected.length >= 5;
+    }
+
+    get selectionLimitText() {
+        if (this.hasReachedSelectionLimit) {
+            return _t("Maximum 5 places at a time.");
+        }
+        return _t("Select where you would like to share the message.");
     }
 }

@@ -1,7 +1,7 @@
 <t t-name="mail.ForwardDialog">
     <Dialog size="'md'" title.translate="Forward To">
         <div class="mb-2">
-            <em class="text-muted">Select where you want to share this message:</em>
+            <em t-att-class="{'text-muted': hasReachedSelectionLimit, 'text-danger': hasReachedSelectionLimit}"><t t-out="selectionLimitText"/></em>
         </div>
 
         <!-- Search Input -->
