@@ -8,6 +8,7 @@ import {
     makeMockRtcNetwork,
     openDiscuss,
     patchUiSize,
+    setupChatHub,
     SIZES,
     start,
     startServer,
@@ -1057,4 +1058,24 @@ test("discuss sidebar call participant shows appropriate status icon", async () 
     await contains(".o-mail-DiscussSidebarCallParticipants:contains('bob') .fa-microphone-slash");
     await bobRemote.updateInfo({ is_deaf: true });
     await contains(".o-mail-DiscussSidebarCallParticipants:contains('bob') .fa-deaf");
+});
+
+test("auto-focus on participant video when call is in chat window", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const channelMemberId = pyEnv["discuss.channel.member"].create({
+        channel_id: channelId,
+        partner_id: pyEnv["res.partner"].create({ name: "Batman" }),
+    });
+    setupChatHub({ opened: [channelId] });
+    const env = await start();
+    const network = await makeMockRtcNetwork({ env, channelId });
+    const mockedRemote = network.makeMockRemote(channelMemberId);
+    await contains(".o-mail-ChatWindow");
+    await click("[title='Join Call']");
+    await contains(".o-discuss-CallParticipantCard", { count: 2 });
+    await mockedRemote.updateConnectionState("connected");
+    await mockedRemote.updateUpload("camera", createVideoStream().getVideoTracks()[0]);
+    await contains(".o-discuss-CallParticipantCard", { count: 1 });
+    await contains(".o-discuss-CallParticipantCard[title='Batman'] video");
 });
