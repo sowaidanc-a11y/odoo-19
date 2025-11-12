@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 <template id="s_store_locator" name="Store Locator">
-    <section class="s_store_locator o_not_editable"
-        data-map-type="road"
+    <section class="s_store_locator"
         data-map-zoom="12"
         data-map-searchbar="true"
         data-map-sidebar="true"
         data-map-sidebar-location="left"
         data-map-details="area"
         locations_data="">
-        <div class="border-0 h-100 container-fluid overflow-hidden"/>
+        <div class="border-0 h-100 container-fluid overflow-hidden o_store_locator_component"/>
     </section>
 </template>
 

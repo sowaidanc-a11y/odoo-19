@@ -9,7 +9,7 @@
                     t-key="location.id"
                 >
                     <Location
-                        t-if="!this.props.hiddenLocations.includes((location_index + 1).toString())"
+                        t-if="!this.props.offscreenLocationsHidden or this.props.visibleLocations.has((location_index + 1).toString())"
                         id="location.id.toString()"
                         number="this.props.showIndexes ? (location_index + 1).toString() : ''"
                         name="location.name"

@@ -36,9 +36,12 @@ export class Map extends Component {
         },
         selectedLocationId: [String, { value: false }],
         setSelectedLocation: Function,
-        setHiddenLocations: Function,
+        setVisibleLocations: Function,
         showDetailsTooltip: Boolean,
         showIndexes: Boolean,
+        showEmail: Boolean,
+        showPhone: Boolean,
+        showLocationNameOnMarkerHover: { type: Boolean, optional: true },
         mapZoom: String,
     };
 
@@ -64,7 +67,7 @@ export class Map extends Component {
                 }).addTo(this.leafletMap);
 
                 this.leafletMap.addEventListener("moveend", () => {
-                    this.props.setHiddenLocations?.(this.getHiddenMarkers(this.leafletMap));
+                    this.props.setVisibleLocations?.(this.getVisibleMarks(this.leafletMap));
                 });
                 return () => {
                     this.leafletMap.remove();
@@ -124,32 +127,35 @@ export class Map extends Component {
 
             const marker = L.marker([loc.latitude, loc.longitude], {
                 icon: L.divIcon(iconInfo),
-                title: locations.indexOf(loc) + 1,
+                title: this.props.showLocationNameOnMarkerHover
+                    ? loc.name
+                    : locations.indexOf(loc) + 1,
             });
+            marker.id = locations.indexOf(loc) + 1;
 
             // By default, the marker's zIndex is based on its latitude. This ensures the selected
             // marker is always displayed on top of all others.
             if (isSelected) {
                 marker.setZIndexOffset(100);
+                if (this.props.showDetailsTooltip) {
+                    marker.bindTooltip(
+                        renderToString("website.locationSelector.map.tooltip", {
+                            location: loc,
+                            showEmail: this.props.showEmail,
+                            showPhone: this.props.showPhone,
+                        }),
+                        {
+                            direction: "bottom",
+                            permanent: "true",
+                        }
+                    );
+                }
             }
 
             marker.addTo(this.leafletMap);
             marker.addEventListener("click", () => {
                 this.props.setSelectedLocation(loc.id);
             });
-
-            if (this.props.showDetailsTooltip) {
-                const markerTooltipText =
-                    "<b>" +
-                    loc.name +
-                    "</b><br>" +
-                    loc.street +
-                    "<br>" +
-                    loc.zip_code +
-                    " " +
-                    loc.city;
-                marker.bindTooltip(markerTooltipText, { direction: "bottom", permanent: "true" });
-            }
 
             this.markers.push(marker);
         }
@@ -163,6 +169,7 @@ export class Map extends Component {
     removeMarkers() {
         for (const marker of this.markers) {
             marker.removeEventListener();
+            marker.unbindTooltip();
             this.leafletMap.removeLayer(marker);
         }
         this.markers = [];
@@ -182,16 +189,16 @@ export class Map extends Component {
      *
      * @return {Array} The list of hidden markers
      */
-    getHiddenMarkers() {
+    getVisibleMarks() {
         const map = this.leafletMap;
-        const hiddenMarkers = [];
+        const visibleMarks = [];
         map.eachLayer(function (layer) {
             if (layer instanceof L.Marker) {
-                if (!map.getBounds().contains(layer.getLatLng())) {
-                    hiddenMarkers.push(String(layer.options.title));
+                if (map.getBounds().contains(layer.getLatLng())) {
+                    visibleMarks.push(String(layer.id));
                 }
             }
         });
-        return hiddenMarkers;
+        return visibleMarks;
     }
 }

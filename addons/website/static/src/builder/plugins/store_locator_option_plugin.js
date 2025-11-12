@@ -4,14 +4,16 @@ import { registry } from "@web/core/registry";
 import { StoreLocatorOption } from "./store_locator_option";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
+import { RPCError } from "@web/core/network/rpc";
+import { formatOpeningHours } from "@website/components/location_selector/utils";
 
 class StoreLocatorOptionPlugin extends Plugin {
     static id = "storeLocatorOption";
     resources = {
         builder_options: [StoreLocatorOption],
         builder_actions: {
-            addLocationToStoreLocatorAction,
-            refreshAllLocationsAction,
+            AddLocationToStoreLocatorAction,
+            RefreshStoreLocatorAction,
         },
         clean_for_save_handlers: this.cleanForSave.bind(this),
     };
@@ -20,7 +22,7 @@ class StoreLocatorOptionPlugin extends Plugin {
         // Remove store_locator snippets without entries
         const storeLocatorSnippets = root.querySelectorAll(".s_store_locator");
         storeLocatorSnippets.forEach((snippet) => {
-            const locationList = JSON.parse(snippet.dataset.renderListItems || "[]");
+            const locationList = JSON.parse(snippet.dataset.locationsList || "[]");
             if (locationList.length == 0) {
                 snippet.remove();
             }
@@ -28,21 +30,14 @@ class StoreLocatorOptionPlugin extends Plugin {
     }
 }
 
-export class addLocationToStoreLocatorAction extends BuilderAction {
+export class AddLocationToStoreLocatorAction extends BuilderAction {
     static id = "addLocationToStoreLocator";
-
-    setup() {
-        // this.openingHoursListProm is intentionally not awaited for here. The
-        // awaiting happens in load(), so that the ORM call executes only once
-        // on the first load().
-        this.openingHoursListProm = getOpeningHoursList(this.services.orm);
-    }
 
     async load({ editingElement, value }) {
         const newLocationsList = JSON.parse(value);
-        const oldLocationsList = JSON.parse(editingElement.dataset.renderListItems || "[]");
+        const oldLocationsList = JSON.parse(editingElement.dataset.locationsList || "[]");
         if (oldLocationsList.length < newLocationsList.length) {
-            // We are adding a location (apply is called also when removing an item)
+            // We are adding a location (could be called when removing an item too)
             const newLocation = newLocationsList.at(-1);
             if (!newLocation.partner_latitude && !newLocation.partner_longitude) {
                 // If the new entry does not have geolocation yet, we geolocalize it now
@@ -56,35 +51,36 @@ export class addLocationToStoreLocatorAction extends BuilderAction {
                 newLocation.partner_latitude = newLocationCoordinates[0].partner_latitude;
                 newLocation.partner_longitude = newLocationCoordinates[0].partner_longitude;
             }
-            const openingHoursData = await this.openingHoursListProm;
-            if (openingHoursData) {
-                const newLocationOpeningHours = openingHoursData.find(
-                    (entry) => entry.partner_id?.at(0) === newLocation.id
+            let calendarId;
+            try {
+                calendarId = await this.services.orm.searchRead(
+                    "stock.warehouse",
+                    [["partner_id", "=", newLocation.id]],
+                    ["opening_hours"]
                 );
-                if (newLocationOpeningHours?.opening_hours) {
-                    const newLocationCalendar = await this.services.orm.searchRead(
-                        "resource.calendar.attendance",
-                        [
-                            ["day_period", "!=", "lunch"],
-                            ["calendar_id", "=", newLocationOpeningHours.opening_hours[0]],
-                        ],
-                        ["calendar_id", "dayofweek", "day_period", "hour_from", "hour_to"]
-                    );
-                    newLocation.opening_hours = formatOpeningHours(newLocationCalendar);
+            } catch (error) {
+                // If website_sale_collect is not installed, the model does not exist
+                if (!(error instanceof RPCError)) {
+                    throw error;
                 }
             }
+            if (calendarId.length) {
+                const newLocationCalendar = await this.services.orm.searchRead(
+                    "resource.calendar.attendance",
+                    [
+                        ["day_period", "!=", "lunch"],
+                        ["calendar_id", "=", calendarId[0].opening_hours[0]],
+                    ],
+                    ["calendar_id", "dayofweek", "day_period", "hour_from", "hour_to"]
+                );
+                newLocation.opening_hours = formatOpeningHours(newLocationCalendar);
+            }
         }
-        return JSON.stringify(newLocationsList);
+        return { oldLocationsList, newLocationsList };
     }
 
-    async apply({ editingElement, value, loadResult }) {
-        let newLocationsList;
-        if (loadResult) {
-            newLocationsList = JSON.parse(loadResult);
-        } else {
-            newLocationsList = JSON.parse(value || "[]");
-        }
-        const oldLocationsList = JSON.parse(editingElement.dataset.renderListItems || "[]");
+    apply({ editingElement, loadResult }) {
+        const { oldLocationsList, newLocationsList } = loadResult;
         if (oldLocationsList.length < newLocationsList.length) {
             const newLocation = newLocationsList.at(-1);
             if (!newLocation.partner_latitude && !newLocation.partner_longitude) {
@@ -98,36 +94,28 @@ export class addLocationToStoreLocatorAction extends BuilderAction {
                 return;
             }
         }
-        editingElement.dataset.renderListItems = JSON.stringify(newLocationsList);
+        editingElement.dataset.locationsList = JSON.stringify(newLocationsList);
     }
 
     getValue({ editingElement }) {
-        return editingElement.dataset.renderListItems;
+        return editingElement.dataset.locationsList;
     }
 }
-export class refreshAllLocationsAction extends BuilderAction {
-    static id = "refreshAllLocations";
 
-    setup() {
-        this.openingHoursListProm = getOpeningHoursList(this.services.orm);
-    }
+export class RefreshStoreLocatorAction extends BuilderAction {
+    static id = "refreshStoreLocator";
 
     async apply({ editingElement }) {
-        const selectedLocations = JSON.parse(editingElement.dataset.renderListItems || "[]");
-        const locationIds = selectedLocations.map((location) => location.id);
-        if (!locationIds) {
+        // Query the database and compare the current locations data with the
+        // data saved in this.el.dataset. If an address changed, re-geolocalize
+        // it. Update opening hours when existing. Finally, save the new
+        // data in this.el.dataset.
+        const locationsList = JSON.parse(editingElement.dataset.locationsList || "[]");
+        const locationsId = locationsList.map((entry) => entry.id);
+        if (locationsId.length === 0) {
             return;
         }
-
-        // Force a new geolocalization of the entries
-        const geolocalizeProms = [];
-        locationIds.map((id) =>
-            geolocalizeProms.push(this.services.orm.call("res.partner", "geo_localize", [id]))
-        );
-        await Promise.all(geolocalizeProms);
-
-        // Update every field
-        const updatedLocationsData = await this.services.orm.read("res.partner", locationIds, [
+        const locationsUpToDate = await this.services.orm.read("res.partner", locationsId, [
             "city",
             "contact_address_inline",
             "commercial_company_name",
@@ -141,100 +129,76 @@ export class refreshAllLocationsAction extends BuilderAction {
             "street",
             "zip",
         ]);
-        updatedLocationsData.forEach((locationData) => {
-            const location = selectedLocations.find((loc) => loc.id === locationData.id);
-            if (location) {
-                Object.assign(location, locationData);
+        const locationsUpToDateMap = new Map(
+            locationsUpToDate.map((location) => [location.id, location])
+        );
+
+        // Update geolocations only if address has changed.
+        const locationsToGeolocalize = [];
+        locationsList.forEach((location) => {
+            if (
+                location.contact_address_inline !=
+                locationsUpToDateMap.get(location.id).contact_address_inline
+            ) {
+                locationsToGeolocalize.push(location.id);
             }
         });
-
-        // Update the opening hours
-        const openingHoursData = await this.openingHoursListProm;
-        if (openingHoursData) {
-            await this.updateOpeningHours(selectedLocations, openingHoursData);
+        if (locationsToGeolocalize.length) {
+            await this.services.orm.call("res.partner", "geo_localize", locationsToGeolocalize);
+            const coordinatesData = await this.services.orm.read(
+                "res.partner",
+                locationsToGeolocalize,
+                ["partner_latitude", "partner_longitude"]
+            );
+            coordinatesData.forEach((location) => {
+                const loc = locationsUpToDateMap.get(location.id);
+                loc.partner_latitude = location.partner_latitude;
+                loc.partner_longitude = location.partner_longitude;
+            });
         }
 
-        // Record the changes onto editingElement
-        editingElement.dataset.renderListItems = JSON.stringify(selectedLocations);
-    }
-
-    updateOpeningHours(locations, openingHoursData) {
-        const proms = [];
-        locations.map((location) => {
-            const locationOpeningHours = openingHoursData.find(
-                (entry) => entry.partner_id?.at(0) === location.id
+        // Update opening hours
+        const updateCalendarsProms = [];
+        let calendars;
+        try {
+            calendars = await this.services.orm.searchRead(
+                "stock.warehouse",
+                [["partner_id", "in", locationsId]],
+                ["partner_id", "opening_hours"]
             );
-            if (locationOpeningHours?.opening_hours) {
-                proms.push(
+        } catch (error) {
+            // If website_sale_collect is not installed, the model does not exist
+            if (!(error instanceof RPCError)) {
+                throw error;
+            }
+        }
+        if (calendars) {
+            calendars.forEach((entry) => {
+                const partner_id = entry.partner_id[0];
+                const calendar_id = entry.opening_hours[0];
+                updateCalendarsProms.push(
                     this.services.orm
                         .searchRead(
                             "resource.calendar.attendance",
                             [
                                 ["day_period", "!=", "lunch"],
-                                ["calendar_id", "=", locationOpeningHours.opening_hours[0]],
+                                ["calendar_id", "=", calendar_id],
                             ],
                             ["calendar_id", "dayofweek", "day_period", "hour_from", "hour_to"]
                         )
-                        .then(
-                            (locationCalendar) =>
-                                (location.openingHours = formatOpeningHours(locationCalendar))
-                        )
+                        .then((opening_hours) => {
+                            if (opening_hours.length) {
+                                const location = locationsUpToDateMap.get(partner_id);
+                                location.opening_hours = formatOpeningHours(opening_hours);
+                            }
+                        })
                 );
-            }
-        });
-        return Promise.all(proms);
+            });
+            await Promise.all(updateCalendarsProms);
+        }
+        const newLocationsList = Array.from(locationsUpToDateMap.values());
+        editingElement.dataset.locationsList = JSON.stringify(newLocationsList);
     }
-}
-
-/**
- * Returns the list of partner_id and opening_hours from stock.warehouse.
- * If the list cannot be retrieved (e.g. if the module is not installed) returns
- * an empty array instead.
- *
- * @param {Object} ormService the ORM service to invoke
- *
- * @returns {Array}
- */
-async function getOpeningHoursList(ormService) {
-    let openingHours;
-    await ormService.searchRead("stock.warehouse", [], ["partner_id", "opening_hours"]).then(
-        (results) => (openingHours = results),
-        () => (openingHours = [])
-    );
-    return openingHours;
-}
-
-/**
- * Formats opening hours information to make it compatible with the
- * LocationSelectorComponent. Returns an object containing an array of strings
- * for each day of the week. The strings are time periods in the format
- * "start_time - end_time".
- *
- * @param {Array} openingHours list of opening period objects to format
- *
- * @returns {Object}
- */
-function formatOpeningHours(openingHours) {
-    function toTimeString(hour) {
-        const h = Math.floor(hour);
-        const m = Math.round((hour - h) * 60);
-        return `${h}:${m.toString().padStart(2, "0")}`;
-    }
-    const formattedOpeningHours = {
-        0: [],
-        1: [],
-        2: [],
-        3: [],
-        4: [],
-        5: [],
-        6: [],
-    };
-    openingHours.forEach((period) => {
-        formattedOpeningHours[period.dayofweek].push(
-            `${toTimeString(period.hour_from)} - ${toTimeString(period.hour_to)}`
-        );
-    });
-    return formattedOpeningHours;
 }
 
 registry.category("website-plugins").add(StoreLocatorOptionPlugin.id, StoreLocatorOptionPlugin);

@@ -3,7 +3,6 @@ import { BaseOptionComponent, useDomState } from "@html_builder/core/utils";
 export class StoreLocatorOption extends BaseOptionComponent {
     static template = "website.StoreLocatorOption";
     static selector = ".s_store_locator";
-    static editableOnly = false;
 
     mapZoomOptions = [
         { value: "19", label: "10 m" },
@@ -29,12 +28,8 @@ export class StoreLocatorOption extends BaseOptionComponent {
     setup() {
         super.setup();
         this.state = useDomState((editingElement) => {
-            const sidebar = editingElement.dataset.mapSidebar;
-            const details = editingElement.dataset.mapDetails;
-            const locations = JSON.parse(editingElement.dataset.renderListItems || "[]");
+            const locations = JSON.parse(editingElement.dataset.locationsList || "[]");
             return {
-                hasSidebar: sidebar === "true",
-                isDetailsTextArea: details === "area",
                 hasLocations: !!locations.length,
             };
         });

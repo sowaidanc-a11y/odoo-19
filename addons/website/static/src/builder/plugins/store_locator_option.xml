@@ -11,37 +11,33 @@
             </t>
         </BuilderSelect>
     </BuilderRow>
-    <BuilderContext>
-        <BuilderRow label.translate="Hide Offscreen" preview="false">
-            <BuilderCheckbox dataAttributeAction="'mapHideOffscreenLocations'" dataAttributeActionValue="'true'"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Display Sidebar" preview="false">
-            <BuilderCheckbox dataAttributeAction="'mapSidebar'" dataAttributeActionValue="'true'"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Display Searchbar" t-if="state.hasSidebar" preview="false">
-            <BuilderCheckbox dataAttributeAction="'mapSearchbar'" dataAttributeActionValue="'true'"/>
-        </BuilderRow>
-    </BuilderContext>
-    <BuilderRow label.translate="Sidebar Location" t-if="state.hasSidebar">
+    <BuilderRow label.translate="Hide Offscreen" preview="false">
+        <BuilderCheckbox dataAttributeAction="'mapHideOffscreenLocations'" dataAttributeActionValue="'true'"/>
+    </BuilderRow>
+    <BuilderRow label.translate="Display Sidebar" preview="false">
+        <BuilderCheckbox dataAttributeAction="'mapSidebar'" id="'sidebar_opt'"  dataAttributeActionValue="'true'"/>
+    </BuilderRow>
+    <BuilderRow label.translate="Display Searchbar" t-if="isActiveItem('sidebar_opt')" preview="false">
+        <BuilderCheckbox dataAttributeAction="'mapSearchbar'" dataAttributeActionValue="'true'"/>
+    </BuilderRow>
+    <BuilderRow label.translate="Sidebar Location" t-if="isActiveItem('sidebar_opt')">
         <BuilderSelect dataAttributeAction="'mapSidebarLocation'" preview="false">
-            <BuilderSelectItem dataAttributeActionValue="'left'" title.translate="Left">Left</BuilderSelectItem>
-            <BuilderSelectItem dataAttributeActionValue="'right'" title.translate="Right">Right</BuilderSelectItem>
+            <BuilderSelectItem dataAttributeActionValue="'left'">Left</BuilderSelectItem>
+            <BuilderSelectItem dataAttributeActionValue="'right'">Right</BuilderSelectItem>
         </BuilderSelect>
     </BuilderRow>
     <BuilderRow label.translate="Details">
         <BuilderSelect dataAttributeAction="'mapDetails'" preview="false">
-            <BuilderSelectItem dataAttributeActionValue="'area'" title.translate="Area">Area</BuilderSelectItem>
-            <BuilderSelectItem dataAttributeActionValue="'tooltip'" title.translate="Tooltip">Tooltip</BuilderSelectItem>
+            <BuilderSelectItem dataAttributeActionValue="'area'">Area</BuilderSelectItem>
+            <BuilderSelectItem dataAttributeActionValue="'tooltip'">Tooltip</BuilderSelectItem>
         </BuilderSelect>
     </BuilderRow>
-    <BuilderContext t-if="state.isDetailsTextArea">
-        <BuilderRow label.translate="Phone Number" preview="false">
-            <BuilderCheckbox dataAttributeAction="'mapShowPhone'" dataAttributeActionValue="'true'"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Email" preview="false">
-            <BuilderCheckbox dataAttributeAction="'mapShowEmail'" dataAttributeActionValue="'true'"/>
-        </BuilderRow>
-    </BuilderContext>
+    <BuilderRow label.translate="Phone Number" preview="false">
+        <BuilderCheckbox dataAttributeAction="'mapShowPhone'" dataAttributeActionValue="'true'"/>
+    </BuilderRow>
+    <BuilderRow label.translate="Email" preview="false">
+        <BuilderCheckbox dataAttributeAction="'mapShowEmail'" dataAttributeActionValue="'true'"/>
+    </BuilderRow>
     <BuilderRow label.translate="Store Locations" preview="false">
         <BuilderMany2Many
             action="'addLocationToStoreLocator'"
@@ -52,10 +48,15 @@
             formatDropdownHeading="(entry) => entry.name"
             formatDropdownLabel="(entry) => entry.contact_address_inline"
             domain="[['is_company', '=', true], ['city', '!=', false], ['street', '!=', false], ['zip', '!=', false]]"
+            fullRowDropdown="true"
         />
     </BuilderRow>
-    <BuilderRow>
-        <BuilderButton t-if="state.hasLocations" action="'refreshAllLocations'" preview="false">Refresh All Details For Locations On Map</BuilderButton>
+    <BuilderRow label.translate="Refresh Locations" preview="false" t-if="this.state.hasLocations">
+        <BuilderButton
+            action="'refreshStoreLocator'"
+            title.translate="Refresh All Data For The Listed Locations">
+            Refresh Now
+        </BuilderButton>
     </BuilderRow>
 </t>
 

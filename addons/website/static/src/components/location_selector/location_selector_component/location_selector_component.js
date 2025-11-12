@@ -1,7 +1,6 @@
 import { LocationList } from "@website/components/location_selector/location_list/location_list";
 import { MapContainer } from "@website/components/location_selector/map_container/map_container";
 import { Component, onMounted, onWillUnmount, useEffect, useState } from "@odoo/owl";
-import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { useDebounced } from "@web/core/utils/timing";
 
@@ -9,15 +8,16 @@ export class LocationSelectorComponent extends Component {
     static components = { LocationList, MapContainer };
     static template = "website.locationSelector.component";
     static props = {
-        rootEl: Object,
         mapZoom: String,
         showSearchbar: Boolean,
         showSidebar: Boolean,
         sidebarLocation: String,
         showDetailsTooltip: Boolean,
         showDetailsTextArea: Boolean,
-        details: String,
         offscreenLocationsHidden: Boolean,
+        locationsList: String,
+        showEmail: Boolean,
+        showPhone: Boolean,
     };
 
     setup() {
@@ -26,7 +26,7 @@ export class LocationSelectorComponent extends Component {
             error: false,
             viewMode: "list",
             zipCode: this.props.zipCode,
-            selectedLocationId: String(this.props.selectedLocationId),
+            selectedLocationId: "",
             isSmall: this.env.isSmall,
         });
 
@@ -37,10 +37,10 @@ export class LocationSelectorComponent extends Component {
         }, 300);
 
         onMounted(() => {
-            browser.addEventListener("resize", this.debouncedOnResize);
+            window.addEventListener("resize", this.debouncedOnResize);
             this.updateSize();
         });
-        onWillUnmount(() => browser.removeEventListener("resize", this.debouncedOnResize));
+        onWillUnmount(() => window.removeEventListener("resize", this.debouncedOnResize));
 
         // Fetch new locations when the zip code is updated.
         useEffect(
@@ -65,7 +65,7 @@ export class LocationSelectorComponent extends Component {
      * @return {void}
      */
     async _updateLocations(searchedZip) {
-        const allLocations = JSON.parse(this.props.rootEl.dataset.renderListItems || "[]");
+        const allLocations = JSON.parse(this.props.locationsList || "[]");
         this.state.locations = allLocations
             .filter(({ zip }) => zip?.match(searchedZip))
             .map(({ partner_latitude, partner_longitude, zip, ...rest }) => ({
@@ -105,13 +105,15 @@ export class LocationSelectorComponent extends Component {
     }
 
     /**
-     * Set the hiddenLocations in the state.
+     * Set the visibleLocations in the state.
      *
      * @param {Array} locationsIds
      * @return {void}
      */
-    setHiddenLocations(locationsIds) {
-        this.state.hiddenLocations = this.props.offscreenLocationsHidden ? locationsIds : [];
+    setVisibleLocations(locationsIds) {
+        if (this.props.offscreenLocationsHidden) {
+            this.state.visibleLocations = new Set(locationsIds);
+        }
     }
 
     //--------------------------------------------------------------------------

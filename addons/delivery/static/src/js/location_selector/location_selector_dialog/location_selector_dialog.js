@@ -140,7 +140,7 @@ export class LocationSelectorDialog extends Component {
      *
      * @return {void}
      */
-    setHiddenLocations(locationsIds) {}
+    setVisibleLocations(locationsIds) {}
 
     /**
      * Confirm the current selected location.

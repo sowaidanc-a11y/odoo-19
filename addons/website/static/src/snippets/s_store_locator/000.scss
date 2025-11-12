@@ -31,4 +31,10 @@
     .o_location_selector_schedule_hours {
         gap: 0 map-get($spacers, 3);
     }
+
+    .o_store_locator_component{
+        // Required to have the map below the "scroll down" button (when present)
+        z-index: 0;
+    }
+
 }

@@ -44,6 +44,7 @@ export class MapContainer extends Component {
         showIndexes: Boolean,
         showEmail: Boolean,
         showPhone: Boolean,
+        showLocationNameOnMarkerHover: { type: Boolean, optional: true },
     };
     static defaultProps = {
         showDetailsTooltip: false,

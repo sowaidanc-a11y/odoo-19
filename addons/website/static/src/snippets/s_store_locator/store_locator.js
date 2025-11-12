@@ -10,7 +10,7 @@ export class StoreLocator extends Interaction {
         const props = {
             mapZoom: dataset.mapZoom,
             offscreenLocationsHidden: dataset.mapHideOffscreenLocations,
-            rootEl: this.el,
+            locationsList: dataset.locationsList,
             showDetailsTextArea: dataset.mapDetails == "area",
             showDetailsTooltip: dataset.mapDetails == "tooltip",
             showEmail: dataset.mapShowEmail,
@@ -19,7 +19,11 @@ export class StoreLocator extends Interaction {
             showSidebar: dataset.mapSidebar,
             sidebarLocation: dataset.mapSidebarLocation,
         };
-        this.mountComponent(this.el.querySelector("div"), LocationSelectorComponent, props);
+        this.mountComponent(
+            this.el.querySelector(".o_store_locator_component"),
+            LocationSelectorComponent,
+            props
+        );
     }
 }
 
