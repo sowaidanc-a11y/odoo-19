@@ -9,12 +9,12 @@
             }"
         >
             <small>
-                <div t-if="props.message?.forwarded_from_id and !props.inDialog" class="text-muted fst-italic"> <i class="fa fa-share"/> Forwarded message</div>
+                <div t-if="props.message?.forwarded_from_id and !props.inDialog" class="text-muted fst-italic"> <i class="fa fa-share"/> Forwarded</div>
                 <div t-if="!props.message?.isBodyEmpty" class="d-inline-flex align-items-center text-muted opacity-75" t-att-class="{ 'cursor-pointer opacity-100-hover': props.onClick }" t-on-click="() => this.props.onClick?.()">
                     <span class="o-mail-MessageInReply-content overflow-hidden smaller">
                         <span class="o-mail-MessageInReply-message ms-1 text-break">
                             <t t-if="!props.message?.isBodyEmpty">
-                                <t t-out="props.message?.richBody"/>
+                                <t t-out="displayBody"/>
                                 <em t-if="props.message?.edited" class="smaller fw-bold text-500"> (edited)</em>
                             </t>
                         </span>

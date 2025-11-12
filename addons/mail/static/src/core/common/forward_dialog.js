@@ -105,9 +105,8 @@ export class ForwardDialog extends Dialog {
     }
 
     get selectionLimitText() {
-        if (this.hasReachedSelectionLimit) {
-            return _t("Maximum 5 places at a time.");
-        }
-        return _t("Select where you would like to share the message.");
+        return this.hasReachedSelectionLimit
+            ? _t("Maximum 5 places at a time.")
+            : _t("Select where you would like to share the message.");
     }
 }
