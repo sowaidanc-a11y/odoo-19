@@ -124,7 +124,7 @@ registerMessageAction("unfollow", {
     icon: "fa fa-user-times",
     name: _t("Unfollow"),
     onSelected: ({ message }) => message.unfollow(),
-    sequence: 60,
+    sequence: 65,
 });
 registerMessageAction("edit", {
     condition: ({ message }) => message.editable,
@@ -198,7 +198,7 @@ registerMessageAction("forward-message", {
     icon: "fa fa-share",
     name: _t("Forward"),
     onSelected: ({ owner }) => owner.openForwardDialog(),
-    sequence: 15,
+    sequence: 60,
 });
 
 export class MessageAction extends Action {
