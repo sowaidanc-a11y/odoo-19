@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <template id="mail_tracking_template">
+            <ul class="mb-0 list-unstyled">
+                <t name="trackingValues" t-foreach="trackingValues" t-as="trackingValue">
+                    <li class="o-mail-Message-tracking mb-1" role="group">
+                        <t>
+                            <li class="o-mail-Message-tracking mb-1" role="group">
+                                <span class="o-mail-Message-trackingOld text-muted fw-bold" t-out="trackingValue.get('old_value')"/>
+                                <t t-if="not trackingValue['fieldInfo']['isPropertyField']">
+                                    <i class="o-mail-Message-trackingSeparator fa fa-long-arrow-right mx-2 text-600"/>
+                                    <span class="o-mail-Message-trackingNew me-1 fw-bold text-info" t-out="trackingValue.get('new_value')"/>
+                                </t>
+                                <span class="o-mail-Message-trackingField ms-1 fst-italic text-muted">(<t t-out="trackingValue['fieldInfo']['changedField']"/>)</span>
+                            </li>
+                        </t>
+                    </li>
+                </t>
+            </ul>
+        </template>
+    </data>
+</odoo>

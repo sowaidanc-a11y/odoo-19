@@ -708,6 +708,23 @@ class MailThread(models.AbstractModel):
                     tracking_value_ids=tracking_value_ids
                 )
             elif tracking_value_ids:
+                if not body:
+                    tracking_value_list = [
+                        {
+                            'old_value': val[2].get('old_value_char') or self.env._('None'),
+                            'new_value': val[2].get('new_value_char') or self.env._('None'),
+                            'fieldInfo': {
+                                'changedField': tracked_fields[field_name]['string'],
+                                'fieldType': tracked_fields[field_name]['type'],
+                                'isPropertyField': tracked_fields[field_name] == 'properties',
+                            },
+
+                        }
+                        for val, field_name in zip(tracking_value_ids, changes)
+                    ]
+                    body = self.env['ir.qweb']._render("mail.mail_tracking_template", {
+                        'trackingValues': tracking_value_list,
+                    })
                 record._message_log(
                     body=body,
                     author_id=author_id,
