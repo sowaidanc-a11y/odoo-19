@@ -26,10 +26,10 @@
                         <div class="d-flex align-items-center gap-1">
                             <div class="o-mail-DiscussContent-threadAvatar position-relative align-self-center mx-2 my-1 bg-inherit">
                                 <img class="rounded-3 o_object_fit_cover"
-                                    t-att-src="target.parent_channel_id?.avatarUrl ?? target.avatarUrl"
+                                    t-att-src="getTargetAvatarUrl(target)"
                                     alt="Thread Image"/>
                             </div>
-                            <span class="fw-bold"><t t-out="target.displayName" /></span>
+                            <span class="fw-bold"><t t-out="getTargetDisplayName(target)" /></span>
                         </div>
                         <input class="form-check-input p-2 cursor-pointer rounded me-2"
                             type="checkbox"

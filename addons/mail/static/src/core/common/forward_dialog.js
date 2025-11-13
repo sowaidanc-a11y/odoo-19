@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { prettifyMessageContent } from "@mail/utils/common/format";
+import { prettifyMessageContent, cleanTerm } from "@mail/utils/common/format";
 import { ForwardedMessage } from "@mail/core/common/forwarded_message";
 import { ThreadIcon } from "@mail/core/common/thread_icon";
 
@@ -11,6 +11,7 @@ import { useService } from "@web/core/utils/hooks";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
+import { useSequential } from "@mail/utils/common/hooks";
 
 export class ForwardDialog extends Dialog {
     static components = { ForwardedMessage, ThreadIcon, Dialog };
@@ -23,36 +24,138 @@ export class ForwardDialog extends Dialog {
 
     setup() {
         this.store = useService("mail.store");
+        this.suggestion = useService("mail.suggestion");
         this.message = useState({ text: "" });
         this.state = useState({
             search: "",
             selected: [],
+            isLoading: false,
         });
         this.isMobileOS = isMobileOS();
         this.toggleSelection = this.toggleSelection.bind(this);
         this.targets = [];
+        this.searchSequential = useSequential();
+        this.searchTimeout = null;
+        // Start with recent channels
         this.buildSuggestions();
     }
 
-    buildSuggestions() {
-        // const recents = this.store.getSelfRecentChannels();
-        this.targets = this.store.getSelfRecentChannels();
+    async buildSuggestions() {
+        if (!this.state.search.trim()) {
+            this.targets = this.store.getSelfRecentChannels();
+            return;
+        }
+        await this.performSearch();
+    }
+
+    async performSearch() {
+        const searchTerm = this.state.search.trim();
+        if (!searchTerm) {
+            this.targets = this.store.getSelfRecentChannels();
+            return;
+        }
+
+        this.state.isLoading = true;
+        try {
+            await this.store.channels.fetch();
+            await this.searchSequential(async () => {
+                const data = await rpc("/discuss/search", { term: searchTerm });
+                this.store.insert(data);
+            });
+
+            this.buildSearchResults();
+        } finally {
+            this.state.isLoading = false;
+        }
+    }
+
+    buildSearchResults() {
+        const cleanedTerm = cleanTerm(this.state.search);
+        const currentThreadId = this.props.message.thread.id;
+        const targets = [];
+
+        if (this.store.self_user) {
+            const partners = Object.values(this.store["res.partner"].records).filter(
+                (partner) =>
+                    partner.main_user_id?.share === false &&
+                    cleanTerm(partner.displayName).includes(cleanedTerm)
+            );
+            const sortedPartners = this.suggestion
+                .sortPartnerSuggestions(partners, cleanedTerm)
+                .slice(0, 10);
+
+            for (const partner of sortedPartners) {
+                const chat = partner.searchChat();
+                if (chat && chat.id !== currentThreadId) {
+                    targets.push(chat);
+                } else if (!chat) {
+                    targets.push({ isPartner: true, partner, id: `partner_${partner.id}` });
+                }
+            }
+        }
+
+        // Get channels from search results (exclude chat type and current thread)
+        const channels = Object.values(this.store["mail.thread"].records)
+            .filter(
+                (thread) =>
+                    thread.channel?.channel_type &&
+                    thread.channel?.channel_type !== "chat" &&
+                    cleanTerm(thread.displayName).includes(cleanedTerm) &&
+                    thread.id !== currentThreadId
+            )
+            .sort((c1, c2) => {
+                if (c1.self_member_id && !c2.self_member_id) {
+                    return -1;
+                } else if (!c1.self_member_id && c2.self_member_id) {
+                    return 1;
+                }
+                return c1.id - c2.id;
+            })
+            .slice(0, 10);
+
+        targets.push(...channels);
+        this.targets = targets;
     }
 
     get filteredTargets() {
-        const search = this.state.search.toLowerCase();
-        return this.targets.filter(
-            (t) => t.name.toLowerCase().includes(search) && t.id !== this.props.message.thread.id
-        );
+        if (!this.state.search.trim()) {
+            return this.targets.filter((t) => t.id !== this.props.message.thread.id);
+        }
+        return this.targets;
+    }
+
+    getTargetDisplayName(target) {
+        if (target.isPartner) {
+            return target.partner.displayName;
+        }
+        return target.displayName;
+    }
+
+    getTargetAvatarUrl(target) {
+        if (target.isPartner) {
+            return target.partner.avatarUrl;
+        }
+        return target.parent_channel_id?.avatarUrl ?? target.avatarUrl;
     }
 
     onSearch(ev) {
         this.state.search = ev.target.value;
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+        }
+        this.searchTimeout = setTimeout(() => {
+            this.buildSuggestions();
+        }, 200);
     }
 
     clearSearch() {
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+            this.searchTimeout = null;
+        }
         if (this.state.search) {
             this.state.search = "";
+            this.buildSuggestions();
         }
     }
 
@@ -67,18 +170,47 @@ export class ForwardDialog extends Dialog {
 
     async confirm() {
         const { id: forwarded_from_id } = this.props.message;
-        const targetIds = [...this.state.selected]; // clone before close
+        const selectedIds = [...this.state.selected]; // clone before close
+
+        // Convert partner selections to channel IDs
+        const targetChannelIds = [];
+        for (const selectedId of selectedIds) {
+            if (typeof selectedId === "string" && selectedId.startsWith("partner_")) {
+                // This is a partner selection - need to get or create chat
+                const partnerId = parseInt(selectedId.replace("partner_", ""));
+                const partner = this.store["res.partner"].get(partnerId);
+                if (partner) {
+                    // Check if chat exists, if not create it
+                    let chat = partner.searchChat();
+                    if (!chat) {
+                        // Create one-to-one DM
+                        chat = await this.store.joinChat(partnerId, false);
+                    }
+                    if (chat) {
+                        targetChannelIds.push(chat.id);
+                    }
+                }
+            } else {
+                // This is a channel/thread ID
+                targetChannelIds.push(selectedId);
+            }
+        }
+
+        if (targetChannelIds.length === 0) {
+            return;
+        }
+
         const body = await prettifyMessageContent(this.message.text);
         await rpc("/mail/message/forward_to", {
             forwarded_from_id,
             current_body: body,
-            target_channels_ids: targetIds,
+            target_channels_ids: targetChannelIds,
             body_is_html: true,
         });
         this.props.close();
 
-        if (targetIds.length === 1) {
-            const id = targetIds[0];
+        if (targetChannelIds.length === 1) {
+            const id = targetChannelIds[0];
             this.store["mail.thread"]
                 .getOrFetch({ model: "discuss.channel", id })
                 .then((thread) => {
