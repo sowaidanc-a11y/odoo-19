@@ -39,5 +39,8 @@
             />
         </BuilderRow>
     </xpath>
+    <xpath expr="//BuilderRow[@id=&quot;'arrow_position_opt'&quot;]" position="attributes">
+        <attribute name="t-if">!domState.isMobileView</attribute>
+    </xpath>
 </t>
 </templates>

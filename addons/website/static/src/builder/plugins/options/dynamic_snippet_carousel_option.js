@@ -1,4 +1,4 @@
-import { BaseOptionComponent } from "@html_builder/core/utils";
+import { BaseOptionComponent, useDomState } from "@html_builder/core/utils";
 import { useDynamicSnippetOption } from "./dynamic_snippet_hook";
 
 export class DynamicSnippetCarouselOption extends BaseOptionComponent {
@@ -10,5 +10,8 @@ export class DynamicSnippetCarouselOption extends BaseOptionComponent {
         super.setup();
         const { getModelNameFilter } = this.dependencies.dynamicSnippetCarouselOption;
         this.dynamicOptionParams = useDynamicSnippetOption(getModelNameFilter());
+        this.state = useDomState((editingElement) => ({
+            isMobileView: this.env.editor.config.isMobileView(editingElement),
+        }));
     }
 }

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="website.s_dynamic_snippet.carousel.arrows">
-        <a t-attf-href="##{unique_id}" class="carousel-control-prev position-md-absolute w-auto" data-bs-slide="prev" role="button" aria-label="Previous" title="Previous">
+        <a t-attf-href="##{unique_id}" class="carousel-control-prev position-relative w-auto pe-auto" data-bs-slide="prev" role="button" aria-label="Previous" title="Previous">
             <span class="oi oi-chevron-left rounded-pill p-3 bg-700"/>
             <span class="visually-hidden">Previous</span>
         </a>
-        <a t-attf-href="##{unique_id}" class="carousel-control-next position-md-absolute w-auto" data-bs-slide="next" role="button" aria-label="Next" title="Next">
+        <a t-attf-href="##{unique_id}" class="carousel-control-next position-relative w-auto pe-auto" data-bs-slide="next" role="button" aria-label="Next" title="Next">
             <span class="oi oi-chevron-right rounded-pill p-3 bg-700"/>
             <span class="visually-hidden">Next</span>
         </a>
@@ -44,18 +44,11 @@
             </div>
             <!-- Controls -->
             <t t-if='slideIndexGenerator.length > minControlValue'>
-                <t t-if="arrowPosition === 'bottom'">
-                    <div class="s_dynamic_snippet_arrow_bottom px-3 px-md-0 pt-2 d-flex justify-content-between">
-                        <t t-call="website.s_dynamic_snippet.carousel.arrows">
-                            <t t-set="unique_id" t-value="unique_id" />
-                        </t>
-                    </div>
-                </t>
-                <t t-else="">
+                <div class="s_dynamic_snippet_arrows d-flex gap-2 w-100 pe-none z-1">
                     <t t-call="website.s_dynamic_snippet.carousel.arrows">
                         <t t-set="unique_id" t-value="unique_id" />
                     </t>
-                </t>
+                </div>
             </t>
         </div>
     </t>
