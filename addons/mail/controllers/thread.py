@@ -250,8 +250,8 @@ class ThreadController(http.Controller):
             new_attachment_ids = []
             for attachment in message.attachment_ids:
                 new_attachment = attachment.copy({
-                    'res_model': 'discuss.channel',
-                    'res_id': channel.id,
+                    "res_model": "discuss.channel",
+                    "res_id": channel.id,
                 })
                 new_attachment_ids.append(new_attachment.id)
 

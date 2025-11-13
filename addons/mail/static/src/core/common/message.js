@@ -10,9 +10,9 @@ import { Poll } from "@mail/core/common/poll";
 import { PollResult } from "@mail/core/common/poll_result";
 import { RelativeTime } from "@mail/core/common/relative_time";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
+import { ForwardDialog } from "@mail/core/common/forward_dialog";
 import { isEventHandled, markEventHandled } from "@web/core/utils/misc";
 import { renderToElement } from "@web/core/utils/render";
-import { ForwardDialog } from "@mail/core/common/forward_dialog";
 
 import {
     Component,
