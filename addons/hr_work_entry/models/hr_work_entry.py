@@ -225,6 +225,7 @@ class HrWorkEntry(models.Model):
     def create(self, vals_list):
         vals_list = [self._set_current_contract(vals) for vals in vals_list]
         company_by_employee_id = {}
+        filtered_vals = []
         for vals in vals_list:
             if (
                 not 'amount_rate' in vals
@@ -232,13 +233,25 @@ class HrWorkEntry(models.Model):
             ):
                 work_entry_type = self.env['hr.work.entry.type'].browse(work_entry_type_id)
                 vals['amount_rate'] = work_entry_type.amount_rate
+                if work_entry_type.code and work_entry_type.code.upper() == 'OVERTIME' and vals.get('version_id'):
+                    version = self.env['hr.version'].browse(vals['version_id'])
+                    ruleset = version.ruleset_id
+                    # skip creating work entries when the ruleset has no paid rules
+                    if ruleset and not any(rule.paid for rule in ruleset.rule_ids):
+                        continue
             if vals.get('company_id'):
+                filtered_vals.append(vals)
                 continue
             if vals['employee_id'] not in company_by_employee_id:
                 employee = self.env['hr.employee'].browse(vals['employee_id'])
                 company_by_employee_id[employee.id] = employee.company_id.id
             vals['company_id'] = company_by_employee_id[vals['employee_id']]
-        work_entries = super().create(vals_list)
+            filtered_vals.append(vals)
+
+        if not filtered_vals:
+            return self.env['hr.work.entry']
+
+        work_entries = super().create(filtered_vals)
         work_entries._check_if_error()
         return work_entries
 
