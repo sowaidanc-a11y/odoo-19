@@ -86,6 +86,16 @@ export class ColumnPlugin extends Plugin {
                 text: _t("Empty column"),
             },
         ],
+        /**Resize Configurations */
+        resize_configs: [
+            {
+                parentContainerSelector: ".o_text_columns .row",
+                resizableElementsSelector: "div[class^='col-']",
+                allowedEdges: ["left", "right"],
+                minDimension: 200,
+                hoverClass: "o_resize_handle",
+            },
+        ],
         unremovable_node_predicates: isUnremovableColumn,
         power_buttons_visibility_predicates: ({ anchorNode }) =>
             !closestElement(anchorNode, ".o_text_columns"),
