@@ -708,23 +708,27 @@ class MailThread(models.AbstractModel):
                     tracking_value_ids=tracking_value_ids
                 )
             elif tracking_value_ids:
-                if not body:
-                    tracking_value_list = [
-                        {
-                            'old_value': val[2].get('old_value_char') or self.env._('None'),
-                            'new_value': val[2].get('new_value_char') or self.env._('None'),
-                            'fieldInfo': {
-                                'changedField': tracked_fields[field_name]['string'],
-                                'fieldType': tracked_fields[field_name]['type'],
-                                'isPropertyField': tracked_fields[field_name] == 'properties',
-                            },
+                if body:
+                    record._message_log(
+                        body=body,
+                        author_id=author_id,
+                        tracking_value_ids=tracking_value_ids
+                    )
+                tracking_value_list = [
+                    {
+                        **self._format_display_value(val, tracked_fields[field_name]['type']),
+                        'fieldInfo': {
+                            'changedField': tracked_fields[field_name]['string'],
+                            'fieldType': tracked_fields[field_name]['type'],
+                            'isPropertyField': tracked_fields[field_name] == 'properties',
+                        },
 
-                        }
-                        for val, field_name in zip(tracking_value_ids, changes)
-                    ]
-                    body = self.env['ir.qweb']._render("mail.mail_tracking_template", {
-                        'trackingValues': tracking_value_list,
-                    })
+                    }
+                    for val, field_name in zip(tracking_value_ids, changes)
+                ]
+                body = self.env['ir.qweb']._render("mail.mail_tracking_template", {
+                    'trackingValues': tracking_value_list,
+                })
                 record._message_log(
                     body=body,
                     author_id=author_id,
@@ -732,6 +736,29 @@ class MailThread(models.AbstractModel):
                 )
 
         return tracking
+
+    def _format_display_value(self, val, field_type):
+        old = new = None
+        data = val[2]
+        if field_type in ['many2one', 'char', 'selection']:
+            old = data.get('old_value_char') or self.env._('None')
+            new = data.get('new_value_char') or self.env._('None')
+        elif field_type in ['integer', 'boolean']:
+            old = data.get('old_value_integer') or 0
+            new = data.get('new_value_integer') or 0
+        elif field_type in ['float', 'monetary']:
+            old = data.get('old_value_float') or 0.0
+            new = data.get('new_value_float') or 0.0
+        elif field_type == 'text':
+            old = data.get('old_value_text') or self.env._('None')
+            new = data.get('new_value_text') or self.env._('None')
+        elif field_type in ['date', 'datetime']:
+            old = data.get('old_value_datetime') or self.env._('None')
+            new = data.get('new_value_datetime') or self.env._('None')
+        return {
+            "old_value": old,
+            "new_value": new,
+        }
 
     def _message_track_post_template(self, changes):
         """ Based on a tracking, post a message defined by ``_track_template``
