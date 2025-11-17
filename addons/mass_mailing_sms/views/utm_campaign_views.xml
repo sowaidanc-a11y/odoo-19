@@ -59,8 +59,8 @@
         <field name="arch" type="xml">
             <xpath expr="//ul[@id='o_utm_actions']">
                 <a name="action_redirect_to_mailing_sms" type="object"
-                    t-attf-class="pe-2 oe_mailings #{record.mailing_sms_count.raw_value === 0 ? 'text-muted' : ''}"
-                    t-if="record.is_mailing_campaign_activated.raw_value"
+                    t-attf-class="pe-2 oe_mailings"
+                    t-if="record.is_mailing_campaign_activated.raw_value and record.mailing_sms_count.raw_value > 0"
                     groups="mass_mailing.group_mass_mailing_user">
                     <field name="mailing_sms_count"/> SMS
                 </a>
