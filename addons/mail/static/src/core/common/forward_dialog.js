@@ -159,6 +159,12 @@ export class ForwardDialog extends Dialog {
         }
     }
 
+    onMessageKeydown(ev) {
+        if (ev.key === "Enter" && !ev.shiftKey) {
+            ev.preventDefault();
+        }
+    }
+
     toggleSelection(id) {
         const idx = this.state.selected.indexOf(id);
         if (idx === -1) {

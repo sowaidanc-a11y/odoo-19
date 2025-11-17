@@ -1,11 +1,10 @@
 <t t-name="mail.ForwardDialog">
-    <Dialog size="'md'" title.translate="Forward To">
-        <div class="mb-2">
+    <Dialog size="'sm'" title.translate="Forward To" withBodyPadding="true" bodyClass="'d-flex flex-column'" contentClass="'h-75'">
+        <div class="mb-2 flex-shrink-0">
             <em t-att-class="{'text-muted': hasReachedSelectionLimit, 'text-danger': hasReachedSelectionLimit}"><t t-out="selectionLimitText"/></em>
         </div>
 
-        <!-- Search Input -->
-        <div class="input-group mb-2 border rounded">
+        <div class="input-group mb-2 border rounded flex-shrink-0">
             <input type="text"
                 t-model="state.search"
                 class="form-control form-control-sm border-0"
@@ -16,56 +15,54 @@
             </button>
         </div>
 
-        <!-- Scrollable Target List -->
-        <div class="list-group mb-2 overflow-auto d-flex flex-column align-items-center text-center"
-            t-att-class="{ 'justify-content-center h-100': !filteredTargets.length }">
-
-            <t t-if="filteredTargets.length">
-                <t t-foreach="filteredTargets" t-as="target" t-key="target.id">
-                    <label class="list-group-item border-0 p-1 justify-content-between d-flex align-items-center w-100">
-                        <div class="d-flex align-items-center gap-1">
-                            <div class="o-mail-DiscussContent-threadAvatar position-relative align-self-center mx-2 my-1 bg-inherit">
-                                <img class="rounded-3 o_object_fit_cover"
-                                    t-att-src="getTargetAvatarUrl(target)"
-                                    alt="Thread Image"/>
+        <div class="list-group mb-2 flex-grow-1 overflow-auto d-flex flex-column align-items-center text-center min-h-0"
+            t-att-class="{ 'justify-content-center': !filteredTargets.length }">
+                <t t-if="filteredTargets.length">
+                    <t t-foreach="filteredTargets" t-as="target" t-key="target.id">
+                        <label class="list-group-item border-0 p-1 justify-content-between d-flex align-items-center w-100">
+                            <div class="d-flex align-items-center gap-1">
+                                <div class="o-mail-DiscussContent-threadAvatar position-relative align-self-center mx-2 my-1 bg-inherit">
+                                    <img class="rounded-3 o_object_fit_cover"
+                                        t-att-src="getTargetAvatarUrl(target)"
+                                        alt="Thread Image"/>
+                                </div>
+                                <span class="fw-bold"><t t-out="getTargetDisplayName(target)" /></span>
                             </div>
-                            <span class="fw-bold"><t t-out="getTargetDisplayName(target)" /></span>
-                        </div>
-                        <input class="form-check-input p-2 cursor-pointer rounded me-2"
-                            type="checkbox"
-                            t-if="state.selected.length &lt; 5 or state.selected.includes(target.id)"
-                            t-att-checked="state.selected.includes(target.id)"
-                            t-on-change="() => toggleSelection(target.id)"/>
-                    </label>
+                            <input class="form-check-input p-2 cursor-pointer rounded me-2"
+                                type="checkbox"
+                                t-if="state.selected.length &lt; 5 or state.selected.includes(target.id)"
+                                t-att-checked="state.selected.includes(target.id)"
+                                t-on-change="() => toggleSelection(target.id)"/>
+                        </label>
+                    </t>
                 </t>
-            </t>
 
-            <!-- Placeholder if empty -->
-            <t t-if="!filteredTargets.length">
-                <div class="text-muted d-flex justify-content-center align-items-center p-3">
-                    <i class="fa fa-search fa-2x mb-2"></i>
-                    <div>No results found</div>
-                </div>
-            </t>
-        </div>
+                <t t-if="!filteredTargets.length">
+                    <div class="text-muted d-flex flex-column justify-content-center align-items-center p-3">
+                        <i class="fa fa-search fa-2x mb-2"></i>
+                        <div>No results found</div>
+                    </div>
+                </t>
+            </div>
 
-        <!-- Forwarded Message Preview -->
-        <div class="border border-light-subtle rounded mb-2">
+        <div class="border border-light-subtle rounded mb-2 flex-shrink-0">
             <ForwardedMessage inDialog="true" message="props.message" onClick="()=>{}"/>
         </div>
 
         <t t-set-slot="footer">
-            <div class="d-flex flex-grow-1 justify-content-between gap-2">
-                <input type="text"
+            <div t-att-class="{'flex-column align-items-end': isMobileOS}" class="d-flex flex-grow-1 justify-content-between gap-2">
+                <textarea
                     class="form-control flex-grow-1"
                     placeholder="Add an optional message..."
-                    t-model="message.text"/>
+                    t-model="message.text"
+                    t-on-keydown="onMessageKeydown"
+                    rows="1"/>
                 <button t-att-disabled="!state.selected.length"
                     class="btn flex-shrink-0 btn-primary"
                     t-on-click="confirm">
                     Send <span t-if="state.selected.length">(<t t-out="state.selected.length"/>)</span>
                 </button>
-        </div>
+            </div>
         </t>
     </Dialog>
 </t>
