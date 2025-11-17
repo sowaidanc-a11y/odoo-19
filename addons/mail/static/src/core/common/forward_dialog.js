@@ -3,6 +3,7 @@
 import { prettifyMessageContent, cleanTerm } from "@mail/utils/common/format";
 import { ForwardedMessage } from "@mail/core/common/forwarded_message";
 import { ThreadIcon } from "@mail/core/common/thread_icon";
+import { useSequential } from "@mail/utils/common/hooks";
 
 import { useState } from "@odoo/owl";
 
@@ -11,7 +12,7 @@ import { useService } from "@web/core/utils/hooks";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
-import { useSequential } from "@mail/utils/common/hooks";
+import { createElementWithContent } from "@web/core/utils/html";
 
 export class ForwardDialog extends Dialog {
     static components = { ForwardedMessage, ThreadIcon, Dialog };
@@ -174,6 +175,11 @@ export class ForwardDialog extends Dialog {
         }
     }
 
+    currentMsgHasLinkPreviews(body) {
+        const div = createElementWithContent("div", body);
+        return Boolean(div.querySelector("a:not([data-oe-model])"));
+    }
+
     async confirm() {
         const { id: forwarded_from_id } = this.props.message;
         const selectedIds = [...this.state.selected]; // clone before close
@@ -182,14 +188,12 @@ export class ForwardDialog extends Dialog {
         const targetChannelIds = [];
         for (const selectedId of selectedIds) {
             if (typeof selectedId === "string" && selectedId.startsWith("partner_")) {
-                // This is a partner selection - need to get or create chat
                 const partnerId = parseInt(selectedId.replace("partner_", ""));
                 const partner = this.store["res.partner"].get(partnerId);
                 if (partner) {
                     // Check if chat exists, if not create it
                     let chat = partner.searchChat();
                     if (!chat) {
-                        // Create one-to-one DM
                         chat = await this.store.joinChat(partnerId, false);
                     }
                     if (chat) {
@@ -197,7 +201,6 @@ export class ForwardDialog extends Dialog {
                     }
                 }
             } else {
-                // This is a channel/thread ID
                 targetChannelIds.push(selectedId);
             }
         }
@@ -207,11 +210,14 @@ export class ForwardDialog extends Dialog {
         }
 
         const body = await prettifyMessageContent(this.message.text);
+        const forwarded_msg = this.store["mail.message"].get(forwarded_from_id);
+
         await rpc("/mail/message/forward_to", {
             forwarded_from_id,
             current_body: body,
             target_channels_ids: targetChannelIds,
-            body_is_html: true,
+            has_body_link: body ? this.currentMsgHasLinkPreviews(body) : false,
+            has_original_link: forwarded_msg?.hasLink,
         });
         this.props.close();
 

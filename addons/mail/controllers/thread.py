@@ -240,7 +240,15 @@ class ThreadController(http.Controller):
         return Store().add(message).get_result()
 
     @http.route("/mail/message/forward_to", methods=["POST"], type="jsonrpc", auth="user")
-    def mail_message_forward_to(self, forwarded_from_id, current_body, target_channels_ids, **kwargs):
+    def mail_message_forward_to(
+            self,
+            forwarded_from_id,
+            current_body,
+            target_channels_ids,
+            has_body_link=False,
+            has_original_link=False,
+            **kwargs
+        ):
         source_message = self._get_message_with_access(forwarded_from_id, mode="create", **kwargs)
 
         preview_messages = []  # collect messages that need link preview
@@ -267,7 +275,8 @@ class ThreadController(http.Controller):
                 subtype_xmlid="mail.mt_comment",
                 attachment_ids=new_attachment_ids,
             )
-            preview_messages.append(original_msg)
+            if has_original_link:
+                preview_messages.append(original_msg)
 
             # ---------- Post optional custom body ----------
             if current_body:
@@ -277,10 +286,11 @@ class ThreadController(http.Controller):
                     subtype_xmlid="mail.mt_comment",
                     body_is_html=True,
                 )
-                preview_messages.append(forwarded_msg)
+                if has_body_link:
+                    preview_messages.append(forwarded_msg)
 
         # Trigger link preview for all messages
-        if request.env["mail.link.preview"]._is_link_preview_enabled():
+        if request.env["mail.link.preview"]._is_link_preview_enabled() and preview_messages:
             guest = request.env["mail.guest"]._get_guest_from_context()
             is_admin_guest = bool(guest and guest.env.user._is_admin())
             link_preview_sudo = request.env["mail.link.preview"].sudo()
