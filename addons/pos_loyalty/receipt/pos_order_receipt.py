@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import models
+from odoo import models, _
 
 
 class PosOrderReceipt(models.AbstractModel):
@@ -8,12 +8,22 @@ class PosOrderReceipt(models.AbstractModel):
 
     def order_receipt_generate_data(self):
         data = super().order_receipt_generate_data()
-        loyalty_cards = self.lines.coupon_id
+        histories = self.env['loyalty.history'].search([
+            ('order_id', '=', self.id),
+            ('order_model', '=', 'pos.order'),
+        ])
 
-        if loyalty_cards:
-            data['extra_data']['loyalties'] = [{
-                'name': card.point_name,
-                'points_display': card.points_display,
-            } for card in loyalty_cards]
+        if len(histories) > 0:
+            issued = [{
+                'name': history.card_id.program_id.name,
+                'type': _('Won') if history.issued > 0 else _('Used'),
+                'points': history.issued or history.used,
+            } for history in histories if history.card_id.program_id.program_type == 'loyalty']
+            new_coupon = [{
+                'name': history.card_id.program_id.name,
+                'type': '',
+                'points': history.card_id.code,
+            } for history in histories if history.card_id.program_id.program_type == 'next_order_coupons']
+            data['extra_data']['loyalties'] = issued + new_coupon
 
         return data

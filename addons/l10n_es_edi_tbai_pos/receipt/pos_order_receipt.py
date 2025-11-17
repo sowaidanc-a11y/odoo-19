@@ -10,6 +10,6 @@ class PosOrderReceipt(models.AbstractModel):
         data = super().order_receipt_generate_data()
 
         if self.company_id.country_id.code == 'ES':
-            data['image']['l10n_es_pos_tbai_qrsrc'] = self._order_receipt_generate_qr_code(self.get_l10n_es_pos_tbai_qrurl)
+            data['image']['l10n_es_pos_tbai_qrsrc'] = self._order_receipt_generate_qr_code(self.get_l10n_es_pos_tbai_qrurl())
 
         return data

@@ -11,9 +11,20 @@ class PosOrderReceipt(models.AbstractModel):
     _description = 'Point of Sale Order Receipt Generator'
 
     @api.model
+    def get_receipt_template_for_pos_frontend(self):
+        names = [
+            'point_of_sale.pos_order_receipt_header',
+            'point_of_sale.pos_order_receipt_style',
+            'point_of_sale.pos_orderline_receipt_information',
+            'point_of_sale.pos_orderline_receipt',
+            'point_of_sale.pos_order_receipt_footer',
+            'point_of_sale.pos_order_receipt',
+        ]
+        return [[name, self.env['ir.qweb']._get_template(name)[1]] for name in names]
+
+    @api.model
     def _order_receipt_format_currency(self, amount):
-        rounded_amount = self.currency_id.round(amount)
-        return self.currency_id.format(rounded_amount).replace('\xa0', ' ')  # Wkhtmltoimage does not support non-breaking spaces
+        return self.currency_id.format(amount).replace('\xa0', ' ')  # Wkhtmltoimage does not support non-breaking spaces
 
     def _order_receipt_generate_taxe_data(self):
         tax_totals = self._get_order_tax_totals()  # Use account helpers to compute tax totals
@@ -56,6 +67,7 @@ class PosOrderReceipt(models.AbstractModel):
         for line in self.lines:
             data = line.read(lines_fields, load=False)[0]
             data['product_data'] = product_by_id[data['product_id']]
+            data['lot_names'] = line.pack_lot_ids.mapped('lot_name') if line.pack_lot_ids else False
             data['product_uom_name'] = line.product_id.uom_id.name
             data['unit_price'] = self._order_receipt_format_currency(data['price_unit'])
             data['product_unit_price'] = self._order_receipt_format_currency(data['product_data']['lst_price'])
@@ -119,6 +131,7 @@ class PosOrderReceipt(models.AbstractModel):
                 'invoice_qr_code': self._order_receipt_generate_qr_code(qr_code_value) if use_qr_code else False,
             },
             'conditions': {
+                'basic_receipt': False,
                 'display_vat': self.company_id.country_id.id in self.env.ref("base.europe").country_ids.ids,
                 'display_qr_code': use_qr_code,
                 'display_url': self.company_id.point_of_sale_ticket_portal_url_display_mode != 'qr_code',
@@ -128,7 +141,7 @@ class PosOrderReceipt(models.AbstractModel):
             'extra_data': {
                 'self_invoicing_url': f"{self.env.company.get_base_url()}/pos/ticket",
                 'prices': self._order_receipt_generate_taxe_data(),
-                'cashier_name': self.user_id.name,
+                'cashier_name': self.user_id.name.split(' ')[0] if self.user_id else '',
                 'state_name': company.state_id.name if company.state_id else False,
                 'country_name': company.country_id.name if company.country_id else False,
             },

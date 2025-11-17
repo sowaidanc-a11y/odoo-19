@@ -11,11 +11,12 @@ export class GeneratePrinterData {
         this.setup(...arguments);
     }
 
-    setup(order) {
+    setup(order, basicReceipt = false) {
         this.order = order;
         this.company = order.company;
         this.config = order.config;
         this.currency = order.currency;
+        this.basicReceipt = basicReceipt;
     }
 
     formatCurrency(amount) {
@@ -50,6 +51,7 @@ export class GeneratePrinterData {
         return this.order.lines.map((line) => ({
             ...line.serializeForIndexedDB(),
             product_data: line.product_id.serializeForIndexedDB(),
+            lot_names: line.pack_lot_ids?.length ? line.pack_lot_ids.map((l) => l.lot_name) : false,
             product_uom_name: line.product_id.uom_id?.name || "",
             unit_price: line.currencyDisplayPriceUnit,
             product_unit_price: this.formatCurrency(line.product_id.lst_price),
@@ -84,6 +86,7 @@ export class GeneratePrinterData {
                 logo: this.order.config.uiState.receiptLogoDataUrl,
             },
             conditions: {
+                basic_receipt: this.basicReceipt,
                 display_vat: this.order.config._IS_VAT,
                 display_qr_code: useQrCode,
                 display_url: company.point_of_sale_ticket_portal_url_display_mode != "qr_code",

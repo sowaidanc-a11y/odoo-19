@@ -51,7 +51,7 @@ export class SendReceiptPopup extends Component {
     }
 
     async generateTicketImage(basicReceipt = false) {
-        const generator = new GeneratePrinterData(this.order);
+        const generator = new GeneratePrinterData(this.order, basicReceipt);
         return generator.generateImage();
     }
 

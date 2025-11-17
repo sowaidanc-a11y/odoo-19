@@ -18,7 +18,7 @@
                             </table>
                         </div>
                     </div>
-                    <div class="w-100 text-normal mb-3" name="prices">
+                    <div class="w-100 text-normal mb-3" name="prices" t-if="not conditions['basic_receipt']">
                         <table class="w-100">
                             <tbody>
                                 <tr>
@@ -45,27 +45,23 @@
                                 </t>
                                 <tr class="text-bold" t-if="extra_data['prices'].get('rounding_amount')">
                                     <td class="text-start w-70 pb-1" name="rounding">Rounding:</td>
-                                    <td class="text-end w-30 pb-1" t-out="extra_data['prices']['rounding_amount']" />
+                                    <td class="text-end w-30 pb-1 rounding-amount" t-out="extra_data['prices']['rounding_amount']" />
                                 </tr>
                                 <tr class="text-bold">
                                     <td class="text-start w-70 pb-1" name="total">Total:</td>
-                                    <td class="text-end w-30 pb-1"><t t-out="extra_data['prices']['total_amount']" /></td>
+                                    <td class="text-end w-30 pb-1"><span class="total-amount" t-out="extra_data['prices']['total_amount']" /></td>
                                 </tr>
                                 <tr class="text-bold" t-if="extra_data['prices'].get('discount_amount')">
                                     <td class="text-start w-70 pb-1" name="discount">Discount:</td>
-                                    <td class="text-end w-30 pb-1" t-out="extra_data['prices']['discount_amount']" />
+                                    <td class="text-end w-30 pb-1 discount-amount" t-out="extra_data['prices']['discount_amount']" />
                                 </tr>
-                                <tr t-foreach="payments" t-as="payment">
-                                    <td class="text-start w-70 pb-1">
-                                        <span><t t-out="payment['payment_method_data']['name']" /></span>
-                                    </td>
-                                    <td class="text-end w-30 pb-1">
-                                        <span><t t-out="payment['amount']" /></span>
-                                    </td>
+                                <tr t-foreach="payments" t-as="payment" class="payment-line">
+                                    <td class="text-start w-70 pb-1" t-out="payment['payment_method_data']['name']" />
+                                    <td class="text-end w-30 pb-1" t-out="payment['amount']" />
                                 </tr>
-                                <tr class="text-bold" t-if="order.get('amount_return') &gt; 0">
+                                <tr class="text-bold" t-if="order.get('amount_return') != 0">
                                     <td class="text-start w-70 pb-1" name="change">Change:</td>
-                                    <td class="text-end w-30 pb-1" t-out="order['amount_return']" />
+                                    <td class="text-end w-30 pb-1 change-amount" t-out="order['amount_return']" />
                                 </tr>
                             </tbody>
                         </table>
@@ -80,7 +76,7 @@
                             <tbody>
                                 <tr>
                                     <td class="w-25" t-if="conditions['display_qr_code']">
-                                        <img t-att-src="image['invoice_qr_code']" />
+                                        <img class="invoice-qr-code" t-att-src="image['invoice_qr_code']" />
                                     </td>
                                     <td class="text-start top w-75 pe-1" t-if="conditions['display_url']">
                                         <p class="text-bold">Need an invoice?</p>
@@ -109,7 +105,7 @@
                 <span t-out="order['date_order']" />
             </div>
             <div class="w-100 text-center mb-2" t-if="extra_data['cashier_name']" name="cashier_name">
-                <span name="served_by">Served by:</span> <t t-out="extra_data['cashier_name']" />
+                <span name="served_by">Served by:</span> <span class="cashier-name" t-out="extra_data['cashier_name']" />
             </div>
             <div class="w-100 text-center" t-if="partner" name="partner_info">
                 <span t-out="partner['name']" /><br/>
@@ -131,31 +127,56 @@
         </template>
 
         <template id="point_of_sale.pos_orderline_receipt">
-            <tr t-if="not line['combo_parent_id']" name="standard-line">
+            <tr t-if="not line['combo_parent_id']" name="standard-line" class="lines">
                 <td class="text-start w-10 pb-1 top">
-                    <span><t t-out="line['qty']" /></span>
+                    <span class="qty"><t t-out="line['qty']" /></span>
                 </td>
                 <td class="text-start w-60 pb-1 top">
-                    <span><t t-out="line['product_data']['display_name']" /></span><br/>
-                    <span class="text-small" name="standard-unit-price"><t t-out="line['unit_price']" /> / <t t-out="line['product_uom_name']" /></span>
+                    <t t-call="point_of_sale.pos_orderline_receipt_information" />
                 </td>
-                <td class="text-end w-30 pb-1 top" t-out="line['price_subtotal_incl']" />
+                <td t-if="not conditions['basic_receipt']" class="text-end w-30 pb-1 top price-incl" t-out="line['price_subtotal_incl']" />
             </tr>
-            <tr t-else="" name="combo-child-line">
+            <tr t-else="" name="combo-child-line" class="lines">
                 <td class="text-start w-5 pb-1 top"/>
                 <td class="text-start w-10 pb-1 top">
                     <span><t t-out="line['qty']" /></span>
                 </td>
                 <td class="text-start w-80 pb-1 top">
-                    <span><t t-out="line['product_data']['display_name']" /></span><br/>
-                    <span class="text-small" name="combo-unit-price"><t t-out="line['unit_price']" /> / <t t-out="line['product_uom_name']" /></span>
+                    <t t-call="point_of_sale.pos_orderline_receipt_information" />
                 </td>
             </tr>
+        </template>
+
+        <template id="point_of_sale.pos_orderline_receipt_information">
+            <span class="name"><t t-out="line['product_data']['display_name']" /></span><br/>
+            <span class="text-small price-unit" name="standard-unit-price" t-if="not conditions['basic_receipt']">
+                <t t-out="line['unit_price']" /> / <t t-out="line['product_uom_name']" />
+            </span>
+            <t t-if="line['customer_note']">
+                <br/>
+                <span class="text-small">
+                    <strong>Note: </strong>
+                    <span class="line-note" t-out="line['customer_note']" />
+                </span>
+            </t>
+            <t t-if="line['lot_names']">
+                <br/>
+                <span class="text-small">
+                    <strong>Lot number: </strong>
+                    <span t-foreach="line['lot_names']" t-as="lot_name">
+                        <t t-out="lot_name" />
+                    </span>
+                </span>
+            </t>
+            <div name="extra-info" />
         </template>
 
         <template id="point_of_sale.pos_order_receipt_footer">
             <div class="w-100 text-center mt-3">
                 <div class="w-100 mt-2" name="footer" />
+                <div class="mt-2 mb-2" t-if="order['shipping_date']">
+                    Expected delivery: <span class="shipping-date" t-out="order['shipping_date']" />
+                </div>
                 <table class="w-100 text-small">
                     <tbody name="company_info">
                         <tr>

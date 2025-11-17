@@ -1064,17 +1064,6 @@ class PosOrder(models.Model):
             line.filtered(lambda l: not l.reconciled).reconcile()
 
     @api.model
-    def get_receipt_template_for_pos_frontend(self):
-        names = [
-            'point_of_sale.pos_order_receipt_header',
-            'point_of_sale.pos_order_receipt_style',
-            'point_of_sale.pos_orderline_receipt',
-            'point_of_sale.pos_order_receipt_footer',
-            'point_of_sale.pos_order_receipt',
-        ]
-        return [[name, self.env['ir.qweb']._get_template(name)[1]] for name in names]
-
-    @api.model
     def get_example_order_data(self):
         last_order = self.env['pos.order'].search([], order='id desc', limit=1)
         return last_order.order_receipt_generate_data()

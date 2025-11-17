@@ -29,12 +29,13 @@ class PosSelfKiosk(http.Controller):
     @http.route("/pos-self/data/<config_id>", type='jsonrpc', auth='public', website=True)
     def get_self_ordering_data(self, config_id=None, access_token=None, table_identifier=None):
         pos_config, _, config_access_token = self._verify_entry_access(config_id, access_token, table_identifier)
-        return pos_config.load_self_data()
+        data = pos_config.load_self_data()
+        data['pos.config'][0]['access_token'] = config_access_token
+        return data
 
-    @http.route("/pos-self/receipt-template/<config_id>", type='jsonrpc', auth='public', website=True)
+    @http.route("/pos-self/receipt-template/<config_id>", type='jsonrpc', auth='public')
     def get_self_ordering_receipt_template(self, config_id=None, access_token=None, table_identifier=None):
         pos_config, _, _ = self._verify_entry_access(config_id, access_token, table_identifier)
-        data['pos.config'][0]['access_token'] = config_access_token
         return pos_config.env['pos.order'].get_receipt_template_for_pos_frontend()
 
     @http.route("/pos-self/relations/<config_id>", type='jsonrpc', auth='public')

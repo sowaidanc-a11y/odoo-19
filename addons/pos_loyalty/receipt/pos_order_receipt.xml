@@ -6,11 +6,11 @@
                 <table t-if="extra_data.get('loyalties')" class="w-100 mt-2">
                     <tbody>
                         <tr t-foreach="extra_data['loyalties']" t-as="loyalty">
-                            <td class="text-start w-50 pb-1 text-center" >
+                            <td class="text-start pb-1 text-start" >
                                 <span t-out="loyalty['name']"/>
                             </td>
-                            <td class="text-end w-50 pb-1 text-center">
-                                <span t-out="loyalty['points_display']"/>
+                            <td class="pb-1 text-end">
+                                <span t-out="loyalty['type']"/> <span t-out="loyalty['points']"/>
                             </td>
                         </tr>
                     </tbody>

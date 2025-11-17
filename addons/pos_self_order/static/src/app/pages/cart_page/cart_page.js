@@ -127,7 +127,7 @@ export class CartPage extends Component {
     }
 
     generateTicketImage = async (basicReceipt = false) => {
-        const generator = new GeneratePrinterData(this.selfOrder.currentOrder);
+        const generator = new GeneratePrinterData(this.selfOrder.currentOrder, basicReceipt);
         return await generator.generateImage();
     };
 

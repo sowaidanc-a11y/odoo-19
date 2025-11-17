@@ -1728,12 +1728,15 @@ export class PosStore extends WithLazyGetterTrap {
             true
         );
     }
+    getOrderReceiptGenerator(order = this.getOrder(), basicReceipt = false) {
+        return new GeneratePrinterData(order, basicReceipt);
+    }
     async printReceipt({
         basic = false,
         order = this.getOrder(),
         printBillActionTriggered = false,
     } = {}) {
-        const generator = new GeneratePrinterData(order);
+        const generator = this.getOrderReceiptGenerator(order, basic);
         const data = generator.generateHtml();
         const result = await this.printer.printHtml(data, this.printOptions);
 

@@ -4,7 +4,6 @@ import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import { registry } from "@web/core/registry";
-import { GeneratePrinterData } from "@point_of_sale/app/utils/generate_printer_data";
 
 registry.category("web_tour.tours").add("test_receipt_data", {
     steps: () =>
@@ -12,16 +11,19 @@ registry.category("web_tour.tours").add("test_receipt_data", {
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             ProductScreen.orderIsEmpty(),
-            ProductScreen.clickDisplayedProduct("Desk Organizer", true, "1.0", "5.10"),
+            ProductScreen.clickPartnerButton(),
+            ProductScreen.clickCustomer("Example Partner"),
+            ProductScreen.clickDisplayedProduct("Example Simple Product"),
             ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank", true, { remaining: "0.00" }),
+            PaymentScreen.clickPaymentMethod("Bank", true),
             {
                 content: "Throw receipt data to check in backend",
                 trigger: "body",
                 run: async () => {
-                    await posmodel.syncAllOrders({ orders: [posmodel.getOrder()] });
                     const order = posmodel.getOrder();
-                    const generator = new GeneratePrinterData(order);
+                    order.state = "paid";
+                    await posmodel.syncAllOrders({ orders: [order] });
+                    const generator = posmodel.getOrderReceiptGenerator(order);
                     const data = generator.generateData();
                     try {
                         await posmodel.data.call("pos.order", "get_order_frontend_receipt_data", [
