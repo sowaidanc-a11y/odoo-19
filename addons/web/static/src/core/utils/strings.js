@@ -164,30 +164,3 @@ export function uuid() {
     // Uint8Array to hex
     return [...array].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-
-/**
- * Generate a hash, also known as a 'digest', for the given string.
- * This algorithm is based on the Java hashString method
- * (see: https://docs.oracle.com/javase/7/docs/api/java/lang/String.html#hashCode()).
- * Please note that this hash function is non-cryptographic and does not exhibit collision resistance.
- *
- * If a cryptographic hash function is required, the digest() function of the SubtleCrypto
- * interface makes various hash functions available:
- * https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest
- *
- * @param {string} str
- * @returns {string}
- */
-export function hashCode(...strings) {
-    const str = strings.join("\x1C");
-
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        hash = (hash << 5) - hash + str.charCodeAt(i);
-        hash |= 0;
-    }
-
-    // Convert the possibly negative number hash code into an 8 character
-    // hexadecimal string
-    return (hash + 16 ** 8).toString(16).slice(-8);
-}

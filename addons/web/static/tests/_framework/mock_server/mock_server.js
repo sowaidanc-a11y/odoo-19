@@ -9,10 +9,10 @@ import {
     registerDebugInfo,
 } from "@odoo/hoot";
 import { makeErrorFromResponse, rpc, RPCError } from "@web/core/network/rpc";
-import { ensureArray, isIterable } from "@web/core/utils/arrays";
-import { isObject } from "@web/core/utils/objects";
 import { RPCCache } from "@web/core/network/rpc_cache";
-import { hashCode } from "@web/core/utils/strings";
+import { ensureArray, isIterable } from "@web/core/utils/arrays";
+import { hashCode } from "@web/core/utils/hash";
+import { isObject } from "@web/core/utils/objects";
 import { serverState } from "../mock_server_state.hoot";
 import { fetchModelDefinitions, globalCachedFetch, registerModelToFetch } from "../module_set.hoot";
 import { DEFAULT_FIELD_PROPERTIES, getFieldDisplayName, S_SERVER_FIELD } from "./mock_fields";
