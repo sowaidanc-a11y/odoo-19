@@ -266,3 +266,6 @@
 "tr391003","1% VAT","391003","liability_current","","","False","","1% KDV"
 "tr391004","Sales WH","391004","liability_current","","","False","","SATIŞ NOKTASI"
 "tr391005","Purchases WH","391005","liability_current","","","False","","SATIN ALIMLAR NE ZAMAN"
+"tr391006","Stamp Taxes 0.948%","391006","liability_current","","",False,"","Damga Vergileri 0.948%"
+"tr391007","Stamp Taxes 0.759%","391007","liability_current","","",False,"","Damga Vergileri 0.759%"
+"tr391008","Stamp Taxes 0.189%","391008","liability_current","","",False,"","Damga Vergileri 0.189%"
