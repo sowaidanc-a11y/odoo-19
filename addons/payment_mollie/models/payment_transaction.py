@@ -29,7 +29,7 @@ class PaymentTransaction(models.Model):
         if self.provider_code != 'mollie':
             return super()._get_specific_rendering_values(processing_values)
 
-        payload = self._mollie_prepare_payment_request_payload()
+        payload = self._mollie_prepare_payment_request_payload(processing_values)
         try:
             payment_data = self._send_api_request('POST', '/payments', json=payload)
         except ValidationError as error:
@@ -48,7 +48,7 @@ class PaymentTransaction(models.Model):
         url_params = url_decode(parsed_url.query)
         return {'api_url': checkout_url, 'url_params': url_params}
 
-    def _mollie_prepare_payment_request_payload(self):
+    def _mollie_prepare_payment_request_payload(self, processing_values=None):
         """ Create the payload for the payment request based on the transaction values.
 
         :return: The request payload
@@ -62,7 +62,7 @@ class PaymentTransaction(models.Model):
             self.currency_id.name, self.currency_id.decimal_places
         )
 
-        return {
+        payload = {
             'description': self.reference,
             'amount': {
                 'currency': self.currency_id.name,
@@ -77,6 +77,39 @@ class PaymentTransaction(models.Model):
             'redirectUrl': f'{redirect_url}?ref={self.reference}',
             'webhookUrl': f'{webhook_url}?ref={self.reference}',
         }
+
+        save_token = bool(processing_values and processing_values.get('should_tokenize'))
+        self.tokenize = save_token
+
+        if self.token_id:
+            payload['sequenceType'] = 'recurring'
+            customer_id = self._mollie_get_or_create_customer(silent=True)
+            if customer_id:
+                payload['customerId'] = customer_id
+            payload['mandateId'] = self.token_id.provider_ref
+
+        elif save_token:
+            payload['sequenceType'] = 'first'
+            payload['customerId'] = self._mollie_get_or_create_customer()
+
+        else:
+            payload['sequenceType'] = 'oneoff'
+
+        return payload
+
+    def _send_payment_request(self):
+        """Override of `payment` to send a payment request to Mollie."""
+        if self.provider_code != 'mollie':
+            return super()._send_payment_request()
+
+        payload = self._mollie_prepare_payment_request_payload()
+        payload.pop('method')
+        try:
+            payment_data = self._send_api_request('POST', '/payments', json=payload)
+        except ValidationError as error:
+            self._set_error(str(error))
+        else:
+            self._process('mollie', payment_data)
 
     @api.model
     def _extract_reference(self, provider_code, payment_data):
@@ -120,6 +153,9 @@ class PaymentTransaction(models.Model):
         elif payment_status == 'authorized':
             self._set_authorized()
         elif payment_status == 'paid':
+            if not self.token_id and self.tokenize:
+                if payment_data.get('mandateId'):
+                    self._tokenize(payment_data)
             self._set_done()
         elif payment_status in ['expired', 'canceled', 'failed']:
             self._set_canceled(_("Cancelled payment with status: %s", payment_status))
@@ -129,3 +165,64 @@ class PaymentTransaction(models.Model):
                 payment_status, self.reference
             )
             self._set_error(_("Received data with invalid payment status: %s.", payment_status))
+
+    def _extract_token_values(self, payment_data):
+        """Return dict suitable for creating a payment.token from Mollie payment data."""
+        if self.provider_code != 'mollie':
+            return super()._extract_token_values(payment_data)
+
+        mandate_id = payment_data.get('mandateId')
+        if not mandate_id:
+            return {}
+
+        details = payment_data.get('details', {}) or {}
+        card_number = details.get('cardNumber')
+        payment_details = None
+        if card_number:
+            payment_details = f"{str(card_number)[-4:]}" if len(str(card_number)) >= 4 else card_number
+
+        token_values = {
+            'provider_ref': mandate_id,
+        }
+        if payment_details:
+            token_values['payment_details'] = payment_details
+
+        return token_values
+
+    def _mollie_get_or_create_customer(self, silent=False):
+        """Creates or returns a Mollie customer for this partner.
+
+        When the partner model doesn't define mollie_customer_id the function will
+        attempt the create call but will not attempt to write it to partner (and logs).
+        """
+        partner = self.partner_id
+
+        existing = partner.mollie_customer_id
+        if existing:
+            return existing
+
+        payload = {
+            "name": partner.name,
+            "email": partner.email,
+        }
+
+        try:
+            response = self._send_api_request('POST', '/customers', json=payload)
+        except Exception as e:
+            if silent:
+                _logger.debug("Could not create Mollie customer for partner %s: %s", partner.id, e)
+                return None
+            raise
+
+        customer_id = response.get("id")
+        if not customer_id:
+            if silent:
+                return None
+            raise ValidationError(_("Unable to create Mollie customer."))
+
+        try:
+            partner.write({'mollie_customer_id': customer_id})
+        except Exception as e:
+            _logger.warning("Cannot write mollie_customer_id on partner %s: %s", partner.id, e)
+
+        return customer_id
