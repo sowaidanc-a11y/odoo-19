@@ -266,4 +266,5 @@ class ResCompany(models.Model):
         peppol_user = self.sudo().account_edi_proxy_client_ids.filtered(
             lambda u: u.company_id.id == self.id and u.edi_format_id.code == 'peppol'
         )
-        return peppol_user._get_demo_state()
+        user_mode = self.env['ir.config_parameter'].sudo().get_param(f'account_peppol._account_edi_proxy_client_{peppol_user.id}_mode')
+        return user_mode or peppol_user._get_demo_state()
