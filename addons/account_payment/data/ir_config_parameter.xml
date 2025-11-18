@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<odoo>
-<data noupdate="1">
+<odoo noupdate="1">
 
     <record id="enable_portal_payment" model="ir.config_parameter" forcecreate="0">
         <field name="key">account_payment.enable_portal_payment</field>
         <field name="value">True</field>
     </record>
 
-        <record id="portal_entry_overdue_invoices" model="portal.entry">
-            <field name="name">Invoices to pay</field>
-            <field name="url">/my/invoices?filterby=overdue_invoices</field>
-            <field name="placeholder_count">overdue_invoice_count</field>
-            <field name="bg_color">alert alert-primary align-items-center</field>
-            <field name="is_alert">True</field>
-            <field name="show_pay_overdue_invoices_button">True</field>
-        </record>
+    <record id="portal_entry_overdue_invoices" model="portal.entry">
+        <field name="name">Invoices to pay</field>
+        <field name="url">/my/invoices?filterby=overdue_invoices</field>
+        <field name="placeholder_count">overdue_invoice_count</field>
+        <field name="category">alert</field>
+    </record>
         
-    </data>
 </odoo>

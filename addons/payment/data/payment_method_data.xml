@@ -6,7 +6,7 @@
         <field name="description">Follow Payment</field>
         <field name="url">/my/payment_method</field>
         <field name="image" type="base64" file="payment/static/img/payment-methods.svg"/>
-        <field name="is_client_category">True</field>
+        <field name="category">client_category</field>
     </record>
 
     <!-- === PRIMARY PAYMENT METHODS === -->

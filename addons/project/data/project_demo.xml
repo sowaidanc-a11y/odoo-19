@@ -9,7 +9,7 @@
             <field name="url">/my/projects</field>
             <field name="image" type="base64" file="web/static/img/folder.svg"/>
             <field name="placeholder_count">project_count</field>
-            <field name="is_service_category">True</field>
+            <field name="category">service_category</field>
         </record>
         <record id="portal_tasks" model="portal.entry">
             <field name="name">Tasks</field>
@@ -17,7 +17,7 @@
             <field name="url">/my/tasks</field>
             <field name="image" type="base64" file="project/static/src/img/tasks.svg"/>
             <field name="placeholder_count">task_count</field>
-            <field name="is_service_category">True</field>
+            <field name="category">service_category</field>
         </record>
 
         <!-- Users -->

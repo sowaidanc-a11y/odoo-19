@@ -3,64 +3,21 @@
     <t t-name="website.PortalOption">
         <BuilderRow label.translate="Background Color">
             <BuilderColorPicker
-            defaultColor="''"
-            action="'customizeWebsiteColor'"
-            actionParam="{
-                mainParam: 'menu-portal-card-custom',
-                gradientColor: 'menu-portal-gradient',
-                combinationColor: 'menu-portal-card',
-            }"/>
+                defaultColor="''"
+                action="'customizeWebsiteColor'"
+                actionParam="{
+                    mainParam: 'portal-card-custom',
+                    gradientColor: 'portal-gradient',
+                    combinationColor: 'portal-card',
+                }"/>
         </BuilderRow>
-        <BorderConfigurator label.translate="Border" withBSClass="false" action="'styleActionPortal'"/>
+        <BorderConfigurator label.translate="Border" withBSClass="false" action="'setStylePortalCard'"/>
     </t>
     <t t-name="website.PortalCardVisibleOption">
-        <BuilderRow label.translate="Equity">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'equity.equity_portal_entry'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Helpdesk Tickets">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'helpdesk.portal_helpdesk_ticket_entry'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Your Invoices">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'account.portal_invoice_client'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Our Invoices">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'account.portal_invoice_vendor'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Leads">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'website_crm_partner_assign.portal_entry_leads'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Opportunities">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'website_crm_partner_assign.portal_entry_opportunities'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Payment Methods">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'payment.portal_payment_orders'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Productions">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'mrp_subcontracting.portal_manufacturing_orders'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Projects">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'project.portal_projects'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Tasks">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'project.portal_tasks'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Quotations">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'sale.portal_quotations_to_review'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Your Orders">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'sale.portal_your_orders'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Our Orders">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'purchase.portal_purchase_orders'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Signature requests">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'sign.portal_client_sign'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Subscriptions">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'sale_subscription.portal_subscription_entry'" preview="false"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Timesheets">
-            <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="'hr_timesheet.portal_timesheets'" preview="false"/>
-        </BuilderRow>
+        <t t-foreach="this.entries" t-as="entry" t-key="entry.id">
+            <BuilderRow label="entry.name">
+                <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="entry.id" preview="false"/>
+            </BuilderRow>
+        </t>
     </t>
 </templates>

@@ -12,14 +12,14 @@ class PortalOptionPlugin extends Plugin {
     resources = {
         builder_options: [withSequence(1, PortalOption), withSequence(2, PortalCardVisibleOption)],
         builder_actions: {
-            StyleActionPortalAction,
+            SetStylePortalCardAction,
             ToggleCardVisibleOptionAction,
         },
     };
 }
 
-class StyleActionPortalAction extends StyleAction {
-    static id = "styleActionPortal";
+class SetStylePortalCardAction extends StyleAction {
+    static id = "setStylePortalCard";
     static dependencies = ["customizeWebsite", "color"];
     setup() {
         this.preview = false;
@@ -28,23 +28,23 @@ class StyleActionPortalAction extends StyleAction {
 
     async apply({ params, value }) {
         const styleName = params.mainParam;
-
-        if (styleName === "border-color") {
-            return this.dependencies.customizeWebsite.customizeWebsiteColors({
-                "menu-border-card-color": value,
-            });
-        }
-
         const variableMap = {
-            "border-style": "menu-border-card-style",
-            "border-radius": "menu-border-card-radius",
-            "border-width": "menu-border-card-width",
+            "border-style": "portal-card-border-style",
+            "border-radius": "portal-card-border-radius",
+            "border-width": "portal-card-border-width",
+            "border-color": "portal-card-border-color",
         };
 
         if (styleName in variableMap) {
-            return this.dependencies.customizeWebsite.customizeWebsiteVariables({
-                [variableMap[styleName]]: value,
-            });
+            if (styleName === "border-color") {
+                return this.dependencies.customizeWebsite.customizeWebsiteColors({
+                    [variableMap[styleName]]: value,
+                });
+            } else {
+                return this.dependencies.customizeWebsite.customizeWebsiteVariables({
+                    [variableMap[styleName]]: value,
+                });
+            }
         }
     }
 }
@@ -54,22 +54,22 @@ class ToggleCardVisibleOptionAction extends BuilderAction {
         this.reload = {};
     }
 
-    async loadVisibility(xmlId) {
-        this.result = await this.services.orm.call("portal.entry", "get_record_visibility", [
-            xmlId.actionValue,
-        ]);
+    apply({ value }) {
+        this.toggleCardVisibility(value, true);
     }
 
-    async prepare(value) {
-        return this.loadVisibility(value);
+    clean({ value }) {
+        this.toggleCardVisibility(value, false);
     }
 
-    async apply({ value }) {
-        await this.services.orm.call("portal.entry", "show_record_in_portal", [value]);
+    async toggleCardVisibility(value, show) {
+        await this.services.orm.write("portal.entry", [parseInt(value)], {
+            show_in_portal: show,
+        });
     }
 
-    isApplied() {
-        return this.result.visible;
+    isApplied({ editingElement, value }) {
+        return !!editingElement.querySelector(`[data-id='${value}']`);
     }
 }
 registry.category("website-plugins").add(PortalOptionPlugin.id, PortalOptionPlugin);

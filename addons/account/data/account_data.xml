@@ -157,15 +157,16 @@
             <field name="url">/my/invoices?filterby=invoices</field>
             <field name="image" type="base64" file="account/static/src/img/bill.svg"/>
             <field name="placeholder_count">invoice_count</field>
-            <field name="is_client_category">True</field>
+            <field name="category">client_category</field>
         </record>
+
         <record id="portal_invoice_vendor" model="portal.entry">
             <field name="name">Our Invoices</field>
             <field name="description">Follow, download or pay our invoices</field>
             <field name="url">/my/invoices?filterby=bills</field>
             <field name="image" type="base64" file="account/static/src/img/bill.svg"/>
             <field name="placeholder_count">bill_count</field>
-            <field name="is_vendor_category">True</field>
+            <field name="category">vendor_category</field>
         </record>
 
     </data>

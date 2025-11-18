@@ -467,9 +467,6 @@ export class LinkPlugin extends Plugin {
         const commonAncestor = closestElement(selection.commonAncestorContainer);
         linkElement = linkElement || findInSelection(selection, "a");
         this.type = type;
-        if (linkElement && linkElement.classList.contains("o_portal")) {
-            return;
-        }
         if (
             linkElement &&
             (!linkElement.contains(selection.anchorNode) ||

@@ -7,8 +7,7 @@
             <field name="description">Review your quotations</field>
             <field name="url">/my/quotes</field>
             <field name="placeholder_count">quotation_count</field>
-            <field name="bg_color">alert alert-primary align-items-center</field>
-            <field name="is_alert">True</field>
+            <field name="category">alert</field>
         </record>
         <record id="portal_your_orders" model="portal.entry">
             <field name="name">Your Orders</field>
@@ -16,7 +15,7 @@
             <field name="url">/my/orders</field>
             <field name="image" type="base64" file="sale/static/src/img/bag.svg"/>
             <field name="placeholder_count">order_count</field>
-            <field name="is_client_category">True</field>
+            <field name="category">client_category</field>
         </record>
 
         <!-- Sale-related subtypes for messaging / Chatter -->

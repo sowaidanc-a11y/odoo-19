@@ -15,7 +15,7 @@
             <field name="url">/my/timesheets</field>
             <field name="image" type="base64" file="hr_timesheet/static/img/timesheet.svg"/>
             <field name="placeholder_count">timesheet_count</field>
-            <field name="is_service_category">True</field>
+            <field name="category">service_category</field>
         </record>
     </data>
 

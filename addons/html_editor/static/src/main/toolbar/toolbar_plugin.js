@@ -395,9 +395,6 @@ export class ToolbarPlugin extends Plugin {
     }
 
     shouldBeVisible(selectionData, targetedNodes) {
-        if (selectionData.documentSelection?.anchorNode?.parentElement?.closest(".o_portal")) {
-            return false;
-        }
         const inEditable =
             selectionData.currentSelectionIsInEditable &&
             !selectionData.documentSelectionIsProtected &&

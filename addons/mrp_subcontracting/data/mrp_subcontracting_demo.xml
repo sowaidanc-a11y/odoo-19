@@ -35,7 +35,7 @@
             <field name="url">/my/productions</field>
             <field name="image" type="base64" file="mrp_subcontracting/static/src/img/manufacturing.svg"/>
             <field name="placeholder_count">production_count</field>
-            <field name="is_vendor_category">True</field>
+            <field name="category">vendor_category</field>
         </record>
 
     </data>
