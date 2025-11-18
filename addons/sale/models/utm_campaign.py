@@ -27,7 +27,7 @@ class UtmCampaign(models.Model):
             self.env['account.move.line'].flush_model(['balance', 'move_id', 'account_id', 'display_type'])
             self.env['account.move'].flush_model(['state', 'campaign_id', 'move_type'])
             query_res = self.env.execute_query_dict(SQL(
-                """ SELECT move.campaign_id, -SUM(line.balance) as price_subtotal
+                """ SELECT move.campaign_id, SUM(line.price_total) as price_total
                     FROM account_move_line line
                     INNER JOIN account_move move ON line.move_id = move.id
                     WHERE move.state not in ('draft', 'cancel')
@@ -44,7 +44,7 @@ class UtmCampaign(models.Model):
         campaigns = self.browse()
         for datum in query_res:
             campaign = self.browse(datum['campaign_id'])
-            campaign.invoiced_amount = datum['price_subtotal']
+            campaign.invoiced_amount = datum['price_total']
             campaigns |= campaign
         for campaign in (self - campaigns):
             campaign.invoiced_amount = 0

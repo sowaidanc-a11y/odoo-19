@@ -31,7 +31,7 @@ class MailingMailing(models.Model):
             [('state', 'not in', ['draft', 'cancel'])]
         ])
         moves_data = self.env['account.move'].sudo()._read_group(
-            domain, ['source_id'], ['amount_untaxed_signed:sum'],
+            domain, ['source_id'], ['amount_total_signed:sum'],
         )
         mapped_data = {source.id: amount_untaxed_signed for source, amount_untaxed_signed in moves_data}
         for mass_mailing in self:

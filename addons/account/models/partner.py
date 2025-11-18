@@ -470,9 +470,9 @@ class ResPartner(models.Model):
             ('state', 'not in', ['draft', 'cancel']),
             ('move_type', 'in', ('out_invoice', 'out_refund')),
         ]
-        price_totals = self.env['account.invoice.report']._read_group(domain, ['partner_id'], ['price_subtotal:sum'])
+        price_totals = self.env['account.invoice.report']._read_group(domain, ['partner_id'], ['price_total:sum'])
         for partner, child_ids in all_partners_and_children.items():
-            partner.total_invoiced = sum(price_subtotal_sum for partner, price_subtotal_sum in price_totals if partner.id in child_ids)
+            partner.total_invoiced = sum(price_total_sum for partner, price_total_sum in price_totals if partner.id in child_ids)
 
     @api.depends('credit')
     def _compute_days_sales_outstanding(self):
