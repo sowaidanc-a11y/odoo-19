@@ -117,7 +117,7 @@ export class Store extends BaseStore {
             const searchTerm = cleanTerm(this.discuss.searchTerm);
             let threads = Object.values(this["mail.thread"].records).filter(
                 (thread) =>
-                    (thread.displayToSelf ||
+                    (thread.channel?.displayToSelf ||
                         (thread.needactionMessages.length > 0 && thread.model !== "mail.box")) &&
                     cleanTerm(thread.displayName).includes(searchTerm)
             );

@@ -51,7 +51,7 @@ const threadPatch = {
         this.displayInSidebar = fields.Attr(false, {
             compute() {
                 return (
-                    this.displayToSelf ||
+                    this.channel?.displayToSelf ||
                     this.isLocallyPinned ||
                     this.sub_channel_ids.some((t) => t.displayInSidebar)
                 );
@@ -133,29 +133,9 @@ const threadPatch = {
         }
         return subChannels;
     },
-    onPinStateUpdated() {
-        super.onPinStateUpdated();
-        if (this.self_member_id?.is_pinned) {
-            this.isLocallyPinned = false;
-        }
-        if (this.isLocallyPinned) {
-            if (!this.isBusSubscribed) {
-                this.store.env.services["bus_service"].addChannel(this.busChannel);
-                this.isBusSubscribed = true;
-            }
-        } else {
-            if (this.isBusSubscribed) {
-                this.store.env.services["bus_service"].deleteChannel(this.busChannel);
-                this.isBusSubscribed = false;
-            }
-        }
-        if (!this.self_member_id?.is_pinned && !this.isLocallyPinned) {
-            this.sub_channel_ids.forEach((c) => (c.isLocallyPinned = false));
-        }
-    },
     setAsDiscussThread() {
         super.setAsDiscussThread(...arguments);
-        if (!this.displayToSelf && this.model === "discuss.channel") {
+        if (!this.channel || !this.channel.displayToSelf) {
             this.isLocallyPinned = true;
         }
     },
