@@ -134,6 +134,15 @@ class ProductTemplate(models.Model):
     valid_product_template_attribute_line_ids = fields.Many2many('product.template.attribute.line',
         compute="_compute_valid_product_template_attribute_line_ids", string='Valid Product Attribute Lines')
 
+    import_attribute_values = fields.Char(
+        store=False,
+        compute='_export_attribute_values',
+        inverse='_import_attribute_values',
+        string='Import attribute values ("Name" is the product set/group)',
+        help='''The variant are a comma separated list, and the double dot can be used to define the attribute name.
+        Without the attribute name, you must create the unique attribute value before import else the attribute value will be create automatically.
+        For your import, the product name must be the same by product set.''')
+
     product_variant_ids = fields.One2many('product.product', 'product_tmpl_id', 'Products', required=True)
     # performance: product_variant_id provides prefetching on the first product variant only
     product_variant_id = fields.Many2one('product.product', 'Product', compute='_compute_product_variant_id')
@@ -502,6 +511,20 @@ class ProductTemplate(models.Model):
     def _get_related_fields_variant_template(self):
         """ Return a list of fields present on template and variants models and that are related"""
         return ['barcode', 'default_code', 'standard_price', 'volume', 'weight', 'product_properties']
+
+    def _export_attribute_values(self):
+        raise ValueError('This field can only be used on "product.product" to import and export.')
+
+    def _import_attribute_values(self):
+        raise ValueError('This field can only be used to import products.')
+
+    def _load_records(self, data_list, update=False):
+        data_list_products = [data for data in data_list if data['values'].get('import_attribute_values')]
+        data_list_templates = [data for data in data_list if not data['values'].get('import_attribute_values') and not data['values'].pop('import_attribute_values', None)]
+        templates = super()._load_records(data_list_templates, update)
+        if data_list_products:
+            return templates + self.env['product.product']._load_records(data_list_products, update).product_tmpl_id
+        return templates
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -1360,7 +1383,7 @@ class ProductTemplate(models.Model):
     def get_import_templates(self):
         return [{
             'label': _('Import Template for Products'),
-            'template': '/product/static/xls/product_template.xls'
+            'template': '/product/static/xls/product_product.xls'
         }]
 
     def get_contextual_price(self, product=None):

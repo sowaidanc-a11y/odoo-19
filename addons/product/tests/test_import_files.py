@@ -15,7 +15,7 @@ class TestImportFiles(TransactionCase):
     def test_import_product_demo_xls(self):
         if not loaded_demo_data(self.env):
             self.skipTest('Needs demo data to be able to import those files')
-        for model in ("product.pricelist", "product.supplierinfo", "product.template"):
+        for model in ("product.pricelist", "product.supplierinfo", "product.template", "product.product"):
             with self.subTest(model):
                 filename = f'{model.replace(".", "_")}.xls'
                 file_content = file_open(f"product/static/xls/{filename}", "rb").read()
