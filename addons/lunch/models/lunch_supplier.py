@@ -10,13 +10,13 @@ from textwrap import dedent
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import float_round
+from odoo.tools import float_round, date_utils
 
 from odoo.addons.base.models.res_partner import _tz_get
 
 
 WEEKDAY_TO_NAME = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
-CRON_DEPENDS = {'name', 'active', 'send_by', 'automatic_email_time', 'moment', 'tz'}
+CRON_DEPENDS = {'name', 'active', 'send_by', 'automatic_email_time', 'tz'}
 
 def float_to_time(hours, moment='am'):
     """ Convert a number of hours into a time object. """
@@ -81,11 +81,6 @@ class LunchSupplier(models.Model):
 
     active = fields.Boolean(default=True)
 
-    moment = fields.Selection([
-        ('am', 'AM'),
-        ('pm', 'PM'),
-    ], default='am', required=True)
-
     delivery = fields.Selection([
         ('delivery', 'Delivery'),
         ('no_delivery', 'No Delivery')
@@ -114,8 +109,8 @@ class LunchSupplier(models.Model):
     show_confirm_button = fields.Boolean(compute='_compute_buttons')
 
     _automatic_email_time_range = models.Constraint(
-        'CHECK(automatic_email_time >= 0 AND automatic_email_time <= 12)',
-        'Automatic Email Sending Time should be between 0 and 12',
+        'CHECK(automatic_email_time >= 0 AND automatic_email_time <= 24)',
+        'Automatic Email Sending Time should be between 0 and 24',
     )
 
     @api.depends('phone')
@@ -132,7 +127,7 @@ class LunchSupplier(models.Model):
 
             sendat_tz = pytz.timezone(supplier.tz).localize(datetime.combine(
                 fields.Date.context_today(supplier),
-                float_to_time(supplier.automatic_email_time, supplier.moment)))
+                date_utils.float_to_time(supplier.automatic_email_time)))
             cron = supplier.cron_id.sudo()
             lc = cron.lastcall
             if ((
@@ -315,7 +310,7 @@ class LunchSupplier(models.Model):
                 now = now.astimezone(pytz.timezone(supplier.tz))
                 email_time = pytz.timezone(supplier.tz).localize(datetime.combine(
                     fields.Date.context_today(supplier),
-                    float_to_time(supplier.automatic_email_time, supplier.moment)))
+                    float_to_time(supplier.automatic_email_time)))
                 supplier.order_deadline_passed = supplier.available_today and now > email_time
             else:
                 supplier.order_deadline_passed = not supplier.available_today
