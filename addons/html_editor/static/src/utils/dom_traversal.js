@@ -353,3 +353,24 @@ export const selectElements = function* (root, selector) {
         yield elem;
     }
 };
+
+/**
+ * Loops over all children of a node recursively and calls visitNodePredicate.
+ * If visitNodePredicate returns false, it skips the children of that node.
+ *
+ * @param {Element} node
+ * @param {Function<Element>} [visitChildrenPredicate] (node: Node) => boolean?
+ */
+export function visitNode(node, visitChildrenPredicate) {
+    const iterators = [[node]];
+    while (iterators.length) {
+        const it = iterators.pop();
+        for (const _el of it) {
+            const doChildren = visitChildrenPredicate(_el);
+            if (doChildren === false) {
+                continue;
+            }
+            iterators.push(_el.children);
+        }
+    }
+}
