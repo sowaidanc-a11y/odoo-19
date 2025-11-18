@@ -299,7 +299,7 @@ test("form checks fields", async () => {
     expect(queryOne("form a.s_website_form_send")).not.toBe(undefined);
 });
 
-test("(name) form checks conditions", async () => {
+test("(name) form checks conditions and should focus the first invalid field on submit", async () => {
     await startInteractions(formTemplate);
     const nameEl = queryOne("input[name=name]");
 
@@ -308,7 +308,7 @@ test("(name) form checks conditions", async () => {
     await click("a.s_website_form_send");
     checkField(nameEl, true, false);
     // Fill mail
-    await click("input[name=email_from]");
+    expect("input[name=email_from]").toBeFocused();
     await fill("a@b.com");
     await advanceTime(400); // Debounce delay.
     checkField(nameEl, true, false);
@@ -316,7 +316,7 @@ test("(name) form checks conditions", async () => {
     await click("a.s_website_form_send");
     checkField(nameEl, true, false);
     // Fill subject
-    await click("input[name=subject]");
+    expect("input[name=subject]").toBeFocused();
     await fill("Subject");
     await advanceTime(400); // Debounce delay.
     checkField(nameEl, true, false);
@@ -324,7 +324,7 @@ test("(name) form checks conditions", async () => {
     await click("a.s_website_form_send");
     checkField(nameEl, true, false);
     // Fill question
-    await click("textarea[name=description]");
+    expect("textarea[name=description]").toBeFocused();
     await fill("Question");
     await advanceTime(400); // Debounce delay.
     checkField(nameEl, true, false);
