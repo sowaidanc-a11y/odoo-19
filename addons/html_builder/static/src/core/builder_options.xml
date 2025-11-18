@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="html_builder.BuilderOptions">
+        <!-- Obviously comments will be removed, it's only to check the current sequence -->
+        <!-- 17 -->
+        <ReplaceMediaOption
+            template="html_builder.ReplaceMediaOption"
+            selector="img, .media_iframe_video, span.fa, i.fa"
+            exclude="[data-oe-xpath], a[href^='/website/social/'] > i.fa, a[class*='s_share_'] > i.fa"/>
+        <!-- 23 -->
+        <TextAlignmentOption
+            template="html_builder.TextAlignmentOption"
+            selector=".s_share, .s_text_highlight, .s_social_media"/>
+        <!-- 26 -->
+        <WidthOption template="html_builder.WidthOption" selector=".s_alert, .s_text_highlight"/>
+        <!-- 31 -->
+        <Many2OneOption
+            template="html_builder.Many2OneOption"
+            selector="[data-oe-many2one-model]:not([data-oe-readonly])"
+            editableOnly="false"/>
+        <!-- 32  -->
+        <RatingOption template="html_builder.RatingOption" selector=".s_rating"/>
+        <!-- 66 -->
+        <LayoutColumnOption
+            template="html_builder.LayoutColumnOption"
+            selector="section.s_features_grid, section.s_process_steps"
+            applyTo=":scope > *:has(> .row), :scope > .s_allow_columns"/>
+        <!-- 120 -->
+        <BadgeOption template="html_builder.BadgeOption" selector=".s_badge"/>
+        <!-- 127 -->
+        <VerticalJustifyOption
+            template="html_builder.VerticalJustifyOption"
+            selector=".s_masonry_block .o_grid_item, .s_quadrant .o_grid_item, .s_banner_categories .o_grid_item"
+            exclude=".o_grid_item_image"/>
+    </t>
+</templates>

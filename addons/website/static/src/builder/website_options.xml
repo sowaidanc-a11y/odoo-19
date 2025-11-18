@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Should it be primary or extension, if it's primary we need to give it to BuilderOptionsPlugin through resource or something else -->
+    <t t-name="website.BuilderOptions" t-inherit="html_builder.BuilderOptions">
+        <!-- 15 -->
+        <xpath expr="//ReplaceMediaOption" position="before">
+            <DotColorOption template="website.DotColorOption" selector=".s_timeline_list .s_timeline_list_row"/>
+        </xpath>
+        <!-- 64 -->
+        <xpath expr="//LayoutColumnOption" position="before">
+            <DotColorOption template="website.DotColorOption" selector=".s_timeline_images .s_timeline_images_row"/>
+        </xpath>
+        <!-- 71, the xpath should not be on Layout, but didn't add every option yet-->
+        <xpath >
+            <TimelineOption template="website.TimelineOption" selector=".s_timeline"/>
+            <!-- 103 -->
+            <CountdownOption template="website.CountdownOption" selector=".s_countdown"/>
+        </xpath>
+        <!-- 118 -->
+        <xpath expr="//BadgeOption" position="before">
+            <DotColorOption template="website.DotColorOption" selector=".s_timeline .s_timeline_row"/>
+        </xpath>
+    </t>
+</templates>

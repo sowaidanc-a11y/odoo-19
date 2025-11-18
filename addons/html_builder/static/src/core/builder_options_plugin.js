@@ -1,10 +1,13 @@
 import { Plugin } from "@html_editor/plugin";
 import { uniqueId } from "@web/core/utils/functions";
+import { getTemplate } from "@web/core/templates";
 import { isRemovable } from "./remove_plugin";
 import { isClonable } from "./clone_plugin";
 import { getElementsWithOption, isElementInViewport } from "@html_builder/utils/utils";
 import { shouldEditableMediaBeEditable } from "@html_builder/utils/utils_css";
 import { OptionsContainer } from "@html_builder/sidebar/option_container";
+import { BaseOptionComponent } from "@html_builder/core/utils";
+import { registry } from "@web/core/registry";
 
 /** @typedef {import("@html_builder/core/utils").BaseOptionComponent} BaseOptionComponent */
 /** @typedef {import("@odoo/owl").Component} Component */
@@ -143,7 +146,8 @@ export class BuilderOptionsPlugin extends Plugin {
     };
 
     setup() {
-        this.builderOptions = this.getResource("builder_options");
+        this.builderOptions = this.getBuilderOptionsFromTemplate();
+        console.log("builderOptions", this.builderOptions);
         this.builderOptionsContext = new Map();
         this.builderOptionsDependencies = new Map();
         const options = this.builderOptions.concat([OptionsContainer]);
@@ -156,9 +160,9 @@ export class BuilderOptionsPlugin extends Plugin {
             this.getResource("elements_to_options_title_components")
         );
         // todo: remove that resource as we should be able to patch the class the normal way
-        this.getResource("patch_builder_options").forEach((option) => {
-            this.patchBuilderOptions(option);
-        });
+        // this.getResource("patch_builder_options").forEach((option) => {
+        //     this.patchBuilderOptions(option);
+        // });
         this.builderHeaderMiddleButtons = withIds(
             this.getResource("builder_header_middle_buttons")
         );
@@ -551,6 +555,68 @@ export class BuilderOptionsPlugin extends Plugin {
 
         return { option: requestedOption, targetEl };
     }
+
+    getBuilderOptionsFromTemplate() {
+        const template = getTemplate(this.config.builderOptionsTemplate);
+        const options = [];
+        for (const node of template.childNodes) {
+            if (node.nodeType !== Node.ELEMENT_NODE) {
+                continue;
+            }
+            const OptionClass = this.createOptionClassFromNode(node);
+            options.push(OptionClass);
+        }
+        return options;
+    }
+
+    createOptionClassFromNode(node) {
+        const optionId = node.tagName;
+        const { template, selector, exclude, applyTo, editableOnly } =
+            this.getOptionAttributes(node);
+        if (!template) {
+            throw new Error(`Missing template name in builder option ${optionId}`);
+        }
+        const builderOptionsRegistry = registry.category("builder-options");
+        if (!builderOptionsRegistry.contains(optionId)) {
+            return this.createOptionClass(optionId, {
+                template,
+                selector,
+                exclude,
+                applyTo,
+                editableOnly,
+            });
+        }
+        const OptionClass = builderOptionsRegistry.get(optionId);
+        return Object.assign(OptionClass, {
+            template,
+            selector,
+            exclude,
+            applyTo,
+            editableOnly,
+        });
+    }
+
+    createOptionClass(name, { template, selector, exclude, applyTo, editableOnly }) {
+        const OptionClass = { [name]: class extends BaseOptionComponent {} }[name];
+        return Object.assign(OptionClass, {
+            template,
+            selector,
+            exclude,
+            applyTo,
+            editableOnly,
+        });
+    }
+
+    getOptionAttributes(node) {
+        return {
+            template: node.getAttribute("template"),
+            selector: node.getAttribute("selector"),
+            exclude: node.getAttribute("exclude"),
+            applyTo: node.getAttribute("applyTo"),
+            editableOnly: node.getAttribute("editableOnly") !== "false",
+        };
+    }
+
     /**
      * Get all dependencies of an OptionComponent and all its descendants.
      */

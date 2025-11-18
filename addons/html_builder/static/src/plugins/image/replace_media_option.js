@@ -1,12 +1,9 @@
 import { BaseOptionComponent, useDomState } from "@html_builder/core/utils";
 import { _t } from "@web/core/l10n/translation";
+import { registry } from "@web/core/registry";
 
 export class ReplaceMediaOption extends BaseOptionComponent {
-    static template = "html_builder.ReplaceMediaOption";
-    static selector = "img, .media_iframe_video, span.fa, i.fa";
-    static exclude =
-        "[data-oe-xpath], a[href^='/website/social/'] > i.fa, a[class*='s_share_'] > i.fa";
-    static name = "replaceMediaOption";
+    static id = "ReplaceMediaOption";
     setup() {
         super.setup();
         this.state = useDomState((editingElement) => ({
@@ -42,6 +39,8 @@ export class ReplaceMediaOption extends BaseOptionComponent {
         }
     }
 }
+
+registry.category("builder-options").add(ReplaceMediaOption.id, ReplaceMediaOption);
 
 export function isImageSupportedForStyle(img) {
     if (!img.parentElement) {

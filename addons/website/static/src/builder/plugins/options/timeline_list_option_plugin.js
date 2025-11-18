@@ -14,11 +14,6 @@ export class DotLinesColorOption extends BaseOptionComponent {
     static selector = ".s_timeline_list";
 }
 
-export class DotColorOption extends BaseOptionComponent {
-    static template = "website.DotColorOption";
-    static selector = ".s_timeline_list .s_timeline_list_row";
-}
-
 class TimelineListOptionPlugin extends Plugin {
     static id = "timelineListOption";
     /** @type {import("plugins").WebsiteResources} */
@@ -27,7 +22,6 @@ class TimelineListOptionPlugin extends Plugin {
             // TODO AGAU: alignment option sequence doesn't match master, must split template
             withSequence(BEGIN, TimelineListOption),
             withSequence(SNIPPET_SPECIFIC_END, DotLinesColorOption),
-            withSequence(BEGIN, DotColorOption),
         ],
         dropzone_selector: {
             selector: ".s_timeline_list_row",
