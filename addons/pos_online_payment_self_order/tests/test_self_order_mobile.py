@@ -49,6 +49,35 @@ class TestSelfOrderMobile(SelfOrderCommonTest, OnlinePaymentCommon):
         self_route = self.pos_config._get_self_order_route()
         self.start_tour(self_route, "self_mobile_online_payment_meal_table")
 
+        order = self.pos_config.current_session_id.order_ids[0]
+        self.assertEqual(order.state, 'draft')
+        self._fake_online_payment(order.id, order.access_token, self.payment_provider.id, exit_route="/", confirmation_page=True)
+        self.assertEqual(order.state, 'paid')
+
+    def test_online_payment_self_pay_after_meal_table_no_confirmation_page(self):
+        """
+        Verify that we can make multiple orders with online payment in self ordering mode
+        with pay after meal and service mode table.
+        """
+        self.pos_config.write({
+            'self_ordering_mode': 'mobile',
+            'self_ordering_pay_after': 'meal',
+            'self_ordering_service_mode': 'table',
+            'self_order_online_payment_method_id': self.online_payment_method.id,
+        })
+        self.pos_config.write({
+            'self_ordering_pay_after': 'meal',
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, "")
+        self_route = self.pos_config._get_self_order_route()
+        self.start_tour(self_route, "self_mobile_online_payment_meal_table")
+
+        order = self.pos_config.current_session_id.order_ids[0]
+        self.assertEqual(order.state, 'draft')
+        self._fake_online_payment(order.id, order.access_token, self.payment_provider.id, exit_route="/", confirmation_page=False)
+        self.assertEqual(order.state, 'paid')
+
     def test_online_payment_kiosk_qr_code(self):
         """
         Verify that when making an order from kiosk with online payment, a QR code is generated

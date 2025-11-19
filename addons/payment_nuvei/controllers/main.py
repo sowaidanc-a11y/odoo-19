@@ -40,7 +40,7 @@ class NuveiController(http.Controller):
         self._verify_notification_signature(tx_sudo, data, error_access_token=error_access_token)
 
         # Handle the notification data if there is any.
-        tx_sudo._handle_notification_data('nuvei', data)
+        tx_sudo._handle_notification_data('nuvei', data, skip_post_handle_notification=True)
         return request.redirect('/payment/status')
 
     @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False)

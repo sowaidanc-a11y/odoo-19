@@ -49,7 +49,7 @@ class WorldlineController(http.Controller):
         tx_sudo = request.env['payment.transaction'].sudo()._get_tx_from_notification_data(
             'worldline', notification_data
         )
-        tx_sudo._handle_notification_data('worldline', notification_data)
+        tx_sudo._handle_notification_data('worldline', notification_data, skip_post_handle_notification=True)
         return request.redirect('/payment/status')
 
     @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False)

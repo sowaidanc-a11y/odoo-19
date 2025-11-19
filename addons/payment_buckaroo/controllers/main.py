@@ -45,7 +45,7 @@ class BuckarooController(http.Controller):
         self._verify_notification_signature(raw_data, received_signature, tx_sudo)
 
         # Handle the notification data
-        tx_sudo._handle_notification_data('buckaroo', data)
+        tx_sudo._handle_notification_data('buckaroo', data, skip_post_handle_notification=True)
         return request.redirect('/payment/status')
 
     @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False)

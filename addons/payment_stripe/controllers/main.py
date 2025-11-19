@@ -63,7 +63,7 @@ class StripeController(http.Controller):
             self._include_setup_intent_in_notification_data(setup_intent, data)
 
         # Handle the notification data crafted with Stripe API's objects.
-        tx_sudo._handle_notification_data('stripe', data)
+        tx_sudo._handle_notification_data('stripe', data, skip_post_handle_notification=True)
 
         # Redirect the user to the status page.
         with mute_logger('werkzeug'):  # avoid logging secret URL params

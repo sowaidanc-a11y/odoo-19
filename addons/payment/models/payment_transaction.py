@@ -636,7 +636,7 @@ class PaymentTransaction(models.Model):
             **custom_create_values,
         })
 
-    def _handle_notification_data(self, provider_code, notification_data):
+    def _handle_notification_data(self, provider_code, notification_data, skip_post_handle_notification=False):
         """ Match the transaction with the notification data, update its state and return it.
 
         :param str provider_code: The code of the provider handling the transaction.
@@ -646,6 +646,8 @@ class PaymentTransaction(models.Model):
         """
         tx = self._get_tx_from_notification_data(provider_code, notification_data)
         tx._process_notification_data(notification_data)
+        if not skip_post_handle_notification:
+            tx._post_handle_notification()
         return tx
 
     def _get_tx_from_notification_data(self, provider_code, notification_data):
@@ -676,6 +678,9 @@ class PaymentTransaction(models.Model):
         :return: None
         """
         self.ensure_one()
+
+    def _post_handle_notification(self):
+        pass
 
     def _set_pending(self, *, state_message=None, extra_allowed_states=()):
         """ Update the transactions' state to `pending`.

@@ -34,7 +34,7 @@ class MollieController(http.Controller):
                           embedded in the return URL
         """
         _logger.info("handling redirection from Mollie with data:\n%s", pprint.pformat(data))
-        request.env['payment.transaction'].sudo()._handle_notification_data('mollie', data)
+        request.env['payment.transaction'].sudo()._handle_notification_data('mollie', data, skip_post_handle_notification=True)
         return request.redirect('/payment/status')
 
     @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False)

@@ -43,7 +43,7 @@ class APSController(http.Controller):
         self._verify_notification_signature(data, tx_sudo)
 
         # Handle the notification data.
-        tx_sudo._handle_notification_data('aps', data)
+        tx_sudo._handle_notification_data('aps', data, skip_post_handle_notification=True)
         return request.redirect('/payment/status')
 
     @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False)

@@ -30,7 +30,7 @@ class FlutterwaveController(http.Controller):
 
         # Handle the notification data.
         if data.get('status') != 'cancelled':
-            request.env['payment.transaction'].sudo()._handle_notification_data('flutterwave', data)
+            request.env['payment.transaction'].sudo()._handle_notification_data('flutterwave', data, skip_post_handle_notification=True)
         else:  # The customer cancelled the payment by clicking on the close button.
             pass  # Don't try to process this case because the transaction id was not provided.
 

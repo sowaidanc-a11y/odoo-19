@@ -25,7 +25,7 @@ class MercadoPagoController(http.Controller):
         _logger.info("Handling redirection from Mercado Pago with data:\n%s", pprint.pformat(data))
         if data.get('payment_id') != 'null':
             request.env['payment.transaction'].sudo()._handle_notification_data(
-                'mercado_pago', data
+                'mercado_pago', data, skip_post_handle_notification=True,
             )
         else:  # The customer cancelled the payment by clicking on the return button.
             pass  # Don't try to process this case because the payment id was not provided.
