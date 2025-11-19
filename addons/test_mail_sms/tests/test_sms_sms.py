@@ -30,7 +30,7 @@ class TestSMSPost(SMSCommon, MockLinkTracker):
     def test_sms_send_batch_size(self):
         self.count = 0
 
-        def _send(sms_self, unlink_failed=False, unlink_sent=True, raise_exception=False):
+        def _send(sms_self, unlink_failed=False, unlink_sent=True, raise_exception=False, is_marketing=False):
             self.count += 1
             return DEFAULT
 

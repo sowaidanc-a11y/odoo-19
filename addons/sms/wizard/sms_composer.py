@@ -50,6 +50,7 @@ class SmsComposer(models.TransientModel):
     use_exclusion_list = fields.Boolean(
         'Use Exclusion List', default=True, copy=False,
         help='Prevent sending messages to blacklisted contacts. Disable only when absolutely necessary.')
+    is_marketing = fields.Boolean(help='Flag the sms as marketing')
     # recipients
     recipient_valid_count = fields.Integer('# Valid recipients', compute='_compute_recipients', compute_sudo=False)
     recipient_invalid_count = fields.Integer('# Invalid recipients', compute='_compute_recipients', compute_sudo=False)
@@ -244,7 +245,9 @@ class SmsComposer(models.TransientModel):
                 all_bodies[record.id],
                 subtype_id=subtype_id,
                 number_field=self.number_field_name,
-                sms_numbers=self.sanitized_numbers.split(',') if self.sanitized_numbers else None)
+                sms_numbers=self.sanitized_numbers.split(',') if self.sanitized_numbers else None,
+                is_marketing=self.is_marketing,
+            )
         return messages
 
     def _action_send_sms_mass(self, records=None):

@@ -46,7 +46,7 @@ class SmsApiBase:
         """Return a mapping of `_send_sms_batch` errors to an error message."""
         return {}
 
-    def _send_sms_batch(self, messages, delivery_reports_url=False):
+    def _send_sms_batch(self, messages, delivery_reports_url=False, is_marketing=False):
         raise NotImplementedError()
 
     def _set_company(self, company):
@@ -73,7 +73,7 @@ class SmsApi(SmsApiBase):  # TODO RIGR in master: rename SmsApi to SmsApiIAP, an
         endpoint = self.env['ir.config_parameter'].sudo().get_str('sms.endpoint') or self.DEFAULT_ENDPOINT
         return iap_tools.iap_jsonrpc(endpoint + local_endpoint, params=params, timeout=timeout)
 
-    def _send_sms_batch(self, messages, delivery_reports_url=False):  # TODO RIGR: switch to kwargs in master
+    def _send_sms_batch(self, messages, delivery_reports_url=False, is_marketing=False):  # TODO RIGR: switch to kwargs in master
         """ Send SMS using IAP in batch mode
 
         :param list messages: list of SMS (grouped by content) to send:
@@ -88,6 +88,7 @@ class SmsApi(SmsApiBase):  # TODO RIGR in master: rename SmsApi to SmsApiIAP, an
               }, ...
           ]```
         :param str delivery_reports_url: url to route receiving delivery reports. Deprecated  # TODO RIGR: remove in master
+        :param bool is_marketing: the sms are marketing
         :return: response from the endpoint called, which is a list of results
           formatted as ```[
               {
@@ -103,7 +104,8 @@ class SmsApi(SmsApiBase):  # TODO RIGR in master: rename SmsApi to SmsApiIAP, an
         return self._contact_iap('/api/sms/3/send', {
             'messages': messages,
             'webhook_url': delivery_reports_url,
-            'dbuuid': self.env['ir.config_parameter'].sudo().get_str('database.uuid')
+            'dbuuid': self.env['ir.config_parameter'].sudo().get_str('database.uuid'),
+            'is_marketing': is_marketing,
         })
 
     def _get_sms_api_error_messages(self):

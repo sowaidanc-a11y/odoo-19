@@ -228,13 +228,13 @@ class MailThread(models.AbstractModel):
                 self.env['mail.notification'].sudo().create(notif_create_values)
 
         if sms_all and not put_in_queue:
-            sms_all.filtered(lambda sms: sms.state == 'outgoing').send(raise_exception=False)
+            sms_all.filtered(lambda sms: sms.state == 'outgoing').send(raise_exception=False, is_marketing=kwargs.get('is_marketing', False))
 
         return True
 
     def _get_notify_valid_parameters(self):
         return super()._get_notify_valid_parameters() | {
-            'put_in_queue', 'sms_numbers', 'sms_pid_to_number', 'sms_content',
+            'put_in_queue', 'sms_numbers', 'sms_pid_to_number', 'sms_content', 'is_marketing',
         }
 
     @api.model

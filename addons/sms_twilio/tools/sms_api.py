@@ -39,7 +39,7 @@ class SmsApiTwilio(SmsApiBase):
             _logger.warning('Twilio SMS API error: %s', str(e))
         return None
 
-    def _send_sms_batch(self, messages, delivery_reports_url=False):
+    def _send_sms_batch(self, messages, delivery_reports_url=False, is_marketing=False):
         """ Send a batch of SMS using twilio.
         See params and returns in original method sms/tools/sms_api.py
         In addition to the uuid and state, we add the sms_twilio_sid to the returns (one per sms)

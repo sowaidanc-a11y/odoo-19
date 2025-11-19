@@ -68,6 +68,7 @@ class SmsSms(models.Model):
         'Marked for deletion', default=False,
         help='Will automatically be deleted, while notifications will not be deleted in any case.'
     )
+    is_marketing = fields.Boolean(help='Mark this sms as a marketing sms', default=False)
 
     _uuid_unique = models.Constraint(
         'unique(uuid)',
@@ -96,7 +97,7 @@ class SmsSms(models.Model):
     def action_set_outgoing(self):
         self._update_sms_state_and_trackers('outgoing', failure_type=False)
 
-    def send(self, unlink_failed=False, unlink_sent=True, raise_exception=False):
+    def send(self, unlink_failed=False, unlink_sent=True, raise_exception=False, is_marketing=False):
         """ Main API method to send SMS.
 
         This contacts an external server. If the transaction fails, it may be
@@ -105,6 +106,7 @@ class SmsSms(models.Model):
           :param unlink_failed: unlink failed SMS after IAP feedback;
           :param unlink_sent: unlink sent SMS after IAP feedback;
           :param raise_exception: raise if there is an issue contacting IAP;
+          :param bool is_marketing: the sms are marketing;
         """
         domain = [('state', '=', 'outgoing'), ('to_delete', '!=', True)]
         to_send = self.try_lock_for_update().filtered_domain(domain)
@@ -115,6 +117,7 @@ class SmsSms(models.Model):
                     unlink_failed=unlink_failed,
                     unlink_sent=unlink_sent,
                     raise_exception=raise_exception,
+                    is_marketing=is_marketing,
                 )
 
     def _split_by_api(self):
@@ -157,7 +160,9 @@ class SmsSms(models.Model):
         if not records:
             return
 
-        records._send(unlink_failed=False, unlink_sent=True, raise_exception=False)
+        grouped_sms = records.grouped('is_marketing')
+        for is_marketing, grouped_records in grouped_sms.items():
+            grouped_records._send(unlink_failed=False, unlink_sent=True, raise_exception=False, is_marketing=is_marketing)
         self.env['ir.cron']._commit_progress(len(records), remaining=self.search_count(domain) if len(records) == batch_size else 0)
 
     def _get_send_batch_size(self):
@@ -170,7 +175,7 @@ class SmsSms(models.Model):
         batch_size = self._get_send_batch_size()
         yield from tools.split_every(batch_size, self.ids)
 
-    def _send(self, unlink_failed=False, unlink_sent=True, raise_exception=False):
+    def _send(self, unlink_failed=False, unlink_sent=True, raise_exception=False, is_marketing=False):
         """Send SMS after checking the number (presence and formatting)."""
         sms_api = self.env.context.get('sms_api')
         if not sms_api:
@@ -183,9 +188,10 @@ class SmsSms(models.Model):
             unlink_failed=unlink_failed,
             unlink_sent=unlink_sent,
             raise_exception=raise_exception,
+            is_marketing=is_marketing,
         )
 
-    def _send_with_api(self, sms_api, unlink_failed=False, unlink_sent=True, raise_exception=False):
+    def _send_with_api(self, sms_api, unlink_failed=False, unlink_sent=True, raise_exception=False, is_marketing=False):
         """Send SMS after checking the number (presence and formatting)."""
         messages = [{
             'content': body,
@@ -194,7 +200,7 @@ class SmsSms(models.Model):
 
         delivery_reports_url = url_join(self[0].get_base_url(), '/sms/status')
         try:
-            results = sms_api._send_sms_batch(messages, delivery_reports_url=delivery_reports_url)
+            results = sms_api._send_sms_batch(messages, delivery_reports_url=delivery_reports_url, is_marketing=is_marketing)
         except Exception as e:
             _logger.info('Sent batch %s SMS: %s: failed with exception %s', len(self.ids), self.ids, e)
             if raise_exception:
