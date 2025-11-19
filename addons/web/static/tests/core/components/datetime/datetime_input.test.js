@@ -518,6 +518,36 @@ describe("DateTimeInput (datetime)", () => {
         expect(".o_datetime_picker").toHaveCount(0);
     });
 
+    test("hide apply buttons using props", async () => {
+        await mountWithCleanup(DateTimeInputComp, {
+            props: {
+                value: DateTime.fromFormat("09/01/1997 12:30:01", "dd/MM/yyyy HH:mm:ss"),
+                type: "datetime",
+                showApplyButton: false,
+            },
+        });
+        await contains(".o_datetime_input").click();
+
+        expect(".o_datetime_picker").toHaveCount(1);
+        expect(".o_datetime_picker .o_datetime_buttons button[title='Clear']").toHaveCount(1);
+        expect(".o_datetime_picker .o_datetime_buttons button.btn-primary").toHaveCount(0);
+    });
+
+    test("hide clear buttons using props", async () => {
+        await mountWithCleanup(DateTimeInputComp, {
+            props: {
+                value: DateTime.fromFormat("09/01/1997 12:30:01", "dd/MM/yyyy HH:mm:ss"),
+                type: "datetime",
+                showClearButton: false,
+            },
+        });
+        await contains(".o_datetime_input").click();
+
+        expect(".o_datetime_picker").toHaveCount(1);
+        expect(".o_datetime_picker .o_datetime_buttons button[title='Clear']").toHaveCount(0);
+        expect(".o_datetime_picker .o_datetime_buttons button.btn-primary").toHaveCount(1);
+    });
+
     test("check datepicker in localization with textual month format", async () => {
         defineParams({
             lang_parameters: {

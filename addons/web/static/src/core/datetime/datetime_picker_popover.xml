@@ -5,6 +5,7 @@
             <t t-set-slot="buttons">
                 <div class="o_datetime_buttons d-flex gap-2">
                     <button
+                        t-if="props.pickerProps.showClearButton"
                         class="btn btn-sm btn-secondary"
                         title="Clear"
                         tabindex="-1"
@@ -13,6 +14,7 @@
                         <i class="fa fa-eraser" />
                     </button>
                     <button
+                        t-if="props.pickerProps.showApplyButton"
                         class="btn btn-sm btn-primary"
                         tabindex="-1"
                         t-on-click="props.close"
