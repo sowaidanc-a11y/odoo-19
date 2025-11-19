@@ -781,9 +781,10 @@ class StockMoveLine(models.Model):
             ('owner_id', '=', owner_id.id if owner_id else False),
             ('package_id', '=', package_id.id if package_id else False),
             ('quantity_product_uom', '>', 0.0),
-            ('picked', '=', False),
             ('id', 'not in', tuple(ml_ids_to_ignore)),
         ]
+        if not self.env.context.get('is_scrap'):
+            outdated_move_lines_domain.append(('picked', '=', False))
 
         # We take the current picking first, then the pickings with the latest scheduled date
         def current_picking_first(cand):
