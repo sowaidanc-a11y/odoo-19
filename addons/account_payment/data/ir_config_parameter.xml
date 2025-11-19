@@ -6,4 +6,11 @@
         <field name="value">True</field>
     </record>
 
+    <record id="portal_entry_overdue_invoices" model="portal.entry">
+        <field name="name">Invoices to pay</field>
+        <field name="url">/my/invoices?filterby=overdue_invoices</field>
+        <field name="placeholder_count">overdue_invoice_count</field>
+        <field name="category">alert</field>
+    </record>
+        
 </odoo>

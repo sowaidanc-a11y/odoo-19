@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="website.PortalOption">
+        <BuilderRow label.translate="Background Color">
+            <BuilderColorPicker
+                defaultColor="''"
+                action="'customizeWebsiteColor'"
+                actionParam="{
+                    mainParam: 'portal-card-custom',
+                    gradientColor: 'portal-gradient',
+                    combinationColor: 'portal-card',
+                }"/>
+        </BuilderRow>
+        <BorderConfigurator label.translate="Border" withBSClass="false" action="'setStylePortalCard'"/>
+    </t>
+    <t t-name="website.PortalCardVisibleOption">
+        <t t-foreach="this.entries" t-as="entry" t-key="entry.id">
+            <BuilderRow label="entry.name">
+                <BuilderCheckbox action="'toggleCardVisibleOption'" actionValue="entry.id" preview="false"/>
+            </BuilderRow>
+        </t>
+    </t>
+</templates>
