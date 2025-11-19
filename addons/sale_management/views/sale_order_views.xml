@@ -14,9 +14,16 @@
                     groups="sale_management.group_sale_order_template"/>
             </field>
 
-            <field name="collapse_prices" position="after">
+            <xpath expr="//form//field[@name='collapse_prices']" position="after">
+                <field
+                    name="is_optional"
+                    invisible="display_type not in ['line_section', 'line_subsection']"
+                    widget="boolean_toggle"
+                />
+            </xpath>
+            <xpath expr="//list/field[@name='collapse_prices']" position="after">
                 <field name="is_optional" column_invisible="True"/>
-            </field>
+            </xpath>
         </field>
     </record>
 
