@@ -551,8 +551,8 @@ actual arch.
         if 'arch_db' in vals and not self.env.context.get('no_save_prev'):
             vals['arch_prev'] = self.arch_db
 
-        if vals.get('arch_base'):
-            self._validate_xml_encoding(vals['arch_base'])
+        if vals.get('arch'):
+            self._validate_xml_encoding(vals['arch'])
         res = super(View, self).write(self._compute_defaults(vals))
 
         # Check the xml of the view if it gets re-activated.
