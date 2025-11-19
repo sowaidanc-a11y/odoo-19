@@ -13049,7 +13049,7 @@ msgstr "Vianočný ostrov"
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "City"
-msgstr "Mesto"
+msgstr "Obec"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_logging__type__client

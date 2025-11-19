@@ -8,6 +8,7 @@ class ResCompany(models.Model):
 
     trade_registry = fields.Char()
     income_tax_id = fields.Char(string="Income Tax ID")
+    l10n_sk_nace_code = fields.Char(string="SK NACE Code")
 
 
 class BaseDocumentLayout(models.TransientModel):
