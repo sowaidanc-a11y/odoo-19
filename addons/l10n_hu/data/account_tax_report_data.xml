@@ -43,11 +43,74 @@
                                 <field name="name">Intra-community</field>
                                 <field name="name@hu">Közösségen belüli</field>
                                 <field name="code">BASE_PAY_INTRA</field>
-                                <field name="expression_ids">
-                                    <record id="tax_report_alap_fiz_eu_tag" model="account.report.expression">
-                                        <field name="label">balance</field>
-                                        <field name="engine">tax_tags</field>
-                                        <field name="formula">-base_pay_intra</field>
+                                <field name="aggregation_formula">a60g.balance + a60b.balance + a60k.balance + a60r.balance + a60c.balance + a60v.balance</field>
+                                <field name="foldable" eval="True"/>
+                                <field name="children_ids">
+                                    <record id="tax_report_line_a60g" model="account.report.line">
+                                        <field name="name">A60G - Exempted intra-Community deliveries</field>
+                                        <field name="code">a60g</field>
+                                        <field name="expression_ids">
+                                            <record id="tax_report_line_a60g_tag" model="account.report.expression">
+                                                <field name="label">balance</field>
+                                                <field name="engine">tax_tags</field>
+                                                <field name="formula">-base_pay_intra</field>
+                                            </record>
+                                        </field>
+                                    </record>
+                                    <record id="tax_report_line_a60b" model="account.report.line">
+                                        <field name="name">A60B - Intermediate receiver/buyer</field>
+                                        <field name="code">a60b</field>
+                                        <field name="expression_ids">
+                                            <record id="tax_report_line_a60b_tag" model="account.report.expression">
+                                                <field name="label">balance</field>
+                                                <field name="engine">tax_tags</field>
+                                                <field name="formula">-A60B</field>
+                                            </record>
+                                        </field>
+                                    </record>
+                                    <record id="tax_report_line_a60k" model="account.report.line">
+                                        <field name="name">A60K - Indirect customs representative</field>
+                                        <field name="code">a60k</field>
+                                        <field name="expression_ids">
+                                            <record id="tax_report_line_a60k_tag" model="account.report.expression">
+                                                <field name="label">balance</field>
+                                                <field name="engine">tax_tags</field>
+                                                <field name="formula">-A60K</field>
+                                            </record>
+                                        </field>
+                                    </record>
+                                    <record id="tax_report_line_a60r" model="account.report.line">
+                                        <field name="name">A60R - Tax warehouse operator</field>
+                                        <field name="code">a60r</field>
+                                        <field name="expression_ids">
+                                            <record id="tax_report_line_a60r_tag" model="account.report.expression">
+                                                <field name="label">balance</field>
+                                                <field name="engine">tax_tags</field>
+                                                <field name="formula">-A60R</field>
+                                            </record>
+                                        </field>
+                                    </record>
+                                    <record id="tax_report_line_a60c" model="account.report.line">
+                                        <field name="name">A60C - Final customer</field>
+                                        <field name="code">a60c</field>
+                                        <field name="expression_ids">
+                                            <record id="tax_report_line_a60c_tag" model="account.report.expression">
+                                                <field name="label">balance</field>
+                                                <field name="engine">tax_tags</field>
+                                                <field name="formula">-A60C</field>
+                                            </record>
+                                        </field>
+                                    </record>
+                                    <record id="tax_report_line_a60v" model="account.report.line">
+                                        <field name="name">A60V - Asset transfer</field>
+                                        <field name="code">a60v</field>
+                                        <field name="expression_ids">
+                                            <record id="tax_report_line_a60v_tag" model="account.report.expression">
+                                                <field name="label">balance</field>
+                                                <field name="engine">tax_tags</field>
+                                                <field name="formula">-A60V</field>
+                                            </record>
+                                        </field>
                                     </record>
                                 </field>
                             </record>
