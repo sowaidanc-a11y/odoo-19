@@ -2331,6 +2331,22 @@ export class PosStore extends WithLazyGetterTrap {
             isLotNameUsed: isLotNameUsed,
         });
         if (payload) {
+            const currentTime = DateTime.now();
+            for (const item of payload) {
+                if (!item.expiration_date) {
+                    continue;
+                }
+                const lotExpDate = DateTime.fromFormat(
+                    item.expiration_date,
+                    "yyyy-MM-dd HH:mm:ss",
+                    { zone: "UTC" }
+                );
+                if (lotExpDate.isValid && lotExpDate.toLocal().ts < currentTime.ts) {
+                    this.notification.add(
+                        _t("%s: selected Lot/Serial product is expired.", item.text)
+                    );
+                }
+            }
             // Segregate the old and new packlot lines
             const modifiedPackLotLines = Object.fromEntries(
                 payload.filter((item) => item.id).map((item) => [item.id, item.text])
