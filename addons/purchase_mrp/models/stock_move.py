@@ -9,6 +9,12 @@ from odoo.exceptions import UserError
 class StockMove(models.Model):
     _inherit = 'stock.move'
 
+    def _generate_all_phantom_moves(self, exploded_lines_data):
+        phantom_moves_vals_list = super()._generate_all_phantom_moves(exploded_lines_data)
+        for (_bom_line, data), vals in zip(exploded_lines_data, phantom_moves_vals_list):
+            vals['cost_share'] = data.get('line_cost_share', False)
+        return phantom_moves_vals_list
+
     def _prepare_phantom_move_values(self, bom_line, product_qty, quantity_done):
         vals = super(StockMove, self)._prepare_phantom_move_values(bom_line, product_qty, quantity_done)
         if self.purchase_line_id:
@@ -25,7 +31,7 @@ class StockMove(models.Model):
         bom = bom_line.bom_id
         if line.currency_id != self.company_id.currency_id:
             kit_price_unit = line.currency_id._convert(kit_price_unit, self.company_id.currency_id, self.company_id, fields.Date.context_today(self), round=False)
-        cost_share = self.bom_line_id._get_cost_share()
+        cost_share = self.cost_share / 100 or self.bom_line_id._get_cost_share()
         uom_factor = 1.0
         kit_product = bom.product_id or bom.product_tmpl_id
 

@@ -404,7 +404,7 @@ class MrpBom(models.Model):
             for product in products:
                 product_boms.setdefault(product, self.env['mrp.bom'])
 
-        boms_done = [(self, {'qty': quantity, 'product': product, 'original_qty': quantity, 'parent_line': False})]
+        boms_done = [(self, self._prepare_bom_done_values(quantity, product, quantity, False, []))]
         lines_done = []
 
         bom_lines = []
@@ -434,15 +434,25 @@ class MrpBom(models.Model):
                 for bom_line in bom.bom_line_ids:
                     if bom_line.product_id not in product_boms:
                         product_ids.add(bom_line.product_id.id)
-                boms_done.append((bom, {'qty': converted_line_quantity, 'product': current_product, 'original_qty': quantity, 'parent_line': current_line}))
+                boms_done.append((bom, self._prepare_bom_done_values(converted_line_quantity, current_product, quantity, current_line, boms_done)))
             else:
                 # We round up here because the user expects that if he has to consume a little more, the whole UOM unit
                 # should be consumed.
                 rounding = current_line.product_uom_id.rounding
                 line_quantity = float_round(line_quantity, precision_rounding=rounding, rounding_method='UP')
-                lines_done.append((current_line, {'qty': line_quantity, 'product': current_product, 'original_qty': quantity, 'parent_line': parent_line}))
+                lines_done.append((current_line, self._prepare_line_done_values(line_quantity, current_product, quantity, parent_line, current_line, boms_done)))
 
+        lines_done = self._round_last_line_done(lines_done)
         return boms_done, lines_done
+
+    def _round_last_line_done(self, lines_done):
+        return lines_done
+
+    def _prepare_bom_done_values(self, quantity, product, original_quantity, current_line, boms_done):
+        return {'qty': quantity, 'product': product, 'original_qty': original_quantity, 'parent_line': current_line}
+
+    def _prepare_line_done_values(self, quantity, product, original_quantity, parent_line, current_line, boms_done):
+        return {'qty': quantity, 'product': product, 'original_qty': original_quantity, 'parent_line': parent_line}
 
     @api.model
     def get_import_templates(self):

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo.fields import Date, Datetime
+from odoo.fields import Command, Date, Datetime
 from odoo.tools import mute_logger
 from odoo.tests import Form, tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -273,3 +273,196 @@ class TestAngloSaxonValuationPurchaseMRP(AccountTestInvoicingCommon):
         manufacturing_order.move_raw_ids.quantity = 1
 
         self.assertEqual(self.product_a.standard_price, 100)
+
+    def test_variant_optional_kit_cost_share(self):
+        attributes = self.env['product.attribute'].create([
+            {'name': name}
+        for name in ('Size', 'Color')])
+        attributes_values = ((attributes[0], ('S', 'M', 'L')), (attributes[1], ('Blue', 'Red')))
+        self.env['product.attribute.value'].create([{
+            'name': name,
+            'attribute_id': attribute.id
+        } for attribute, names in attributes_values for name in names])
+        product_template = self.env['product.template'].create({
+            'name': "tshirt",
+            'is_storable': True,
+        })
+        attribute_lines = self.env['product.template.attribute.line'].create([
+            {
+                'product_tmpl_id': product_template.id,
+                'attribute_id': attribute.id,
+                'value_ids': [(6, 0, attribute.value_ids.ids)]
+            } for attribute in attributes])
+        self.assertEqual(product_template.product_variant_count, 6)
+
+        c1, c2, c3, c4, c5, c6 = self.env['product.product'].create([
+            {
+                'name': f'Comp {i + 1}',
+                'categ_id': self.avco_category.id,
+            } for i in range(6)
+        ])
+        components = c1 + c2 + c3 + c4 + c5 + c6
+
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': product_template.id,
+            'product_uom_id': product_template.uom_id.id,
+            'product_qty': 1.0,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': c1.id, 'product_qty': 1, 'cost_share': 25, 'bom_product_template_attribute_value_ids': [(4, attribute_lines[0].product_template_value_ids[0].id)]}),  # S size
+                Command.create({'product_id': c2.id, 'product_qty': 1, 'cost_share': 75, 'bom_product_template_attribute_value_ids': [(4, attribute_lines[0].product_template_value_ids[0].id)]}),  # S size
+                Command.create({'product_id': c3.id, 'product_qty': 1, 'cost_share': 100, 'bom_product_template_attribute_value_ids': [(4, attribute_lines[0].product_template_value_ids[1].id)]}),  # M size
+                Command.create({'product_id': c4.id, 'product_qty': 1, 'cost_share': 0}),  # All sizes
+                Command.create({'product_id': c5.id, 'product_qty': 1, 'cost_share': 0}),  # All sizes
+                Command.create({'product_id': c6.id, 'product_qty': 0, 'cost_share': 100}),  # All sizes
+            ]
+        })
+
+        # Purchase one variant for each sizes
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor01.id,
+            'order_line': [
+                Command.create({'product_id': product_template.product_variant_ids[0].id, 'product_qty': 1, 'price_unit': 1000, 'tax_ids': []}),
+                Command.create({'product_id': product_template.product_variant_ids[2].id, 'product_qty': 1, 'price_unit': 1000, 'tax_ids': []}),
+                Command.create({'product_id': product_template.product_variant_ids[4].id, 'product_qty': 1, 'price_unit': 1000, 'tax_ids': []}),
+            ],
+        })
+        purchase_order.button_confirm()
+
+        self.assertEqual(sum(purchase_order.order_line.move_ids.mapped('cost_share')), 300.0, 'There is 3 products so each product should have a cost_share of 100%')
+
+        receipt = purchase_order.picking_ids
+        receipt.button_validate()
+
+        self.assertRecordValues(components.stock_valuation_layer_ids.sorted('id'), [
+            # Tshirt (S - Blue)
+            {'product_id': c1.id, 'value':  250.0,   'unit_cost':  250.0,    'quantity': 1.0},
+            {'product_id': c2.id, 'value':  750.0,   'unit_cost':  750.0,    'quantity': 1.0},
+            {'product_id': c4.id, 'value':  0.0,   'unit_cost':  0.0,    'quantity': 1.0},
+            {'product_id': c5.id, 'value':  0.0,   'unit_cost':  0.0,    'quantity': 1.0},
+
+            # Tshirt (M - Blue)
+            {'product_id': c3.id, 'value':  1000.0,  'unit_cost': 1000.0,    'quantity': 1.0},
+            {'product_id': c4.id, 'value':  0.0,   'unit_cost':  0.0,    'quantity': 1.0},
+            {'product_id': c5.id, 'value':  0.0,   'unit_cost':  0.0,    'quantity': 1.0},
+
+            # Tshirt (L - Blue) - Cost Share 0% automatically splitted
+            {'product_id': c4.id, 'value':  500.0,   'unit_cost':  500.0,    'quantity': 1.0},
+            {'product_id': c5.id, 'value':  500.0,   'unit_cost':  500.0,    'quantity': 1.0},
+        ])
+
+    def test_avco_purchase_giga_kit_explode_cost_share(self):
+        """
+        Giga Kit:
+            - C01, cost share 0%
+            - Super Kit, cost share 100%:
+                - C02, cost share 10%
+                - Kit, cost share 60%:
+                    - C02, cost share 25%
+                    - C03, cost share 25%
+                    - Sub Kit, cost share 50%
+                        - C04, cost share 0%
+                        - C05, cost share 0%
+                - Sub Kit, cost share 20%
+                    - C04, cost share 0%
+                    - C05, cost share 0%
+                - Triple Kit, cost share 10%
+                    - C01, cost share 0%
+                    - C02, cost share 0%
+                    - C03, cost share 0% (Last line should round to reach 100%)
+        Buy and receive 1 kit Giga Kit @ 1000
+        """
+        component01, component02, component03, component04, component05 = self.env['product.product'].create([{
+            'name': 'Component %s' % name,
+            'categ_id': self.avco_category.id,
+        } for name in ('01', '02 ', '03', '04', '05')])
+        components = component01 + component02 + component03 + component04 + component05
+
+        giga_kit, super_kit, kit, sub_kit, triple_kit = self.env['product.product'].create([{
+            'name': name,
+        } for name in ('Giga Kit', 'Super Kit', 'Kit', 'Sub Kit', 'Triple Kit')])
+
+        self.env['mrp.bom'].create([{
+            'product_tmpl_id': giga_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': component01.id, 'product_qty': 1, 'cost_share': 0}),
+                Command.create({'product_id': super_kit.id, 'product_qty': 1, 'cost_share': 100}),
+            ],
+        }, {
+            'product_tmpl_id': super_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': component02.id, 'product_qty': 1, 'cost_share': 10}),
+                Command.create({'product_id': kit.id, 'product_qty': 1, 'cost_share': 60}),
+                Command.create({'product_id': sub_kit.id, 'product_qty': 1, 'cost_share': 20}),
+                Command.create({'product_id': triple_kit.id, 'product_qty': 1, 'cost_share': 10}),
+            ],
+        }, {
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': component02.id, 'product_qty': 1, 'cost_share': 25}),
+                Command.create({'product_id': component03.id, 'product_qty': 1, 'cost_share': 25}),
+                Command.create({'product_id': sub_kit.id, 'product_qty': 1, 'cost_share': 50}),
+            ],
+        }, {
+            'product_tmpl_id': sub_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': component04.id, 'product_qty': 1, 'cost_share': 0}),
+                Command.create({'product_id': component05.id, 'product_qty': 1, 'cost_share': 0}),
+            ],
+        }, {
+            'product_tmpl_id': triple_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': component01.id, 'product_qty': 1, 'cost_share': 0}),
+                Command.create({'product_id': component02.id, 'product_qty': 1, 'cost_share': 0}),
+                Command.create({'product_id': component03.id, 'product_qty': 1, 'cost_share': 0}),
+            ],
+        }])
+
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor01.id,
+            'order_line': [
+                Command.create({'product_id': super_kit.id, 'product_qty': 1, 'price_unit': 1000, 'tax_ids': []})
+            ],
+        })
+        purchase_order.button_confirm()
+
+        self.assertEqual(sum(purchase_order.order_line.move_ids.mapped('cost_share')), 100.0)
+
+        receipt = purchase_order.picking_ids
+        receipt.button_validate()
+
+        # Actual cost shares:
+        # Component01:
+        #   0 -> No stock valuation for that line
+        #   1.0 * 0.1 * 0.333... (O%) = 0.0333... -> 0.0333
+        # Component02:
+        #   1.0 * 0.1  = 0.1
+        #   1.0 * 0.6 * 0.25 = 0.15
+        #   1.0 * 0.1 * 0.333... (O%) = 0.0333... -> 0.0333
+        # Component03:
+        #   1.0 * 0.6 * 0.25 = 0.15
+        #   1.0 * 0.1 * 0.333... (O%) = 0.0333... -> 0.0334 (last exploded line rounded)
+        # Component04:
+        #   1.0 * 0.6 * 0.5 * 0.5 (0%) = 0.15
+        #   1.0 * 0.2 * 0.5 (0%) = 0.1
+        # Component05:
+        #   1.0 * 0.6 * 0.5 * 0.5 (0%) = 0.15
+        #   1.0 * 0.2 * 0.5 (0%) = 0.1
+        # => 0.175 * 4 + 0.1 * 3 = 1.0
+        self.assertRecordValues(components.stock_valuation_layer_ids, [
+            {'product_id': component01.id, 'value':  33.3,   'unit_cost':  33.3,    'quantity': 1.0},
+            {'product_id': component02.id, 'value': 100.0,   'unit_cost': 100.0,    'quantity': 1.0},
+            {'product_id': component02.id, 'value': 150.0,   'unit_cost': 150.0,    'quantity': 1.0},
+            {'product_id': component02.id, 'value':  33.3,   'unit_cost':  33.3,    'quantity': 1.0},
+            {'product_id': component03.id, 'value': 150.0,   'unit_cost': 150.0,    'quantity': 1.0},
+            {'product_id': component03.id, 'value':  33.4,   'unit_cost':  33.4,    'quantity': 1.0},
+            {'product_id': component04.id, 'value': 150.0,   'unit_cost': 150.0,    'quantity': 1.0},
+            {'product_id': component04.id, 'value': 100.0,   'unit_cost': 100.0,    'quantity': 1.0},
+            {'product_id': component05.id, 'value': 150.0,   'unit_cost': 150.0,    'quantity': 1.0},
+            {'product_id': component05.id, 'value': 100.0,   'unit_cost': 100.0,    'quantity': 1.0},
+        ])
