@@ -184,10 +184,15 @@ export class TicketScreen extends Component {
         this.setSelectedOrder(clickedOrder);
         this.numberBuffer.reset();
         if ((!clickedOrder || clickedOrder.finalized) && !this.getSelectedOrderlineId()) {
-            // Automatically select the first orderline of the selected order.
-            const firstLine = this.getSelectedOrder().getOrderlines()[0];
-            if (firstLine) {
-                this.state.selectedOrderlineIds[clickedOrder.id] = firstLine.id;
+            // Automatically select the first refundable orderline of the selected order.
+            const orderlines = this.getSelectedOrder().getOrderlines();
+            const firstRefundableLine = orderlines.find(
+                (line) =>
+                    line.product_id.id !== this.pos.config.discount_product_id?.id &&
+                    line.qty - line.refundedQty > 0
+            );
+            if (firstRefundableLine) {
+                this.state.selectedOrderlineIds[clickedOrder.id] = firstRefundableLine.id;
             }
         }
     }
@@ -275,6 +280,28 @@ export class TicketScreen extends Component {
                     }
                 } else {
                     toRefundDetail.qty = quantity;
+                    // Automatically select the next orderline if the refund quantity equals the refundable quantity
+                    if (quantity === refundableQty) {
+                        const orderlines = order.getOrderlines();
+                        const currentIndex = orderlines.findIndex(
+                            (line) => line.id === selectedOrderlineId
+                        );
+                        if (currentIndex !== -1) {
+                            const nextLine = orderlines
+                                .slice(currentIndex + 1)
+                                .find(
+                                    (line) =>
+                                        !line.combo_parent_id &&
+                                        line.product_id.id !==
+                                            this.pos.config.discount_product_id?.id &&
+                                        line.qty - line.refundedQty > 0
+                                );
+                            if (nextLine) {
+                                this.state.selectedOrderlineIds[order.id] = nextLine.id;
+                                this.numberBuffer.reset();
+                            }
+                        }
+                    }
                 }
             }
         }
