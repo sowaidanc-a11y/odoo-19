@@ -79,8 +79,8 @@ class PosPaymentMethod(models.Model):
 
     @api.depends('type', 'payment_method_type')
     def _compute_hide_use_payment_terminal(self):
-        no_terminals = not bool(self._fields['use_payment_terminal'].selection(self))
         for payment_method in self:
+            no_terminals = not bool(payment_method._fields['use_payment_terminal'].selection(payment_method))
             payment_method.hide_use_payment_terminal = no_terminals or payment_method.type in ('cash', 'pay_later') or payment_method.payment_method_type != 'terminal'
 
     @api.depends('payment_method_type')
