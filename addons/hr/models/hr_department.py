@@ -236,3 +236,10 @@ class Department(models.Model):
         }
 
         return hierarchy
+
+    def _get_all_members(self):
+        members = self.member_ids
+        child_member_ids = self.env["hr.department"].search_fetch([
+            ('id', 'child_of', self.ids)
+        ], field_names=['member_ids']).mapped("member_ids")
+        return members | child_member_ids
