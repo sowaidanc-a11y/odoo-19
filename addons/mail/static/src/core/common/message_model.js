@@ -612,7 +612,17 @@ export class Message extends Record {
                 )
             )
         ).filter((channel) => channel?.exists());
+        const validRoles = await Promise.all(
+            Array.from(doc.querySelectorAll(".o-discuss-mention[data-oe-model='res.role']")).map(
+                async (el) =>
+                    this.store["res.role"].get({
+                        id: el.dataset.oeId,
+                        model: "res.role",
+                    })
+            )
+        );
         this.composer.mentionedChannels = validChannels;
+        this.composer.mentionedRoles = validRoles;
     }
 
     /** @param {import("models").Thread} thread the thread where the message is being viewed when stopping edition */
