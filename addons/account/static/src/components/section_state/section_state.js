@@ -6,32 +6,26 @@ export class SectionState extends Component {
     static template = 'account.SectionState';
     static props = {
         ...standardWidgetProps,
-        iconMapping: { type: Object, optional: true }
+        iconMapping: Object
     };
 
-    get iconInfo(){
+    get iconClass(){
         for (const [field, icon] of Object.entries(this.props.iconMapping)) {
             if (this.props.record.data[field]) {
-                return {
-                    iconClass: icon,
-                    title: this.props.record.fields[field].help,
-                };
+                return icon;
             }
         }
 
-        return {
-            iconClass: '',
-            title: '',
-        };
+        return '';
     }
 }
 
-export const sectionStateWidget = {
+export const sectionStateIcon = {
     component: SectionState,
     extractProps: ({ options }) => ({
-        iconMapping: options || {}
+        iconMapping: options || {},
     }),
     listViewWidth: 20,
 };
 
-registry.category('view_widgets').add('section_state', sectionStateWidget);
+registry.category('view_widgets').add('section_state', sectionStateIcon);

@@ -69,17 +69,14 @@ class SaleOrderTemplateLine(models.Model):
         string="Optional Line",
         copy=True,
         default=False,
-        help="On the portal, the customer will be able to choose the quantity to buy.",
     )
     collapse_composition = fields.Boolean(
         string="Collapse Composition",
-        help="In the SO, the customer see the section like a SO line, all its content is hidden.",
         default=False,
         copy=True,
     )
     collapse_prices = fields.Boolean(
         string="Collapse Prices",
-        help="The customer see the products, the quantities but only a globalized amount for the section on the invoice.",
         default=False,
         copy=True,
     )
