@@ -149,6 +149,14 @@ class WebsiteHrRecruitment(WebsiteForm):
         )
         offset = pager['offset']
         jobs_to_display = found_jobs[offset:offset + self._jobs_per_page]
+        if department and 'count_per_department' in job_filter_values:
+            for dep_sudo in job_filter_values['count_per_department']:
+                if isinstance(dep_sudo, str) or not dep_sudo:
+                    continue
+
+                if dep_sudo.id == department.id:
+                    department = dep_sudo
+                    break
         return request.render("website_hr_recruitment.index", {
             'jobs': jobs_to_display,
             'country_id': country,
