@@ -2573,7 +2573,7 @@ class MrpProduction(models.Model):
                 bom_lines_by_id[key][0] = line
                 bom_lines_by_id[key][1] += exploded_values['qty'] / exploded_values['original_qty']
         bom_byproducts_by_id = {byproduct.id: byproduct for byproduct in bom.byproduct_ids.filtered(filter_by_attributes)}
-        operations_by_id = {operation.id: operation for operation in bom.operation_ids.filtered(filter_by_attributes)}
+        operations_by_id = {op.id: op for bom, _ in _dummy for op in bom.operation_ids.filtered(filter_by_attributes)}
 
         # Compares the BoM's operations to the MO's workorders.
         for workorder in self.workorder_ids:
