@@ -90,7 +90,9 @@ export class CallInvitation extends Component {
                             ? _t("Hide camera preview")
                             : _t("Show camera preview"),
                     icon: () =>
-                        this.state.showCameraPreview ? "fa fa-chevron-up" : "fa fa-chevron-down",
+                        this.state.showCameraPreview
+                            ? "fa fa-chevron-up ms-2"
+                            : "fa fa-chevron-down ms-2",
                     onSelected: () => {
                         this.state.showCameraPreview = !this.state.showCameraPreview;
                         if (this.rtc.cameraPermission !== "denied") {
@@ -98,6 +100,11 @@ export class CallInvitation extends Component {
                         }
                         if (this.state.hasMicrophone) {
                             this.state.activateMicrophone++;
+                        }
+                        if (this.state.showCameraPreview) {
+                            this.props.channel.self_member_id?.cancelInvitationTimeout();
+                        } else {
+                            this.props.channel.self_member_id?.startInvitationTimeout();
                         }
                     },
                     tags: () => [ACTION_TAGS.CALL_LAYOUT],

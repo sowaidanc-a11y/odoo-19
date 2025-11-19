@@ -674,6 +674,30 @@ test("automatically cancel incoming call after some time", async () => {
     await contains(".o-discuss-CallInvitation", { count: 0 });
 });
 
+test("Should not auto-cancel incoming call when camera preview is open", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const [memberId] = pyEnv["discuss.channel.member"].search([["channel_id", "=", channelId]]);
+    const rtcSessionId = pyEnv["discuss.channel.rtc.session"].create({
+        channel_member_id: memberId,
+        channel_id: channelId,
+    });
+    pyEnv["discuss.channel.member"].write([memberId], { rtc_inviting_session_id: rtcSessionId });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-discuss-CallInvitation");
+    await advanceTime(25_000);
+    await contains(".o-discuss-CallInvitation");
+    await click(".o-mail-ActionList-button[title='Show camera preview']");
+    await advanceTime(25_000); // Call should not auto-cancel while preview is open
+    await contains(".o-discuss-CallInvitation");
+    await click(".o-mail-ActionList-button[title='Hide camera preview']");
+    await advanceTime(25_000); // Auto-cancel timer restarts when preview closes
+    await contains(".o-discuss-CallInvitation");
+    await advanceTime(5_000); // Call auto-cancels after 30s from timer restart
+    await contains(".o-discuss-CallInvitation", { count: 0 });
+});
+
 test("should also invite to the call when inviting to the channel", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({

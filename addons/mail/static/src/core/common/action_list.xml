@@ -49,7 +49,6 @@
         'o-mail-ActionList-button btn btn-secondary btn-group-item position-relative': true,
         'o-first': props.isFirstInGroup,
         'o-last': props.isLastInGroup,
-        'active': action.isActive,
         'o-odooControlPanelSwitchStyle': props.odooControlPanelSwitchStyle,
         'o-hasBtnBg': hasBtnBg,
         'o-inline': props.inline,
