@@ -490,10 +490,26 @@ export class Form extends Interaction {
                 }
             })
             .catch((error) => {
+                let fileName = "";
+                if (error.message === "Content too large") {
+                    let largestFile = null;
+                    for (const value of Object.values(formValues)) {
+                        if (
+                            value instanceof File &&
+                            (!largestFile || value.size > largestFile.size)
+                        ) {
+                            largestFile = value;
+                        }
+                    }
+                    fileName = largestFile?.name || "";
+                }
                 this.updateStatus(
                     "error",
                     error.message && error.message === "Content too large"
-                        ? _t("Uploaded file is too large.")
+                        ? _t(
+                              "The file %(fileName)s is too large for the server to accept. Please choose a smaller file.",
+                              { fileName }
+                          )
                         : ""
                 );
             });
