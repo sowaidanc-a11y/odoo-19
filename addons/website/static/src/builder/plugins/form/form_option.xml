@@ -164,29 +164,6 @@
     <BuilderRow label.translate="Description">
         <BuilderCheckbox action="'toggleDescription'" preview="false"/>
     </BuilderRow>
-    <BuilderRow label.translate="Placeholder">
-        <BuilderTextInput attributeAction="'placeholder'"
-            applyTo="`input[type='text'], input[type='email'], input[type='number'], input[type='tel'], input[type='url'], textarea`"
-        />
-    </BuilderRow>
-    <BuilderRow label.translate="Default Value">
-        <BuilderTextInput action="'selectTextareaValue'" applyTo="'textarea'"/>
-        <BuilderCheckbox attributeAction="'checked'" attributeActionValue="'checked'"
-            applyTo="`.col-sm > * > input[type='checkbox']`" preview="false"
-        />
-        <BuilderTextInput attributeAction="'value'" action="'property'" actionParam="{ property: 'value' }"
-            applyTo="`input[type='text']:not(.datetimepicker-input), input[type='email'], input[type='tel'], input[type='url']`"
-        />
-        <BuilderNumberInput attributeAction="'value'" step="1" action="'property'" actionParam="{ property: 'value' }"
-            applyTo="`input[type='number']`"
-        />
-        <BuilderDateTimePicker type="'datetime'" attributeAction="'value'" action="'property'" actionParam="{ property: 'value', format: format.datetime }"
-            applyTo="'.s_website_form_datetime input'"
-        />
-        <BuilderDateTimePicker type="'date'" attributeAction="'value'" action="'property'" actionParam="{ property: 'value', format: format.date }"
-            applyTo="'.s_website_form_date input'"
-        />
-    </BuilderRow>
     <BuilderRow label.translate="Required">
         <BuilderCheckbox t-if="!domState.elClassList.includes('s_website_form_model_required')"
             id="'required_opt'" preview="false"
@@ -212,6 +189,32 @@
             default="1"
             unit="'MB'"
             applyWithUnit="false"
+        />
+    </BuilderRow>
+    <BuilderRow label.translate="Add Other" t-if="isOtherOptionSupported">
+        <BuilderCheckbox action="'addOtherOption'"/>
+    </BuilderRow>
+    <BuilderRow label.translate="Placeholder" level="isOtherOptionSupported ? 1 : 0 ">
+        <BuilderTextInput attributeAction="'placeholder'"
+            applyTo="`input[type='text'], input[type='email'], input[type='number'], input[type='tel'], input[type='url'], textarea`"
+        />
+    </BuilderRow>
+    <BuilderRow label.translate="Default Value" level="isOtherOptionSupported ? 1 : 0 ">
+        <BuilderTextInput action="'selectTextareaValue'" applyTo="'textarea'"/>
+        <BuilderCheckbox attributeAction="'checked'" attributeActionValue="'checked'"
+            applyTo="`.col-sm > * > input[type='checkbox']`" preview="false"
+        />
+        <BuilderTextInput attributeAction="'value'" action="'property'" actionParam="{ property: 'value' }"
+            applyTo="`input[type='text']:not(.datetimepicker-input), input[type='email'], input[type='tel'], input[type='url']`"
+        />
+        <BuilderNumberInput attributeAction="'value'" step="1" action="'property'" actionParam="{ property: 'value' }"
+            applyTo="`input[type='number']`"
+        />
+        <BuilderDateTimePicker type="'datetime'" attributeAction="'value'" action="'property'" actionParam="{ property: 'value', format: format.datetime }"
+            applyTo="'.s_website_form_datetime input'"
+        />
+        <BuilderDateTimePicker type="'date'" attributeAction="'value'" action="'property'" actionParam="{ property: 'value', format: format.date }"
+            applyTo="'.s_website_form_date input'"
         />
     </BuilderRow>
     <BuilderRow t-if="state.valueList">
