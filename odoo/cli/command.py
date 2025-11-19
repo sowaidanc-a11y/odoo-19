@@ -56,7 +56,14 @@ def main():
         initialize_sys_path()
         for module in get_modules():
             if (Path(get_module_path(module)) / 'cli').is_dir():
-                __import__('odoo.addons.' + module)
+                try:
+                    __import__('odoo.addons.' + module)
+                except Exception:  # noqa: BLE001
+                    logger = logging.getLogger(__name__)
+                    message = "Failed to scan %s"
+                    if module == 'hw_drivers':
+                        message += "\nmaybe a git clean -df addons/ can fix the problem"
+                    logger.warning(message, module, exc_info=True)  # noqa: LOG015
         logging.disable(logging.NOTSET)
         command = args[0]
         args = args[1:]
