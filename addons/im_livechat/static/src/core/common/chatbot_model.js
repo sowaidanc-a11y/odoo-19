@@ -213,8 +213,11 @@ export class Chatbot extends Record {
         }
         this.tmpAnswer = "";
         let stepCompleted = true;
-        if (this.currentStep.step_type === "question_email") {
-            stepCompleted = await this._processAnswerQuestionEmail();
+        if (
+            this.currentStep.step_type === "question_email" ||
+            this.currentStep.step_type === "question_phone"
+        ) {
+            stepCompleted = await this._processAnswerContactInfo(this.currentStep.step_type);
         } else if (this.currentStep.step_type === "question_selection") {
             stepCompleted = await this._processAnswerQuestionSelection(message);
         }
@@ -270,13 +273,14 @@ export class Chatbot extends Record {
     }
 
     /**
-     * Process the user answer for a question email step.
+     * Process the user answer for a question email and question phone step.
      *
      * @returns {Promise<boolean>} Whether the script is ready to go to the next step.
      */
-    async _processAnswerQuestionEmail() {
-        const { success, data } = await rpc("/chatbot/step/validate_email", {
+    async _processAnswerContactInfo(stepType) {
+        const { success, data } = await rpc("/chatbot/step/validate_contact_info", {
             channel_id: this.thread.id,
+            step_type: stepType,
         });
         this.store.insert(data);
         return success;

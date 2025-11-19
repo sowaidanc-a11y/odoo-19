@@ -79,8 +79,35 @@ registry.category("web_tour.tours").add("website_livechat_chatbot_flow_tour", {
                 run: "press Enter",
             },
             {
-                // check that this time the email goes through and we proceed to next step
-                trigger: messagesContain("Your email is validated, thank you!"),
+                // check ask phone step following selecting option A
+                trigger: messagesContain("Can you give us your phone number please?"),
+            },
+            {
+                trigger: ".o-livechat-root:shadow .o-mail-Composer-input",
+                run: "edit 123456",
+            },
+            {
+                trigger: ".o-livechat-root:shadow .o-mail-Composer-input",
+                run: "press Enter",
+            },
+            {
+                // check invalid phone detected and the bot asks for a retry
+                trigger: messagesContain(
+                    "'123456' does not look like a valid phone number. Can you please try again?"
+                ),
+            },
+            {
+                trigger: ".o-livechat-root:shadow .o-mail-Composer-input",
+                run: "edit +91 9876543210",
+            },
+            {
+                trigger: ".o-livechat-root:shadow .o-mail-Composer-input",
+                run: "press Enter",
+            },
+            {
+                trigger: messagesContain(
+                    "Your email and phone number have been validated. Thank you!"
+                ),
             },
             {
                 // should ask for website now
