@@ -90,14 +90,18 @@ class SaleOrderLine(models.Model):
             and self._show_in_cart()
         )
 
-    def _get_cart_display_price(self):
+    def _get_cart_display_price(self, qty=None):
         self.ensure_one()
         price_type = (
             'price_subtotal'
             if self.order_id.website_id.show_line_subtotals_tax_selection == 'tax_excluded'
             else 'price_total'
         )
-        return sum(self._get_lines_with_price().mapped(price_type))
+        display_price = sum(self._get_lines_with_price().mapped(price_type))
+        if qty and self.product_qty:
+            # display the price for [qty] products only
+            display_price *= qty / self.product_qty
+        return display_price
 
     def _check_validity(self):
         if (
