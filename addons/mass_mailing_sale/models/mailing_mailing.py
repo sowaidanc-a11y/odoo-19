@@ -10,12 +10,14 @@ class MailingMailing(models.Model):
     _inherit = 'mailing.mailing'
 
     sale_quotation_count = fields.Integer('Quotation Count', compute='_compute_sale_quotation_count')
-    sale_invoiced_amount = fields.Integer('Invoiced Amount', compute='_compute_sale_invoiced_amount')
+    sale_invoiced_amount = fields.Monetary('Invoiced Amount', compute='_compute_sale_invoiced_amount')
+    company_id = fields.Many2one('res.company', default=lambda self: self.env.company)
+    currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
 
     @api.depends('mailing_domain')
     def _compute_sale_quotation_count(self):
         quotation_data = self.env['sale.order'].sudo()._read_group(
-            [('source_id', 'in', self.source_id.ids), ('order_line', '!=', False)],
+            [('source_id', 'in', self.source_id.ids), ('order_line', '!=', False), ('state', '!=', 'cancel')],
             ['source_id'], ['__count'],
         )
         mapped_data = {source.id: count for source, count in quotation_data}
@@ -29,7 +31,7 @@ class MailingMailing(models.Model):
             [('state', 'not in', ['draft', 'cancel'])]
         ])
         moves_data = self.env['account.move'].sudo()._read_group(
-            domain, ['source_id'], ['amount_untaxed_signed:sum'],
+            domain, ['source_id'], ['amount_total_signed:sum'],
         )
         mapped_data = {source.id: amount_untaxed_signed for source, amount_untaxed_signed in moves_data}
         for mass_mailing in self:
@@ -42,6 +44,7 @@ class MailingMailing(models.Model):
         return {
             'context': {
                 'create': False,
+                'search_default_filter_not_cancelled': True,
                 'search_default_group_by_date_day': True,
                 'sale_report_view_hide_date': True,
             },
