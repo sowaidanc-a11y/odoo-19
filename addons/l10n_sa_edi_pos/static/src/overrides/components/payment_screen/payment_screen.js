@@ -3,14 +3,21 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { markup } from "@odoo/owl";
+import { useService } from "@web/core/utils/hooks";
 
 patch(PaymentScreen.prototype, {
+    setup() {
+        super.setup();
+        this.orm = useService("orm");
+    },
+
     //@Override
     async _finalizeValidation() {
         await super._finalizeValidation(...arguments);
         const order = this.currentOrder;
         // note: isSACompany guarantees order.is_to_invoice()
-        if (order.isSACompany && order.finalized && order.l10n_sa_invoice_edi_state !== "sent") {
+        // note: Skips entirely if journal is not onboarded or electronic invoicing is not selected
+        if (order.isSACompany && order.finalized && order.l10n_sa_invoice_edi_state !== "sent" && (!order.l10n_sa_invoice_is_phase1)) {
             const orderError = _t("%s by going to Backend > Orders > Invoice", order.pos_reference);
             const href = `/odoo/customer-invoices/${this.currentOrder?.raw?.account_move}`;
             const link = markup(

@@ -20,6 +20,10 @@ class AccountMove(models.Model):
         help="Invoice index in chain, set if and only if an in-chain XML was submitted and did not error",
     )
 
+    invoice_pdf_report_id = fields.Many2one(
+        depends=['l10n_sa_qr_code_str']
+    )
+
     def _l10n_sa_is_simplified(self):
         """
             Returns True if the customer is an individual, i.e: The invoice is B2C
@@ -298,6 +302,14 @@ class AccountMove(models.Model):
             'total_amount': invoice_vals['vals']['monetary_total_vals']['tax_inclusive_amount'],
             'total_tax': invoice_vals['vals']['tax_total_vals'][-1]['tax_amount'],
         }
+
+    def _retry_edi_documents_error_hook(self):
+        ''' Overriden to reset the attachment and allow re-submission of ZATCA invoices,
+            Ensures that reciepts on POS are updated after a failed submission.
+        '''
+        self._detach_attachments()
+        self.invoice_pdf_report_id.unlink()
+        return
 
 
 class AccountMoveLine(models.Model):
