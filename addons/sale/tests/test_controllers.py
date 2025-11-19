@@ -126,7 +126,7 @@ class TestPaymentVisibilityPatchController(HttpCaseWithUserPortal, PaymentCommon
         self.website_shop = self.env['website'].create({'name': "Shop Website"})
 
         config_parameter = self.env['ir.config_parameter']
-        base_url = config_parameter.sudo().get_param('web.base.url')
+        base_url = config_parameter.sudo().get_base_url()
         self.website_portal.write({'domain': base_url})
 
         self.visible_provider = self.env['payment.provider'].sudo().search([
