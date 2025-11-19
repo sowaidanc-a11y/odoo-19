@@ -649,6 +649,9 @@ class HrApplicant(models.Model):
                 vals['date_open'] = fields.Datetime.now()
             if vals.get('email_from'):
                 vals['email_from'] = vals['email_from'].strip()
+            if vals.get('job_id'):
+                job = self.env['hr.job'].browse(vals['job_id'])
+                vals['schedule_pay'] = job.payment_interval or 'monthly'
         applicants = super().create(vals_list)
         applicants.sudo().interviewer_ids._create_recruitment_interviewers()
 

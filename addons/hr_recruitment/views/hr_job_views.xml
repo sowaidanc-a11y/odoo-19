@@ -330,6 +330,12 @@
 
             <group name="job" position="inside">
                 <field name="expected_degree" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
+                <label for="salary_min" string="Salary Range" groups="hr.group_hr_user,hr_recruitment.group_hr_recruitment_user"/>
+                <div groups="hr.group_hr_user,hr_recruitment.group_hr_recruitment_user">
+                    <field name="salary_min" class="oe_inline" widget="monetary"/> -
+                    <field name="salary_max" class="oe_inline" widget="monetary"/> per
+                    <field name="payment_interval" class="oe_inline"/>
+                </div>
             </group>
 
             <group name="job" position="inside">
