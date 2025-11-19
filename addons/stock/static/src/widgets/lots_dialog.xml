@@ -10,7 +10,7 @@
         <Dialog size="size" title="title" withBodyPadding="false">
             <t t-set-slot="footer">
                 <button class="btn btn-primary" t-on-click="_onGenerate">
-                    <t t-if="props.mode === 'generate'">Generate</t>
+                    <t t-if="props.mode === 'generate'">Validate</t>
                     <t t-if="props.mode === 'import'">Import</t>
                 </button>
                 <button class="btn btn-secondary" t-on-click="() => this.props.close()">
@@ -31,9 +31,6 @@
                                 <div name="next_serial" class="o_field_widget o_field_char">
                                     <input placeholder="e.g. LOT-PR-00012" class="o_input" t-ref="nextSerial" id="next_serial_0" type="text"/>
                                 </div>
-                            </div>
-                            <div class="col">
-                                <button class="btn btn-primary py-1" t-on-click="_onGenerateCustomSerial">New</button>
                             </div>
                         </div>
                         <div class="row mb-2">
