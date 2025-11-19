@@ -106,27 +106,29 @@
 
     <template id="report_invoice_wizard_preview">
         <t t-call="web.html_preview_container">
-           <t t-call="web.external_layout">
-                   <t t-set="address">
-                       <address class="mb-0" itemscope="itemscope"
-                                itemtype="http://schema.org/Organization">
-                           <div>
-                               <span itemprop="name">Deco Addict</span>
-                           </div>
-                           <div itemprop="address" itemscope="itemscope"
-                                itemtype="http://schema.org/PostalAddress">
-                               <div class="d-flex align-items-baseline">
-                                   <span class="w-100 o_force_ltr" itemprop="streetAddress">77 Santa Barbara
-                                       Rd<br/>Pleasant Hill CA 94523<br/>United States</span>
-                               </div>
-                           </div>
-                       </address>
-                   </t>
+           <t t-set="address">
+               <address class="mb-0" itemscope="itemscope"
+                        itemtype="http://schema.org/Organization">
+                   <div>
+                       <span itemprop="name">Deco Addict</span>
+                   </div>
+                   <div itemprop="address" itemscope="itemscope"
+                        itemtype="http://schema.org/PostalAddress">
+                       <div class="d-flex align-items-baseline">
+                           <span class="w-100 o_force_ltr" itemprop="streetAddress">
+                               Rd<br/>Pleasant Hill CA 94523<br/></span>
+                       </div>
+                   </div>
+               </address>
+           </t>
+           <t t-set="layout_document_title">
+               <span>Invoice</span>
+               <span>INV/2023/00003</span>
+           </t>
+           <t t-call="web.external_layout"
+               address="address"
+               layout_document_title="layout_document_title">
                    <div class="page">
-                       <t t-set="layout_document_title">
-                           <span>Invoice</span>
-                           <span>INV/2023/00003</span>
-                       </t>
                        <div id="informations" class="row mb-4">
                            <div class="col" name="invoice_date">
                                <strong>Invoice Date</strong>
@@ -846,8 +848,7 @@
     <!-- Demo reports definition -->
     <template id="preview_internalreport">
         <t t-set="company" t-value="env.company"/>
-        <t t-call="web.html_container">
-            <t t-set="o" t-value="res_company"/>
+        <t t-call="web.html_container" o="res_company">
             <t t-call="web.internal_layout">
                 <div class="page">
                     <p>This is a sample of an internal report.</p>
@@ -857,8 +858,7 @@
     </template>
     <template id="preview_externalreport">
         <t t-set="company" t-value="env.company"/>
-        <t t-call="web.html_container">
-            <t t-set="o" t-value="res_company"/>
+        <t t-call="web.html_container" o="res_company">
             <t t-call="web.external_layout">
                 <div class="page">
                     <p>This is a sample of an external report.</p>
@@ -869,8 +869,7 @@
 
     <template id="preview_layout_report">
         <t t-set="company" t-value="env.company"/>
-        <t t-call="web.html_container">
-            <t t-set="o" t-value="res_company"/>
+        <t t-call="web.html_container" o="res_company">
             <t t-call="web.report_invoice_wizard_preview"/>
         </t>
     </template>
