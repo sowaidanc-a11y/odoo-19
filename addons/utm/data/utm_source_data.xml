@@ -30,4 +30,7 @@
     <record model="utm.source" id="utm_source_referral">
         <field name="name">Referral</field>
     </record>
+    <record model="utm.source" id="utm_source_website">
+        <field name="name">Website</field>
+    </record>
 </odoo>

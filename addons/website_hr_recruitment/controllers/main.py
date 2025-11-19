@@ -261,6 +261,16 @@ class WebsiteHrRecruitment(WebsiteForm):
         if short_introduction:
             introduction_label = self.env._("Short introduction from applicant")
             data["custom"] = data["custom"].replace("short_introduction", introduction_label)
+        if model_sudo._name == "hr.applicant":
+            if not request.cookies.get('odoo_utm_source'):
+                website_source = request.env.ref('utm.utm_source_website', raise_if_not_found=False)
+                if website_source:
+                    data['record']['source_id'] = website_source.id
+
+            if not request.cookies.get('odoo_utm_medium'):
+                website_medium = request.env['utm.medium']._fetch_or_create_utm_medium('website')
+                if website_medium:
+                    data['record']['medium_id'] = website_medium.id
         return data
 
     def _should_log_authenticate_message(self, record):
