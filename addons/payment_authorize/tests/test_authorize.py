@@ -79,3 +79,18 @@ class AuthorizeTest(AuthorizeCommon):
             'provider_ref': '123456789',
             'authorize_profile': '987654321',
         })
+
+    def test_error_during_payment(self):
+        tx = self._create_transaction(flow='direct')
+        with patch(
+            'odoo.addons.payment_authorize.models.authorize_request.AuthorizeAPI'
+            '.get_transaction_details', return_value={"err_code": "E00040", "err_msg": "The record cannot be found."},
+            ):
+            tx._process('authorize', {
+                'response': {
+                    'x_response_code': "E00040",
+                    'x_response_reason_text': 'The record cannot be found.',
+                },
+            })
+        self.assertEqual(tx.state, 'error')
+        self.assertIn('The record cannot be found', tx.state_message)
