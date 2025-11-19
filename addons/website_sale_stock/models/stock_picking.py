@@ -10,3 +10,4 @@ class StockPicking(models.Model):
     website_id = fields.Many2one('website', related='sale_id.website_id', string='Website',
                                  help='Website where this order has been placed, for eCommerce orders.',
                                  store=True, readonly=True)
+    return_reason = fields.Char(string="Return Reason")

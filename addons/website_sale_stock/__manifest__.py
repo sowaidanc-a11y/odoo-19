@@ -16,14 +16,28 @@ Then it can be made specific at the product level.
         'stock_delivery',
     ],
     'data': [
+        # Security
+        'security/ir.model.access.csv',
+
+        # Views
         'views/product_template_views.xml',
+        'views/return_reason_views.xml',  # used in res_config_settings_views.xml file
         'views/res_config_settings_views.xml',
+        'views/sale_portal_templates.xml',
+        'views/stock_picking_views.xml',
         'views/website_sale_stock_templates.xml',
         'views/website_pages_views.xml',
+
+        # Data
         'data/template_email.xml',
         'data/ir_cron_data.xml',
+
+        # Report
+        'report/return_reason_report.xml',
+        'report/return_slip_report.xml',
     ],
     'demo': [
+        'data/return_reason_demo.xml',
         'data/website_sale_stock_demo.xml',
     ],
     'auto_install': True,
@@ -31,11 +45,13 @@ Then it can be made specific at the product level.
         'web.assets_frontend': [
             'website_sale_stock/static/src/interactions/**/*',
             'website_sale_stock/static/src/js/combo_configurator_dialog/*',
+            'website_sale_stock/static/src/interactions/*',
             'website_sale_stock/static/src/js/models/*',
             'website_sale_stock/static/src/js/product/*',
             'website_sale_stock/static/src/js/product_card/*',
             'website_sale_stock/static/src/js/product_configurator_dialog/*',
             'website_sale_stock/static/src/xml/**/*',
+            'website_sale_stock/static/src/js/return_order_dialog/*',
         ],
         'web.assets_tests': [
             'website_sale_stock/static/tests/tours/*',
