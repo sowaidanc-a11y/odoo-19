@@ -111,7 +111,7 @@ class ProductPublicCategory(models.Model):
     def _compute_has_published_products(self):
         for category in self:
             category.has_published_products = (
-                any(p.is_published for p in category.product_tmpl_ids)
+                any(p.active and p.is_published for p in category.product_tmpl_ids)
                 or any(c.has_published_products for c in category.child_id)
             )
 
@@ -129,7 +129,7 @@ class ProductPublicCategory(models.Model):
         if operator != 'in':
             return NotImplemented
         published_categ_ids = self._search(
-            [('product_tmpl_ids.is_published', 'in', True)]
+            [('product_tmpl_ids', 'any', [('is_published', '=', True), ('active', '=', True)])]
         ).get_result_ids()
         # Note that if the `value` is False, the ORM will invert the domain below
         return [
