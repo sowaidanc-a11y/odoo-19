@@ -9,7 +9,7 @@ class AccountChartTemplate(models.AbstractModel):
     @template(model='account.journal')
     def _get_latam_document_account_journal(self, template_code):
         """ We add use_documents or not depending on the context"""
-        if self.env.company._localization_use_documents():
+        if self.env.company.with_context(template_code=template_code)._localization_use_documents():
             return {
                 'sale': {'l10n_latam_use_documents': True},
                 'purchase': {'l10n_latam_use_documents': True},
