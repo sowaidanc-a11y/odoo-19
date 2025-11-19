@@ -78,7 +78,7 @@
     <record model="ir.rule" id="stock_picking_type_rule">
         <field name="name">Stock Operation Type multi-company</field>
         <field name="model_id" search="[('model','=','stock.picking.type')]" model="ir.model"/>
-        <field name="domain_force">[('company_id','in', company_ids)]</field>
+        <field name="domain_force">['|', ('company_id','in', company_ids), '|', ('company_id', 'parent_of', company_ids), ('company_id', 'child_of', company_ids)]</field>
     </record>
 
     <record model="ir.rule" id="stock_putaway_rule_rule">
@@ -96,13 +96,13 @@
     <record model="ir.rule" id="stock_warehouse_comp_rule">
         <field name="name">Warehouse multi-company</field>
         <field name="model_id" ref="model_stock_warehouse"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="domain_force">['|', ('company_id', 'in', company_ids), '|', ('company_id', 'parent_of', company_ids), ('company_id', 'child_of', company_ids)]</field>
     </record>
 
     <record model="ir.rule" id="stock_location_comp_rule">
         <field name="name">Location multi-company</field>
         <field name="model_id" ref="model_stock_location"/>
-        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="domain_force">['|', ('company_id', 'in', company_ids + [False]), '|', ('company_id', 'parent_of', company_ids), ('company_id', 'child_of', company_ids)]</field>
     </record>
 
      <record model="ir.rule" id="stock_move_rule">
@@ -132,13 +132,13 @@
      <record model="ir.rule" id="product_pulled_flow_comp_rule">
         <field name="name">product_pulled_flow multi-company</field>
         <field name="model_id" ref="model_stock_rule"/>
-        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="domain_force">['|', ('company_id', 'in', company_ids + [False]), '|', ('company_id', 'parent_of', company_ids), ('company_id', 'child_of', company_ids)]</field>
     </record>
 
     <record model="ir.rule" id="stock_location_route_comp_rule">
         <field name="name">stock_route multi-company</field>
         <field name="model_id" ref="model_stock_route"/>
-        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="domain_force">['|', ('company_id', 'in', company_ids + [False]), '|', ('company_id', 'parent_of', company_ids), ('company_id', 'child_of', company_ids)]</field>
     </record>
 
     <record model="ir.rule" id="stock_package_comp_rule">

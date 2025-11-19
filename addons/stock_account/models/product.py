@@ -282,7 +282,7 @@ class ProductProduct(models.Model):
         moves_in = self.env['stock.move'].search(moves_domain & Domain(['|', ('is_in', '=', True), ('is_dropship', '=', True)]))
         moves_out = self.env['stock.move'].search(moves_domain & Domain(['|', ('is_out', '=', True), ('is_dropship', '=', True)])) if method == "realtime" else self.env['stock.move']
         # TODO convert to company UoM
-        product_value_domain = Domain([('product_id', '=', self.id)])
+        product_value_domain = Domain([('product_id', '=', self.id), ('company_id', '=', self.env.company.id)])
         if lot:
             product_value_domain &= Domain(['|', ('lot_id', '=', lot.id), ('lot_id', '=', False)])
         else:
