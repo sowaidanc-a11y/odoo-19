@@ -176,6 +176,10 @@ class AccountMoveSend(models.AbstractModel):
                     )
                     continue
 
+                if len(xml_file) > 64000000:
+                    invoice_data['error'] = _("Move %s is too big to send via peppol (64MB limit)", invoice.name)
+                    continue
+
                 receiver_identification = f"{partner.peppol_eas}:{partner.peppol_endpoint}"
                 params['documents'].append({
                     'filename': filename,
@@ -208,13 +212,19 @@ class AccountMoveSend(models.AbstractModel):
             else:
                 # the response only contains message uuids,
                 # so we have to rely on the order to connect peppol messages to account.move
-                invoices = self.env['account.move']
+                attachments_linked_message = _("The invoice has been sent to the Peppol Access Point. The following attachments were sent with the XML:")
+                attachments_not_linked_message = _("Some attachments could not be sent with the XML:")
                 for message, (invoice, invoice_data) in zip(response['messages'], invoices_data_peppol.items()):
                     invoice.peppol_message_uuid = message['message_uuid']
                     invoice.peppol_move_state = 'processing'
-                    invoices |= invoice
-                log_message = _('The document has been sent to the Peppol Access Point for processing')
-                invoices._message_log_batch(bodies={invoice.id: log_message for invoice in invoices})
+                    if attachments_not_linked := invoice_data.get('attachments_not_linked_ids'):
+                        invoice._message_log(body=attachments_not_linked_message, attachment_ids=attachments_not_linked)
+                    base_attachments = [(a['name'], a['raw']) for a in [invoice_data[arg] for arg in ['pdf_attachment_values', 'ubl_cii_xml_attachment_values'] if invoice_data.get(arg)]]
+                    attachments_linked = [(a.name, a.raw) for a in invoice_data.get('extra_attachments_to_embed', [])] + base_attachments
+                    invoice.with_context(no_new_invoice=True).message_post(
+                        body=attachments_linked_message,
+                        attachments=attachments_linked
+                    )
                 self.env.ref('account_peppol.ir_cron_peppol_get_message_status')._trigger(at=fields.Datetime.now() + timedelta(minutes=5))
 
         if self._can_commit():

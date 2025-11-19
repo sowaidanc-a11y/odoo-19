@@ -36,6 +36,20 @@
         </xpath>
         <!-- Remove the mimetype on the second line. -->
         <xpath expr="//div[hasclass('caption', 'small')]" position="replace"/>
+        <!-- Set float left to add an icon on the right. -->
+        <xpath expr="//div[@name='attachment']" position="attributes">
+            <attribute
+                    t-if="sendByPeppol"
+                    name="t-attf-class"
+                    add="d-flex flex-row align-items-center gap-1 w-100 {{ sendByPeppol ? 'float-start' : '' }}"
+                    separator=" "/>
+        </xpath>
+        <!-- Add Icon on the right of the Attachment -->
+        <xpath expr="//div[@name='attachment']" position="inside">
+            <div class="float-start" t-if="sendByPeppol &amp;&amp; fileExtensionNotSupported(file)">
+                <i class="fa fa-fw o_button_icon fa-warning" data-tooltip="Unsupported extension via Peppol"></i>
+            </div>
+        </xpath>
     </t>
 
     <t t-name="account.mail_attachments">
@@ -49,7 +63,7 @@
                     </t>
                 </t>
             </div>
-            <div t-if="!props.readonly" class="oe_add">
+            <div t-if="!props.readonly" t-attf-class="oe_add">
                 <FileInput
                     multiUpload="true"
                     onUpload.bind="onFileUploaded"

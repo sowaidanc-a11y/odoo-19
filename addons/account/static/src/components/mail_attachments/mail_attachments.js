@@ -17,6 +17,14 @@ export class MailAttachments extends Component {
         this.action = useService("action");
         this.notification = useService("notification");
         this.attachmentIdsToUnlink = new Set();
+        this.supportedMimetypes = [
+            "application/pdf",
+            "application/vnd.oasis.opendocument.spreadsheet",  // .ods
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",  // .xlsx
+            "image/jpeg",
+            "image/png",
+            "text/csv",
+        ];
 
         onWillUnmount(this.onWillUnmount);
     }
@@ -31,6 +39,15 @@ export class MailAttachments extends Component {
 
     getExtension(file) {
         return file.name.replace(/^.*\./, "");
+    }
+
+    get sendByPeppol() {
+        let sendingMethods = this.props.record.data["sending_methods"];
+        return sendingMethods && sendingMethods.includes("peppol");
+    }
+
+    fileExtensionNotSupported(file) {
+        return !!(file?.manual) && !this.supportedMimetypes.includes(file.mimetype);
     }
 
     onFileUploaded(files) {

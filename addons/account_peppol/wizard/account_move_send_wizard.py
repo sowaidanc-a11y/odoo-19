@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import models, _
+from odoo import api, models, _
 from odoo.exceptions import UserError
 
 class AccountMoveSendWizard(models.TransientModel):
@@ -47,6 +47,33 @@ class AccountMoveSendWizard(models.TransientModel):
                             ),
                         }
                     }
+
+    def _get_default_sending_settings(self, move, from_cron=False, **custom_settings):
+        # Extends from account.move.send
+        vals = super()._get_default_sending_settings(move, from_cron=False, **custom_settings)
+        if 'peppol' in vals['sending_methods']:
+            vals['extra_attachments_to_embed'] = []
+            vals['attachments_not_linked_ids'] = []  # Need it to log once we get result from peppol
+            for attachment in self.mail_attachments_widget:
+                if not attachment.get('manual') or not isinstance(attachment.get('id'), int):
+                    continue
+                if attachment.get('mimetype') in (
+                    'application/pdf',
+                    'application/vnd.oasis.opendocument.spreadsheet',  # .ods
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',  # .xlsx
+                    'image/jpeg',
+                    'image/png',
+                    'text/csv',
+                ):
+                    vals['extra_attachments_to_embed'].append(self.env['ir.attachment'].browse(attachment.get('id')))
+                else:
+                    vals['attachments_not_linked_ids'].append(attachment.get('id'))
+
+        return vals
+
+    @api.model
+    def _get_sending_methods_supporting_attachments(self):
+        return super()._get_sending_methods_supporting_attachments() + ['peppol']
 
     def action_send_and_print(self, allow_fallback_pdf=False):
         # EXTENDS 'account'
