@@ -365,16 +365,22 @@ export class SelectionPlugin extends Plugin {
                 // inside a protected zone.
                 return this.activeSelection;
             }
-            [anchorNode, anchorOffset] = normalizeCursorPosition(
-                anchorNode,
-                anchorOffset,
-                direction ? "left" : "right"
-            );
-            [focusNode, focusOffset] = normalizeCursorPosition(
-                focusNode,
-                focusOffset,
-                direction ? "right" : "left"
-            );
+            if (
+                this.getResource("should_normalize_cursor_position_predicates").some((predicate) =>
+                    predicate([anchorNode, focusNode])
+                )
+            ) {
+                [anchorNode, anchorOffset] = normalizeCursorPosition(
+                    anchorNode,
+                    anchorOffset,
+                    direction ? "left" : "right"
+                );
+                [focusNode, focusOffset] = normalizeCursorPosition(
+                    focusNode,
+                    focusOffset,
+                    direction ? "right" : "left"
+                );
+            }
             const [startContainer, startOffset, endContainer, endOffset] =
                 direction === DIRECTIONS.RIGHT
                     ? [anchorNode, anchorOffset, focusNode, focusOffset]

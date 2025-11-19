@@ -41,6 +41,9 @@ export class QWebPlugin extends Plugin {
         unremovable_node_predicates: (node) =>
             node.getAttribute?.("t-set") || node.getAttribute?.("t-call"),
         unsplittable_node_predicates: isUnsplittableQWebElement,
+        should_normalize_cursor_position_predicates: ([anchorNode, focusNode]) =>
+            closestElement(anchorNode, PROTECTED_QWEB_SELECTOR) ||
+            closestElement(focusNode, PROTECTED_QWEB_SELECTOR),
     };
 
     setup() {

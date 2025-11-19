@@ -1142,6 +1142,15 @@ describe("toolbar open and close on user interaction", () => {
     });
 });
 
+describe.tags("desktop");
+describe("toolbar visibility on contenteditable false elements", () => {
+    test("should not open toolbar when selected element is contenteditble false", async () => {
+        await setupEditor('<div contenteditable="false"><p>a[bc<strong>def</strong>gh]i</p></div>');
+        await animationFrame();
+        expect(".o-we-toolbar").toHaveCount(0);
+    });
+});
+
 test.tags("desktop");
 test("dropdown menu should not overflow scroll container", async () => {
     class Test extends models.Model {

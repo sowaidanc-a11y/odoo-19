@@ -181,9 +181,11 @@ export class ColorPlugin extends Plugin {
                         .getTargetedNodes()
                         .filter(
                             (n) =>
-                                isTextNode(n) ||
+                                (isTextNode(n) ||
+                                n.matches("t, [t-field],[t-out],[t-esc]") ||
                                 (mode === "backgroundColor" &&
-                                    n.classList.contains("o_selected_td"))
+                                    n.classList.contains("o_selected_td"))) &&
+                                    this.dependencies.selection.isNodeEditable(n)
                         );
                     return hasAnyNodesColor(nodes, mode);
                 };
