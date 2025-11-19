@@ -915,9 +915,17 @@ class AccountMove(models.Model):
     @api.depends('move_type')
     def _compute_is_storno(self):
         for move in self:
+<<<<<<< b331787e41a228c893e30215e2b2b3b0ad20864d
             move.is_storno = move.is_storno or (
                 move.company_id.account_storno and move.move_type in ('out_refund', 'in_refund')
             )
+||||||| da8e1e4a6eddd99ef1b05a618d5c6417662c0e9c
+            move.is_storno = move.is_storno or (move.move_type in ('out_refund', 'in_refund') and move.company_id.account_storno)
+=======
+            is_invoice = move.move_type in ('in_invoice', 'out_invoice')
+            is_refund = move.move_type in ('out_refund', 'in_refund')
+            move.is_storno = not is_invoice and (move.is_storno or (is_refund and move.company_id.account_storno))
+>>>>>>> dae61a04168ff91c0289a3b3a028ed018e5f5e83
 
     @api.depends('company_id', 'invoice_filter_type_domain')
     def _compute_suitable_journal_ids(self):
