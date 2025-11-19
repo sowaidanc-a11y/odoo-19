@@ -24,7 +24,7 @@ _logger = logging.getLogger(__name__)
 
 class PosOrder(models.Model):
     _name = 'pos.order'
-    _inherit = ["portal.mixin", "pos.bus.mixin", "pos.load.mixin", "mail.thread"]
+    _inherit = ["portal.mixin", "pos.bus.mixin", "pos.order.receipt", "pos.load.mixin", "mail.thread"]
     _description = "Point of Sale Order"
     _order = "date_order desc, name desc, id desc"
     _mailing_enabled = True
@@ -482,32 +482,34 @@ class PosOrder(models.Model):
     def _onchange_amount_all(self):
         self._compute_prices()
 
+    def _get_order_tax_totals(self):
+        self.ensure_one()
+        self.amount_paid = sum(payment.amount for payment in self.payment_ids)
+        self.amount_return = -sum((payment.amount < 0 and payment.amount) or 0 for payment in self.payment_ids)
+        base_lines = self.lines._prepare_tax_base_line_values()
+        self.env['account.tax']._add_tax_details_in_base_lines(base_lines, self.company_id)
+        self.env['account.tax']._round_base_lines_tax_details(base_lines, self.company_id)
+
+        cash_rounding = None
+        if (
+            self.config_id.cash_rounding
+            and not self.config_id.only_round_cash_method
+            and self.config_id.rounding_method
+        ):
+            cash_rounding = self.config_id.rounding_method
+
+        return self.env['account.tax']._get_tax_totals_summary(
+            base_lines=base_lines,
+            currency=self.currency_id,
+            company=self.company_id,
+            cash_rounding=cash_rounding,
+        )
+
     def _compute_prices(self):
-        AccountTax = self.env['account.tax']
         for order in self:
             if not order.currency_id:
                 raise UserError(_("You can't: create a pos order from the backend interface, or unset the pricelist, or create a pos.order in a python test with Form tool, or edit the form view in studio if no PoS order exist"))
-            order.amount_paid = sum(payment.amount for payment in order.payment_ids)
-            order.amount_return = -sum(payment.amount < 0 and payment.amount or 0 for payment in order.payment_ids)
-
-            base_lines = order.lines._prepare_tax_base_line_values()
-            AccountTax._add_tax_details_in_base_lines(base_lines, order.company_id)
-            AccountTax._round_base_lines_tax_details(base_lines, order.company_id)
-
-            cash_rounding = None
-            if (
-                order.config_id.cash_rounding
-                and not order.config_id.only_round_cash_method
-                and order.config_id.rounding_method
-            ):
-                cash_rounding = order.config_id.rounding_method
-
-            tax_totals = AccountTax._get_tax_totals_summary(
-                base_lines=base_lines,
-                currency=order.currency_id,
-                company=order.company_id,
-                cash_rounding=cash_rounding,
-            )
+            tax_totals = order._get_order_tax_totals()
             refund_factor = -1 if (order.amount_total < 0.0) else 1
             order.amount_tax = refund_factor * tax_totals['tax_amount_currency']
             order.amount_total = refund_factor * tax_totals['total_amount_currency']
@@ -1060,6 +1062,32 @@ class PosOrder(models.Model):
             lines_to_reconcile[line.account_id] |= line
         for line in lines_to_reconcile.values():
             line.filtered(lambda l: not l.reconciled).reconcile()
+
+    @api.model
+    def get_example_order_data(self):
+        last_order = self.env['pos.order'].search([], order='id desc', limit=1)
+        return last_order.order_receipt_generate_data()
+
+    def action_pos_order_receipt(self):
+        self.ensure_one()
+
+        report_name = 'point_of_sale.pos_order_receipt'
+        order = self.generate_pos_order_data()
+        content = self.env['ir.qweb']._render(report_name, values=order)
+        image = self.env['ir.actions.report']._run_wkhtmltoimage([content], 400, 400)
+        attachement = self.env['ir.attachment'].create({
+            'name': f"Receipt {self.pos_reference}",
+            'type': 'binary',
+            'raw': image[0],
+            'res_model': 'pos.order',
+            'res_id': self.id,
+        })
+
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/web/content/{attachement.id}",
+            "target": "new",
+        }
 
     def action_pos_order_invoice(self):
         self.ensure_one()

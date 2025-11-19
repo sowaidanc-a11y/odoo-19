@@ -2,11 +2,11 @@ import { _t } from "@web/core/l10n/translation";
 import { useState, Component } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { OrderReceipt } from "@point_of_sale/app/components/receipt/order_receipt";
 import { useService } from "@web/core/utils/hooks";
 import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { isValidEmail } from "@point_of_sale/utils";
+import { GeneratePrinterData } from "@point_of_sale/app/utils/generate_printer_data";
 
 export class SendReceiptPopup extends Component {
     static template = "point_of_sale.SendReceiptPopup";
@@ -51,14 +51,8 @@ export class SendReceiptPopup extends Component {
     }
 
     async generateTicketImage(basicReceipt = false) {
-        await this.renderer.toJpeg(
-            OrderReceipt,
-            {
-                order: this.order,
-                basic_receipt: basicReceipt,
-            },
-            { addClass: "pos-receipt-print p-3" }
-        );
+        const generator = new GeneratePrinterData(this.order, basicReceipt);
+        return generator.generateImage();
     }
 
     async _sendReceiptToCustomer({ action, destination }) {

@@ -6,9 +6,9 @@ import { OrderWidget } from "@pos_self_order/app/components/order_widget/order_w
 import { PresetInfoPopup } from "@pos_self_order/app/components/preset_info_popup/preset_info_popup";
 import { useScrollShadow } from "../../utils/scroll_shadow_hook";
 import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
-import { OrderReceipt } from "@point_of_sale/app/components/receipt/order_receipt";
 import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_popup";
 import { _t } from "@web/core/l10n/translation";
+import { GeneratePrinterData } from "@point_of_sale/app/utils/generate_printer_data";
 
 export class CartPage extends Component {
     static template = "pos_self_order.CartPage";
@@ -126,15 +126,10 @@ export class CartPage extends Component {
         }
     }
 
-    generateTicketImage = async (basicReceipt = false) =>
-        await this.renderer.toJpeg(
-            OrderReceipt,
-            {
-                order: this.selfOrder.currentOrder,
-                basic_receipt: basicReceipt,
-            },
-            { addClass: "pos-receipt-print p-3" }
-        );
+    generateTicketImage = async (basicReceipt = false) => {
+        const generator = new GeneratePrinterData(this.selfOrder.currentOrder, basicReceipt);
+        return await generator.generateImage();
+    };
 
     async _sendReceiptToCustomer({ action, destination, mail_template_id }) {
         const order = this.selfOrder.currentOrder;

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <template id="pos_restaurant.pos_order_receipt_header" inherit_id="point_of_sale.pos_order_receipt_header">
+            <div name="cashier_name" position="after">
+                <div class="w-100 text-center mb-2" t-if="conditions['module_pos_restaurant'] and extra_data['table_name']">
+                    Table <t t-out="extra_data['table_name']" />, Guest <t t-out="order['customer_count'] or 'N/A'" />
+                </div>
+            </div>
+        </template>
+        <template id="pos_restaurant.pos_order_receipt_footer" inherit_id="point_of_sale.pos_order_receipt_footer">
+            <div name="footer" position="inside">
+                <t t-if="conditions['module_pos_restaurant'] and extra_data.get('tips_configuration')">
+                    <div class="w-100 text-center mt-3 mb-3">
+                        <span class="mb-2">For convenience, we are providing the<br/> following gratuity calculations:</span>
+                        <table class="w-100 mt-2">
+                            <tbody>
+                                <tr>
+                                    <td class="text-start w-33 pb-1 text-center">
+                                        <span class="mb-1">15% Tip:</span><br/>
+                                        <span t-out="extra_data['tips_configuration']['15']" />
+                                    </td>
+                                    <td class="text-start w-33 pb-1 text-center">
+                                        <span class="mb-1">20% Tip:</span><br/>
+                                        <span t-out="extra_data['tips_configuration']['20']" />
+                                    </td>
+                                    <td class="text-start w-33 pb-1 text-center">
+                                        <span class="mb-1">25% Tip:</span><br/>
+                                        <span t-out="extra_data['tips_configuration']['25']" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </div>
+        </template>
+    </data>
+</odoo>
