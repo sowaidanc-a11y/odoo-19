@@ -2012,3 +2012,30 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
         # Assert the manager can approve the leave request assign to portal employee
         leave.with_user(self.user_hrmanager_id).action_approve()
+
+    def test_flexible_schedule_full_day_off(self):
+        """this tests checks that if the morning and afternoon have been selected as time off and the schedule type of
+        the employee is flexible, the time considered off is a full day."""
+        self.employee_hruser.write({
+            'is_flexible': True,
+            'resource_calendar_id': self.env['resource.calendar'].sudo().create({
+                'name': 'Flexible 40h/week',
+                'tz': 'UTC',
+                'hours_per_day': 8.0,
+                'full_time_required_hours': 40.0,
+                'flexible_hours': True,
+                'schedule_type': 'flexible',
+            })
+        })
+        flex_leave = self.env['hr.leave'].create({
+            'name': "Full Day Leave",
+            'employee_id': self.employee_hruser.id,
+            'holiday_status_id': self.holidays_type_half.id,
+            'request_date_from': "2025-08-29",
+            'request_date_to': "2025-08-29",
+            'request_date_from_period': 'am',
+            'request_date_to_period': 'pm',
+        })
+
+        leave = flex_leave._get_durations()
+        self.assertEqual(leave[flex_leave.id][0], 1, "The total leaves should be 1.")
