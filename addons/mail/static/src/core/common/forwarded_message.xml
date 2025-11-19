@@ -2,11 +2,7 @@
 <templates xml:space="preserve">
     <t t-name="mail.ForwardedMessage">
         <div class="o-mail-MessageInReply o-mail-Forward-core o-muted position-relative px-2 py-1 rounded-3 rounded-start-0"
-            t-att-class="{
-                'o-blue': props.message?.bubbleColor === 'blue',
-                'o-green': props.message?.bubbleColor === 'green',
-                'o-orange': props.message?.bubbleColor === 'orange',
-            }"
+            t-att-class="bubbleColorClass"
         >
             <small>
                 <div t-if="!props.inDialog" class="text-muted fst-italic"> <i class="fa fa-share"/> Forwarded</div>

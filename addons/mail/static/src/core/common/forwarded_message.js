@@ -29,6 +29,12 @@ export class ForwardedMessage extends Component {
         return this.props.message.richBody;
     }
 
+    get bubbleColorClass() {
+        const color =
+            this.props.message?.bubbleColor || this.props.message?.forwarded_from_id?.bubbleColor;
+        return color ? `o-${color}` : undefined;
+    }
+
     openRecord() {
         const showAccessError = () =>
             this.env.services.notification.add(_t("This conversation isn’t available."), {

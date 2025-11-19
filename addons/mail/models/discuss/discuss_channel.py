@@ -1034,10 +1034,7 @@ class DiscussChannel(models.Model):
         custom_has_link=False,
         forwarded_has_link=False,
     ):
-        self = self.exists()
-        original_message = original_message.exists()
-        if not self or not original_message:
-            return self.env["mail.message"]
+        self.ensure_one()
         original_message.ensure_one()
 
         attachment_template = []
