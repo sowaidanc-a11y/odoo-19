@@ -16,6 +16,9 @@ export class CallMenu extends Component {
     }
 
     get icon() {
+        if (this.rtc.microphonePermission !== "granted") {
+            return "fa fa-microphone-slash text-danger";
+        }
         const res = this.rtc.callActions.find(
             (action) => action.id === this.rtc.lastSelfCallAction
         )?.icon;
@@ -23,4 +26,4 @@ export class CallMenu extends Component {
     }
 }
 
-registry.category("systray").add("discuss.CallMenu", { Component: CallMenu }, { sequence: 100 });
+registry.category("systray").add("discuss.CallMenu", { Component: CallMenu }, { sequence: 102 });

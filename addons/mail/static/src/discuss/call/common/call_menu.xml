@@ -8,7 +8,9 @@
                     <span class="position-relative small bg-transparent">
                         <i class="me-2 fa fa-fw" t-att-class="icon" />
                         <small class="d-flex position-absolute top-0 end-0 smaller bg-inherit">
-                            <i class="o-discuss-CallMenu-animation fa fa-volume-up o-discuss-inCallIconColor bg-inherit" t-att-class="{ 'o-isOdooCommunity': !isEnterprise }"/>
+                            <i t-if="rtc.microphonePermission === 'granted'"
+                                class="o-discuss-CallMenu-animation fa fa-volume-up o-discuss-inCallIconColor bg-inherit"
+                                t-att-class="{ 'o-isOdooCommunity': !isEnterprise }" />
                         </small>
                     </span>
                     <span class="text-truncate fw-bold pe-1" t-esc="rtc.channel.displayName"/>

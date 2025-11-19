@@ -35,9 +35,7 @@ export const muteAction = {
     badgeIcon: "fa fa-exclamation",
     condition: ({ channel, store }) => channel?.eq(store.rtc?.channel),
     name: ({ store }) => (store.rtc.selfSession.isMute ? _t("Unmute") : _t("Mute")),
-    isActive: ({ store }) =>
-        (store.rtc.selfSession?.isMute && store.rtc.microphonePermission === "granted") ||
-        store.rtc.selfSession?.is_deaf,
+    isActive: ({ store }) => store.rtc.selfSession?.isMute || store.rtc.selfSession?.is_deaf,
     isTracked: true,
     icon: ({ action, store }) =>
         action.isActive
