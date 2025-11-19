@@ -70,5 +70,13 @@ const StorePatch = {
             return m2HasRtc - m1HasRtc;
         }
     },
+    get pushToTalkKeyText() {
+        const { shiftKey, ctrlKey, altKey, key } = this.settings.pushToTalkKeyFormat();
+        const f = (k, name) => (k ? name : "");
+        const keys = [f(ctrlKey, "Ctrl"), f(altKey, "Alt"), f(shiftKey, "Shift"), key].filter(
+            Boolean
+        );
+        return keys.join(" + ");
+    },
 };
 patch(Store.prototype, StorePatch);
