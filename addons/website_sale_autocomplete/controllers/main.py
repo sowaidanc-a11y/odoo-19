@@ -66,7 +66,7 @@ class AutoCompleteController(http.Controller):
         guessed_house_number = guessed_house_number.split(',')[0].strip()
         return guessed_house_number
 
-    def _perform_place_search(self, partial_address, api_key=None, session_id=None, language_code=None, country_code=None):
+    def _perform_place_search(self, partial_address, api_key=None, session_id=None, language_code=None, country_code=None, types="address"):
         if len(partial_address) <= 5:
             return {
                 'results': [],
@@ -77,7 +77,7 @@ class AutoCompleteController(http.Controller):
             'key': api_key,
             'fields': 'formatted_address,name',
             'inputtype': 'textquery',
-            'types': 'address',
+            'types': types,
             'input': partial_address
         }
         if country_code:
