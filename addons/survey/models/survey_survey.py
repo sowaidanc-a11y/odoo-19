@@ -743,7 +743,7 @@ class Survey(models.Model):
             (not first_section_has_description and page_or_question == self.question_ids[0])
         return is_first_page_or_question
 
-    def _is_last_page_or_question(self, user_input, page_or_question):
+    def _is_last_page_or_question(self, user_input, page_or_question, exclude_all_conditonals=False):
         """ This method checks if the given question or page is the last one.
         This includes conditional questions configuration. If the given question is normally not the last one but
         every following questions are inactive due to conditional questions configurations (and user choices),
@@ -751,17 +751,22 @@ class Survey(models.Model):
         one of the following questions.
         For section, we check in each following section if there is an active question.
         If yes, the given page is not the last one.
+        If exclude_all_conditonals is set to True: the page or questoin is considered the last if it is
+        the last non-conditional page/question regardless of conditional questions that might follow after.
         """
         pages_or_questions = self._get_pages_or_questions(user_input)
         current_page_index = pages_or_questions.ids.index(page_or_question.id)
         next_page_or_question_candidates = pages_or_questions[current_page_index + 1:]
         if next_page_or_question_candidates:
-            inactive_questions = user_input._get_inactive_conditional_questions()
+            if exclude_all_conditonals:
+                questions_to_exclude = self._get_conditional_questions()
+            else:
+                questions_to_exclude = user_input._get_inactive_conditional_questions()
             _, triggered_questions_by_answer, _ = user_input._get_conditional_values()
             if self.questions_layout == 'page_per_question':
-                next_active_question = any(next_question not in inactive_questions for next_question in next_page_or_question_candidates)
+                next_active_question = any(next_question not in questions_to_exclude for next_question in next_page_or_question_candidates)
                 is_triggering_question = any(triggering_answer in triggered_questions_by_answer.keys() for triggering_answer in page_or_question.suggested_answer_ids)
-                return not(next_active_question or is_triggering_question)
+                return not (next_active_question or (is_triggering_question and not exclude_all_conditonals))
             elif self.questions_layout == 'page_per_section':
                 is_triggering_section = False
                 for question in page_or_question.question_ids:
@@ -771,10 +776,10 @@ class Survey(models.Model):
                         break
                 next_active_question = False
                 for section in next_page_or_question_candidates:
-                    next_active_question = any(next_question not in inactive_questions for next_question in section.question_ids)
+                    next_active_question = any(next_question not in questions_to_exclude for next_question in section.question_ids)
                     if next_active_question:
                         break
-                return not(next_active_question or is_triggering_section)
+                return not (next_active_question or (is_triggering_section and not exclude_all_conditonals))
 
         return True
 
@@ -834,6 +839,18 @@ class Survey(models.Model):
                 triggered_questions_by_answer[triggering_answer_id] |= question
 
         return triggering_answers_by_question, triggered_questions_by_answer
+
+    def _get_conditional_questions(self):
+        """Retrieves all questions that are subject to conditional display rules.
+        This method scans the survey's structure to find any question that is configured to appear
+        only when a specific answer to another question is selected. It is a structural check and
+        does not depend on the user's current answers.
+        Returns:
+            survey.question recordset: A recordset of all conditional questions in the survey.
+        """
+        self.ensure_one()
+        triggering_answers_by_question, _ = self._get_conditional_maps()
+        return self.env['survey.question'].concat(*triggering_answers_by_question.keys())
 
     # ------------------------------------------------------------
     # SESSIONS MANAGEMENT
