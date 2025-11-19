@@ -105,7 +105,7 @@ patch(PosStore.prototype, {
     async sendOrderInPreparation(order, opts = {}) {
         let categoryCount = [];
         if (!opts.cancelled) {
-            categoryCount = this.categoryCount;
+            categoryCount = this.getCategoryCountForOrder(order);
         }
         const result = await super.sendOrderInPreparation(order, opts);
 
@@ -407,6 +407,13 @@ patch(PosStore.prototype, {
     },
     get categoryCount() {
         const orderChanges = this.getOrderChanges();
+        return this.getCategoryCountForOrderChanges(orderChanges);
+    },
+    getCategoryCountForOrder(order) {
+        const orderChanges = this.getOrderChanges(order);
+        return this.getCategoryCountForOrderChanges(orderChanges);
+    },
+    getCategoryCountForOrderChanges(orderChanges) {
         const linesChanges = orderChanges.orderlines;
 
         const categories = Object.values(linesChanges).reduce((acc, curr) => {
