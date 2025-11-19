@@ -498,10 +498,23 @@ class AccountBankStatementLine(models.Model):
         # of an extra res.partner.bank raising an error coming from this constraint.
         # However, at the end, we need to filter out the results to not trigger the check_company when trying to
         # assign a res.partner.bank owned by another company.
+        bank_account_on_other_partner = self.env['res.partner.bank'].sudo().search([
+            ('acc_number', '=', self.account_number),
+            ('partner_id', '!=', self.partner_id.id),
+            ('partner_id.active', '=', True),
+        ], limit=1)
+
+        if bank_account_on_other_partner:
+            raise UserError(_(
+                "The bank account '%(acc_number)s' is already assigned to another active partner: %(partner_name)s.",
+                acc_number=self.account_number,
+                partner_name=bank_account_on_other_partner.partner_id.name,
+            ))
         bank_account = self.env['res.partner.bank'].sudo().with_context(active_test=False).search([
             ('acc_number', '=', self.account_number),
             ('partner_id', '=', self.partner_id.id),
         ])
+
         if not bank_account and not str2bool(
                 self.env['ir.config_parameter'].sudo().get_param("account.skip_create_bank_account_on_reconcile")
         ):
