@@ -1,7 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import date
+from datetime import date, datetime
 
+from odoo import Command
 from odoo.tests.common import TransactionCase
 
 
@@ -77,3 +78,69 @@ class TestHrWorkEntry(TransactionCase):
             work_entry.state, 'conflict',
             "Work entry should conflict with no work entry type.",
         )
+
+    def test_no_overtime_work_entry_when_no_paid_rules(self):
+        """
+        If all rules in the ruleset have paid=False,
+        OVERTIME work entries must NOT be created.
+        """
+        ruleset = self.env['hr.attendance.overtime.ruleset'].create({
+            'name': 'Unpaid Ruleset',
+            'rule_ids': [Command.create({
+                'name': 'Unpaid Rule',
+                'base_off': 'quantity',
+                'expected_hours_from_contract': True,
+                'quantity_period': 'day',
+                'paid': False,
+            })],
+        })
+
+        self.employee_a.ruleset_id = ruleset
+
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.employee_a.id,
+            'check_in': datetime(2025, 1, 10, 8, 0),
+            'check_out': datetime(2025, 1, 10, 20, 0),
+        })
+
+        work_entries = self.env['hr.work.entry'].search([
+            ('employee_id', '=', self.employee_a.id),
+            ('date', '=', attendance.date),
+            ('work_entry_type_id.code', '=', 'OVERTIME'),
+        ])
+
+        self.assertFalse(work_entries, "OVERTIME work entries must NOT be created when paid=False")
+
+    def test_overtime_work_entry_created_when_paid_rule_present(self):
+        """
+        If a ruleset contains a paid rule,
+        OVERTIME work entries SHOULD be generated.
+        """
+        ruleset = self.env['hr.attendance.overtime.ruleset'].create({
+            'name': 'Paid Ruleset',
+            'rule_ids': [
+                Command.create({
+                    'name': 'Paid Rule',
+                    'base_off': 'quantity',
+                    'expected_hours_from_contract': True,
+                    'quantity_period': 'day',
+                    'paid': True,
+                }),
+            ],
+        })
+
+        self.employee_a.ruleset_id = ruleset
+
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.employee_a.id,
+            'check_in': datetime(2025, 1, 10, 8, 0),
+            'check_out': datetime(2025, 1, 10, 20, 0),
+        })
+
+        overtime = self.env['hr.attendance.overtime.line'].search([
+            ('employee_id', '=', self.employee_a.id),
+            ('date', '=', attendance.date),
+        ])
+
+        self.assertTrue(overtime, "Overtime line SHOULD be created when a paid rule exists")
+        self.assertGreater(overtime.duration, 0)
