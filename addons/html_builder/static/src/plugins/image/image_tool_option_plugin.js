@@ -3,6 +3,7 @@ import { registry } from "@web/core/registry";
 import { Plugin } from "@html_editor/plugin";
 import { ImageToolOption } from "./image_tool_option";
 import { isImageCorsProtected } from "@html_editor/utils/image";
+import { ImageAndFaOption } from "./image_and_fa_option";
 import { withSequence } from "@html_editor/utils/resource";
 import {
     REPLACE_MEDIA,
@@ -15,15 +16,7 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { isCSSColor } from "@web/core/utils/colors";
 import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
-import { BaseOptionComponent } from "@html_builder/core/utils";
 
-export class ImageAndFaOption extends BaseOptionComponent {
-    static template = "html_builder.ImageAndFaOption";
-    static selector = "span.fa, i.fa, img";
-    static exclude =
-        "[data-oe-type='image'] > img, [data-oe-xpath], .s_social_media i.fa, .s_share i.fa";
-    static name = "imageAndFaOption";
-}
 class ImageToolOptionPlugin extends Plugin {
     static id = "imageToolOption";
     static dependencies = [

@@ -3,6 +3,8 @@ import { toRatio } from "@html_builder/utils/utils";
 import { _t } from "@web/core/l10n/translation";
 import { ShapeSelector } from "@html_builder/plugins/shape/shape_selector";
 import { deepCopy } from "@web/core/utils/objects";
+import { BorderConfigurator } from "../border_configurator_option";
+import { ShadowOption } from "../shadow_option";
 
 export class ImageShapeOption extends BaseOptionComponent {
     static template = "html_builder.ImageShapeOption";
@@ -10,6 +12,7 @@ export class ImageShapeOption extends BaseOptionComponent {
     static props = {
         withAnimatedShapes: { type: Boolean, optional: true },
     };
+    static components = { BorderConfigurator, ShadowOption };
     static defaultProps = {
         withAnimatedShapes: true,
     };
@@ -21,6 +24,7 @@ export class ImageShapeOption extends BaseOptionComponent {
         this.state = useDomState((editingElement) => {
             const shape = editingElement.dataset.shape;
             return {
+                hasImageShapeClass: !!this.imageShapeOption.getImageShapeClass(shape),
                 hasShape: !!shape && !this.imageShapeOption.isTechnicalShape(shape),
                 shapeLabel: this.imageShapeOption.getShapeLabel(shape),
                 showImageShape0: this.isShapeVisible(editingElement, 0),
@@ -71,6 +75,7 @@ export class ImageShapeOption extends BaseOptionComponent {
             this.env.getEditingElements(),
             {
                 shapeActionId: "setImageShape",
+                getShapeActionParam: (shape) => shape[1].imageShapeClass,
                 buttonWrapperClassName: "o-hb-img-shape-btn",
                 selectorTitle: _t("Shapes"),
                 shapeGroups: this.getFilteredGroups(),

@@ -1,9 +1,7 @@
 import { BaseOptionComponent } from "@html_builder/core/utils";
 import { BorderConfigurator } from "@html_builder/plugins/border_configurator_option";
-import {
-    CropImageAction,
-    ImageAndFaOption,
-} from "@html_builder/plugins/image/image_tool_option_plugin";
+import { CropImageAction } from "@html_builder/plugins/image/image_tool_option_plugin";
+import { ImageAndFaOption } from "@html_builder/plugins/image/image_and_fa_option";
 import { IMAGE_TOOL } from "@html_builder/utils/option_sequence";
 import { Plugin } from "@html_editor/plugin";
 import { closestElement } from "@html_editor/utils/dom_traversal";
