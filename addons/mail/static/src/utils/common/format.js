@@ -174,6 +174,22 @@ export function addLink(node, transformChildren) {
     return markup(node.outerHTML);
 }
 
+export function generateMessageElement(text) {
+    const messageMatch = messageUrlRegExp.exec(text);
+    if (messageMatch) {
+        const link = document.createElement("a");
+        setAttributes(link, {
+            href: text,
+            class: "o_message_redirect",
+            "data-oe-id": messageMatch[1],
+            "data-oe-model": "mail.message",
+            "data-oe-protected": "true",
+            contenteditable: "false",
+        });
+        return link;
+    }
+}
+
 function generateMentionElement({ className, id, model, text }) {
     const link = document.createElement("a");
     setAttributes(link, {

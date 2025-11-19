@@ -552,6 +552,20 @@ export class Store extends BaseStore {
         }
     }
 
+    handleValidMessageMention(messageLinks) {
+        for (const linkEl of messageLinks) {
+            if (linkEl.getAttribute("href")?.startsWith(getOrigin())) {
+                const message = this["mail.message"].get(linkEl.dataset.oeId);
+                if (message?.thread?.displayName) {
+                    linkEl.classList.add("o_message_redirect_transformed");
+                    linkEl.replaceChildren(
+                        renderToElement("mail.Message.messageLink", { message })
+                    );
+                }
+            }
+        }
+    }
+
     getMentionsFromText(
         body,
         { mentionedChannels = [], mentionedPartners = [], mentionedRoles = [] } = {}

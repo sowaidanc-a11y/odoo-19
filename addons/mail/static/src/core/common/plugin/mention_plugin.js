@@ -24,6 +24,14 @@ export class MentionPlugin extends Plugin {
                     this.dependencies.history.addStep();
                 },
             },
+            {
+                selector: "a.o_message_redirect",
+                checker: (el) => this.isValidMessageMentionElement(el),
+                validMentionsHandler: (messageLinks) => {
+                    this.store.handleValidMessageMention(messageLinks);
+                    this.dependencies.history.addStep();
+                },
+            },
         ];
     }
 
@@ -42,6 +50,15 @@ export class MentionPlugin extends Plugin {
                 .map(({ el }) => el);
             validMentionsHandler?.(validMentionLinks);
         }
+    }
+
+    isValidMessageMentionElement(el) {
+        if (el.dataset.oeModel !== "mail.message") {
+            return false;
+        }
+        const messageId = Number(el.dataset.oeId);
+        const message = this.store["mail.message"].get(messageId);
+        return !!message;
     }
 
     async isValidChannelMentionElement(el) {
