@@ -6,6 +6,20 @@ import { rpc } from "@web/core/network/rpc";
 import { getTemplate } from "@web/core/templates";
 import { KeepLast } from "@web/core/utils/concurrency";
 
+const GROUP_MAP = {
+    website: "Pages",
+    shop: "Products",
+    product: "Products",
+    product_category: "Product Categories",
+    slides: "Courses",
+    blog: "Blogs",
+    event: "Events",
+    appointment: "Appointment",
+    jobs: "Jobs",
+    knowledge: "Articles",
+    forum: "Forum",
+};
+
 export class SearchBar extends Interaction {
     static selector = ".o_searchbar_form";
     dynamicContent = {
@@ -112,6 +126,30 @@ export class SearchBar extends Interaction {
     }
 
     /**
+     * @param {string} url
+     * @returns {string}
+     */
+    extractModule(url) {
+        return url.split("/").filter(Boolean)[0] || "other";
+    }
+    /**
+     * @param {Object} res
+     */
+    groupByModule(rawData) {
+        const grouped = {};
+
+        for (const record of rawData) {
+            const moduleKey = this.extractModule(record.website_url);
+            const groupName = GROUP_MAP[moduleKey] || "Other";
+            (grouped[groupName] ||= []).push(record);
+        }
+        // Convert to array for predictable QWeb iteration
+        return Object.entries(grouped).map(([group, items]) => ({
+            group,
+            items,
+        }));
+    }
+    /**
      * @param {Object} res
      */
     render(res) {
@@ -120,7 +158,7 @@ export class SearchBar extends Interaction {
         }
         const prevMenuEl = this.menuEl;
         if (res && this.limit) {
-            const results = res["results"];
+            const results = this.groupByModule(res["results"]);
             let template = "website.s_searchbar.autocomplete";
             const candidate = template + "." + this.searchType;
             if (getTemplate(candidate)) {
@@ -131,7 +169,7 @@ export class SearchBar extends Interaction {
                 {
                     results: results,
                     parts: res["parts"],
-                    hasMoreResults: results.length < res["results_count"],
+                    // hasMoreResults: results.length < res["results_count"],
                     search: this.inputEl.value,
                     fuzzySearch: res["fuzzy_search"],
                     widget: this.options,

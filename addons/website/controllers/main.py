@@ -559,6 +559,7 @@ class Website(Home):
                     value = request.env[('ir.qweb.field.%s' % field_type)].value_to_html(value, opt)
                 mapped[mapped_name] = escape(value)
             result.append(mapped)
+            # breakpoint()
 
         return {
             'results': result,
