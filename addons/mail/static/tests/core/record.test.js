@@ -7,6 +7,7 @@ import { Record, Store, makeStore } from "@mail/model/export";
 import { AND, fields } from "@mail/model/misc";
 import { serializeDateTime } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
+import { effect } from "@web/core/utils/reactive";
 
 const Markup = markup().constructor;
 
@@ -1464,4 +1465,26 @@ test("accessing fields through empty _inherits parent returns empty values", asy
     expect(user.partner).toBe(undefined);
     expect(user.name).toBe(undefined);
     expect(user.partners).toHaveLength(0);
+});
+
+test("Record exists is reactive", async () => {
+    (class Thread extends Record {
+        static id = "name";
+        name;
+    }).register(localRegistry);
+    const store = await start();
+    const thread = store.Thread.insert("General");
+    effect(
+        (rec) => {
+            if (rec.exists()) {
+                expect.step("thread exists");
+            } else {
+                expect.step("thread does not exist");
+            }
+        },
+        [thread]
+    );
+    await expect.waitForSteps(["thread exists"]);
+    thread.delete();
+    await expect.waitForSteps(["thread does not exist"]);
 });
