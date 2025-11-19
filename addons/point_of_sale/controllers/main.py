@@ -85,12 +85,19 @@ class PosController(PortalAccount):
             pos_session = request.env['pos.session'].sudo().search(domain, limit=1)
 
         # The POS only works in one company, so we enforce the one of the session in the context
+<<<<<<< 2bb5414ed67ef37a0e0f024c6fd89b08e51e3bc1
         company = pos_session.company_id
         session_info = request.env['ir.http'].session_info()
         session_info['user_context']['allowed_company_ids'] = company.ids
         session_info['user_companies'] = {'current_company': company.id, 'allowed_companies': {company.id: session_info['user_companies']['allowed_companies'][company.id]}}
         session_info['nomenclature_id'] = pos_session.company_id.nomenclature_id.id
         session_info['fallback_nomenclature_id'] = pos_session.config_id.fallback_nomenclature_id.id
+||||||| f7c3e82df18fd7114bc95aff132dd7ce692c3a1c
+        session_info = pos_session._update_session_info(request.env['ir.http'].session_info())
+=======
+        session_info = pos_session._update_session_info(request.env['ir.http'].session_info())
+        use_lna = bool(pos_session.env["ir.config_parameter"].get_param("point_of_sale.use_lna"))
+>>>>>>> 50039360e05f400d868f0576d387df3fcdd69ee5
         context = {
             'from_backend': 1 if from_backend else 0,
             'use_pos_fake_tours': True if k.get('tours', False) else False,
@@ -99,8 +106,13 @@ class PosController(PortalAccount):
             'pos_session_id': pos_session.id,
             'pos_config_id': pos_session.config_id.id,
             'access_token': pos_session.config_id.access_token,
+<<<<<<< 2bb5414ed67ef37a0e0f024c6fd89b08e51e3bc1
             'last_data_change': pos_session.config_id.last_data_change.strftime("%Y-%m-%d %H:%M:%S"),
             'urls_to_cache': json.dumps(pos_config._get_url_to_cache(request.session.debug))
+||||||| f7c3e82df18fd7114bc95aff132dd7ce692c3a1c
+=======
+            'use_lna': use_lna,
+>>>>>>> 50039360e05f400d868f0576d387df3fcdd69ee5
         }
         response = request.render('point_of_sale.index', context)
         response.headers['Cache-Control'] = 'no-store'

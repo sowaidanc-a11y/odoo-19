@@ -42,8 +42,13 @@
             'web/static/src/core/currency.js',
             'barcodes/static/src/barcode_service.js',
             'point_of_sale/static/src/utils.js',
+<<<<<<< 2bb5414ed67ef37a0e0f024c6fd89b08e51e3bc1
             'point_of_sale/static/src/proxy_trap.js',
             'point_of_sale/static/src/lazy_getter.js',
+||||||| f7c3e82df18fd7114bc95aff132dd7ce692c3a1c
+=======
+            'point_of_sale/static/src/app/utils/init_lna.js',
+>>>>>>> 50039360e05f400d868f0576d387df3fcdd69ee5
             'web/static/lib/bootstrap/js/dist/util/index.js',
             'web/static/lib/bootstrap/js/dist/dom/data.js',
             'web/static/lib/bootstrap/js/dist/dom/event-handler.js',

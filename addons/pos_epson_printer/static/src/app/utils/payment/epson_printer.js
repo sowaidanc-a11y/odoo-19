@@ -22,7 +22,9 @@ function ePOSPrint(children) {
 export class EpsonPrinter extends BasePrinter {
     setup({ ip }) {
         super.setup(...arguments);
-        this.url = window.location.protocol + "//" + ip;
+
+        const protocol = odoo.use_lna ? "http:" : window.location.protocol;
+        this.url = protocol + "//" + ip;
         this.address = this.url + "/cgi-bin/epos/service.cgi?devid=local_printer";
     }
 
@@ -59,6 +61,7 @@ export class EpsonPrinter extends BasePrinter {
      * @override
      */
     async sendPrintingJob(img) {
+<<<<<<< 2bb5414ed67ef37a0e0f024c6fd89b08e51e3bc1:addons/pos_epson_printer/static/src/app/utils/payment/epson_printer.js
         try {
             const res = await fetch(this.address, {
                 method: "POST",
@@ -78,6 +81,39 @@ export class EpsonPrinter extends BasePrinter {
                 printerErrorCode: "Not found, the printer is not reachable",
             };
         }
+||||||| f7c3e82df18fd7114bc95aff132dd7ce692c3a1c:addons/pos_epson_printer/static/src/app/epson_printer.js
+        const res = await fetch(this.address, {
+            method: "POST",
+            body: img,
+        });
+        const body = await res.text();
+        const parser = new DOMParser();
+        const parsedBody = parser.parseFromString(body, "application/xml");
+        const response = parsedBody.querySelector("response");
+        return {
+            result: response.getAttribute("success") === "true",
+            printerErrorCode: response.getAttribute("code"),
+        };
+=======
+        const params = {
+            method: "POST",
+            body: img,
+        };
+
+        if (odoo.use_lna) {
+            params.targetAddressSpace = "local";
+        }
+
+        const res = await fetch(this.address, params);
+        const body = await res.text();
+        const parser = new DOMParser();
+        const parsedBody = parser.parseFromString(body, "application/xml");
+        const response = parsedBody.querySelector("response");
+        return {
+            result: response.getAttribute("success") === "true",
+            printerErrorCode: response.getAttribute("code"),
+        };
+>>>>>>> 50039360e05f400d868f0576d387df3fcdd69ee5:addons/pos_epson_printer/static/src/app/epson_printer.js
     }
 
     /**
