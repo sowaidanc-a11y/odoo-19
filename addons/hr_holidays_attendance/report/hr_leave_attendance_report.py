@@ -76,7 +76,10 @@ class HrLeaveAttendanceReport(models.Model):
     @api.model
     def _read_group(self, domain, groupby=(), aggregates=(), having=(), offset=0, limit=None, order=None) -> list[tuple]:
         if order and any('date' in group for group in groupby):
-            order += ' desc'
+            lower_order = order.lower().strip()
+            # If order already specifies ASC or DESC, do nothing
+            if not lower_order.endswith((' asc', ' desc')):
+                order = f"{order} desc"
         return super()._read_group(domain, groupby, aggregates, having, offset, limit, order)
 
     def _select(self):
