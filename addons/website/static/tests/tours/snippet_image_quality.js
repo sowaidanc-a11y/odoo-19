@@ -1,4 +1,9 @@
-import { insertSnippet, registerWebsitePreviewTour } from "@website/js/tours/tour_utils";
+import {
+    clickOnEditAndWaitEditMode,
+    clickOnSave,
+    insertSnippet,
+    registerWebsitePreviewTour,
+} from "@website/js/tours/tour_utils";
 
 registerWebsitePreviewTour(
     "website_image_quality",
@@ -39,6 +44,37 @@ registerWebsitePreviewTour(
                     throw new Error("Image size should be smaller than original");
                 }
             },
+        },
+        ...clickOnSave(),
+        {
+            content: "Wait for the saved page to reload with the modified image",
+            trigger: ':iframe .s_text_image img:not([src$="s_text_image_default_image"])',
+        },
+        {
+            content: "Verify responsive candidates persist after save",
+            trigger: ':iframe .s_text_image img:not([src$="s_text_image_default_image"])',
+            run() {
+                const img = this.anchor;
+                if (!img?.srcset) {
+                    throw new Error("Modified image should have a srcset");
+                }
+                const candidates = img.srcset
+                    .split(",")
+                    .map((entry) => entry.trim())
+                    .filter(Boolean);
+                if (candidates.length < 2) {
+                    throw new Error("Expected multiple srcset candidates, got: " + img.srcset);
+                }
+                if (img.getAttribute("sizes") !== "100vw") {
+                    throw new Error('Modified image should declare sizes="100vw" after save');
+                }
+            },
+        },
+        ...clickOnEditAndWaitEditMode(),
+        {
+            content: "Re-select the image to adjust its quality",
+            trigger: ":iframe .s_text_image img",
+            run: "click",
         },
         {
             content: "Set high quality",
