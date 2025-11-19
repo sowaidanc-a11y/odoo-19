@@ -1,5 +1,7 @@
 import { ImStatus } from "@mail/core/common/im_status";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
+import { ChannelActionDialog } from "@mail/discuss/core/common/channel_action_dialog";
+import { ChannelInvitation } from "@mail/discuss/core/common/channel_invitation";
 
 import { Component, onWillUpdateProps, onWillStart } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
@@ -7,13 +9,14 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
 export class ChannelMemberList extends Component {
-    static components = { ImStatus, ActionPanel };
-    static props = ["thread", "openChannelInvitePanel", "className?"];
+    static components = { ImStatus, ActionPanel, ChannelActionDialog };
+    static props = ["thread", "className?"];
     static template = "discuss.ChannelMemberList";
 
     setup() {
         super.setup();
         this.store = useService("mail.store");
+        this.dialogService = useService("dialog");
         onWillStart(() => {
             if (this.props.thread.fetchMembersState === "not_fetched") {
                 this.props.thread.fetchChannelMembers();
@@ -53,5 +56,17 @@ export class ChannelMemberList extends Component {
             return;
         }
         this.store.openChat({ partnerId: member.partner_id.id });
+    }
+
+    openInviteDialog() {
+        this.dialogService.add(ChannelActionDialog, {
+            title: this.props.thread.name || this.props.thread.displayName,
+            contentComponent: ChannelInvitation,
+            contentProps: {
+                thread: this.props.thread,
+                close: () => this.store.env.services.dialog.closeAll(),
+            },
+            contentClass: "o-discuss-ChannelInvitation",
+        });
     }
 }
