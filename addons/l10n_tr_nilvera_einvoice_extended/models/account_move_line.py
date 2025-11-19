@@ -10,6 +10,10 @@ class AccountMoveLine(models.Model):
         compute="_compute_l10n_tr_ctsp_number",
         store=True,
         readonly=False,
+        help="The product's CTSP (Turkish product code). \n"
+        "This is automatically copied from the selected product when the line "
+        "is created. It can be manually edited here to override the product's "
+        "default value for this specific invoice line.",
     )
 
     @api.depends("product_id.l10n_tr_ctsp_number")

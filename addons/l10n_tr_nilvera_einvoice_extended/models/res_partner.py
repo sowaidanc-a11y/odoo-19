@@ -4,7 +4,13 @@ from odoo import api, fields, models
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
-    l10n_tr_tax_office_id = fields.Many2one("l10n_tr_nilvera_einvoice_extended.tax.office", string="Turkish Tax Office")
+    l10n_tr_tax_office_id = fields.Many2one(
+        "l10n_tr_nilvera_einvoice_extended.tax.office",
+        string="Turkish Tax Office",
+        help="Specifies the official Turkish Tax Office (Vergi Dairesi) where this partner "
+             "is registered. This is often required for generating valid e-Invoices "
+             "(e-Fatura/e-Arşiv) for this partner.",
+    )
 
     @api.depends('l10n_tr_tax_office_id')
     def _compute_display_name(self):
