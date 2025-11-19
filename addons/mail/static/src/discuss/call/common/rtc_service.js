@@ -43,6 +43,8 @@ function subscribe(target, event, f) {
     return () => target.removeEventListener(event, f);
 }
 
+export const INACTIVE_PTT_KEYDOWN_DELAY = 3000;
+export const PTT_RELEASE_DURATION = 200;
 const SW_MESSAGE_TYPE = {
     POST_RTC_LOGS: "POST_RTC_LOGS",
 };
@@ -298,6 +300,8 @@ export class Rtc extends Record {
     /** callbacks to be called when cleaning the state up after a call */
     cleanups = [];
     /** @type {number} */
+    stoppedKeydownTimeout;
+    /** @type {number} */
     sfuTimeout;
     /** @type {AudioContext} AudioContext used to mix screen and mic audio */
     audioContext;
@@ -518,7 +522,8 @@ export class Rtc extends Record {
             !this.state.channel ||
             !this.store.settings.use_push_to_talk ||
             !this.store.settings.isPushToTalkKey(ev) ||
-            !this.localSession.isTalking
+            !this.localSession.isTalking ||
+            this.pttExtService.voiceActivated
         ) {
             return;
         }
@@ -548,16 +553,21 @@ export class Rtc extends Record {
         this.state.screenTrack.addEventListener("ended", trackEndedFn, { once: true });
     }
 
-    setPttReleaseTimeout(duration = 200) {
+    setPttReleaseTimeout(duration = PTT_RELEASE_DURATION) {
         this.state.pttReleaseTimeout = browser.setTimeout(() => {
-            this.setTalking(false);
-            if (!this.localSession?.isMute) {
-                this.soundEffectsService.play("ptt-release");
-            }
+            this.setStopTalkingFromPttRelease();
         }, Math.max(this.store.settings.voice_active_duration || 0, duration));
     }
 
-    onPushToTalk() {
+    setStopTalkingFromPttRelease() {
+        browser.clearTimeout(this.stoppedKeydownTimeout);
+        this.setTalking(false);
+        if (!this.localSession?.isMute) {
+            this.soundEffectsService.play("ptt-release");
+        }
+    }
+
+    onPushToTalk({ withAutoRelease = true } = {}) {
         if (
             !this.state.channel ||
             this.store.settings.isRegisteringKey ||
@@ -566,6 +576,12 @@ export class Rtc extends Record {
             return;
         }
         browser.clearTimeout(this.state.pttReleaseTimeout);
+        browser.clearTimeout(this.stoppedKeydownTimeout);
+        if (withAutoRelease) {
+            this.stoppedKeydownTimeout = browser.setTimeout(() => {
+                this.setStopTalkingFromPttRelease();
+            }, Math.max(this.store.settings.voice_active_duration || 0, PTT_RELEASE_DURATION) + INACTIVE_PTT_KEYDOWN_DELAY);
+        }
         if (!this.localSession.isTalking && !this.localSession.isMute) {
             this.soundEffectsService.play("ptt-press");
         }
