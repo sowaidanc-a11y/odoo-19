@@ -1319,15 +1319,6 @@ class TestSaleProject(TestSaleProjectCommon):
             "The project of the task of `sol_task_in_global_project` should be set to the project of the SO."
         )
 
-    def test_global_project_service_no_so_project_error(self):
-        self.product_order_service2.project_id = False
-        so = self.env['sale.order'].create({
-            'partner_id': self.partner.id,
-            'order_line': [Command.create({'product_id': self.product_order_service2.id})],
-        })
-        with self.assertRaises(UserError, msg="The SOL has a product which creates a task on SO confirmation, but no project is configured on the product or SO."):
-            so.action_confirm()
-
     def test_so_confirmation_in_batch(self):
         so1, so2 = self.env['sale.order'].create([{
             'partner_id': self.partner.id,

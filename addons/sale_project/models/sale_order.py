@@ -34,6 +34,23 @@ class SaleOrder(models.Model):
     completed_task_percentage = fields.Float(compute="_compute_completed_task_percentage", groups="project.group_project_user", export_string_translation=False)
     project_id = fields.Many2one('project.project', domain=[('allow_billable', '=', True), ('is_template', '=', False)], copy=False, help="A task will be created for the project upon sales order confirmation. The analytic distribution of this project will also serve as a reference for newly created sales order items.")
     project_account_id = fields.Many2one('account.analytic.account', related='project_id.account_id')
+    project_required = fields.Boolean(string="Project required", compute="_compute_project_required")
+
+    @api.depends('order_line', 'order_line.product_id')
+    def _compute_project_required(self):
+        for order in self:
+            order.project_required = False
+            if any(l.service_tracking in ('project_only', 'task_in_project') for l in order.order_line):
+                continue
+
+            task_lines = order.order_line.filtered(lambda l: l.service_tracking == 'task_global_project')
+            if not task_lines:
+                continue
+
+            if any(l.product_id.project_id or l.product_id.product_tmpl_id.project_id for l in task_lines):
+                continue
+
+            order.project_required = not bool(order.project_id)
 
     def _compute_milestone_count(self):
         read_group = self.env['project.milestone']._read_group(
