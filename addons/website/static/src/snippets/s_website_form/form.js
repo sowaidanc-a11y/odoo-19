@@ -18,6 +18,7 @@ import {
     serializeDateTime,
 } from "@web/core/l10n/dates";
 import wUtils from "@website/js/utils";
+import { rpc } from "@web/core/network/rpc";
 
 const { DateTime } = luxon;
 
@@ -302,7 +303,7 @@ export class Form extends Interaction {
     async send() {
         this.el.querySelector("#s_website_form_result, #o_website_form_result")?.replaceChildren(); // !compatibility
         this.removeErrorMessages();
-        if (!this.checkErrorFields({})) {
+        if (!(await this.checkErrorFields({}))) {
             this.updateStatus("error", _t("Please fill in the form correctly."));
             return false;
         }
@@ -518,7 +519,7 @@ export class Form extends Interaction {
         });
     }
 
-    checkErrorFields(errorFields) {
+    async checkErrorFields(errorFields) {
         let formValid = true;
         // Loop on all fields
         for (const fieldEl of this.el.querySelectorAll(".form-field, .s_website_form_field")) {
@@ -534,7 +535,7 @@ export class Form extends Interaction {
                     ".s_website_form_input:not(#editable_select), .o_website_form_input:not(#editable_select)"
                 ),
             ]; // !compatibility
-            const invalidInputs = inputEls.filter((inputEl) => {
+            const checkEachInputElOfField = async (inputEl) => {
                 // Special check for multiple required checkbox for same
                 // field as it seems checkValidity forces every required
                 // checkbox to be checked, instead of looking at other
@@ -572,11 +573,25 @@ export class Form extends Interaction {
                     if (!date || !date.isValid) {
                         return true;
                     }
-                } else if (inputEl.type === "file" && !this.isFileInputValid(inputEl)) {
+                } else if (inputEl.type === "file" && !(await this.isFileInputValid(inputEl))) {
                     return true;
                 } else if (this.requirementFunction(fieldEl) === false) {
                     this.updateStatusInline(fieldEl.dataset.errorMessage, inputEl);
                     return true;
+                } else if (inputEl.dataset.characterLimit) {
+                    const maxChars = parseInt(inputEl.dataset.maxChars);
+                    const minChars = parseInt(inputEl.dataset.minChars);
+                    const valueLength = inputEl.value.length;
+                    if (valueLength > maxChars || valueLength < minChars) {
+                        this.updateStatusInline(
+                            _t(
+                                "Value of this field does not lie within character limit.(Max: %(maxChars)s, Min: %(minChars)s)",
+                                { maxChars, minChars }
+                            ),
+                            inputEl
+                        );
+                        return true;
+                    }
                 }
 
                 // Note that checkValidity also takes care of the case where
@@ -589,7 +604,14 @@ export class Form extends Interaction {
                 // some condition is fulfilled. If such a field is required,
                 // it is only required when visible for example.
                 return !inputEl.checkValidity();
-            });
+            };
+
+            const validationResults = await Promise.all(
+                inputEls.map(async (inputEl) => {
+                    return await checkEachInputElOfField.call(this, inputEl);
+                })
+            );
+            const invalidInputs = validationResults.filter((validationResult) => validationResult);
 
             // Update field color if invalid or erroneous
             const controlEls = fieldEl.querySelectorAll(
@@ -685,7 +707,7 @@ export class Form extends Interaction {
      * @param {HTMLElement} inputEl an input of type file
      * @returns {Boolean} true if the input is valid, false otherwise.
      */
-    isFileInputValid(inputEl) {
+    async isFileInputValid(inputEl) {
         // Note: the `maxFilesNumber` and `maxFileSize` data-attributes may
         // not always be present, if the Form comes from an older version
         // for example.
@@ -716,6 +738,49 @@ export class Form extends Interaction {
                 }
             }
         }
+        const restrictFileTypes = inputEl.dataset.restrictFileTypes;
+        if (restrictFileTypes) {
+            for (const file of Object.values(inputEl.files)) {
+                let isValidType = true;
+                try {
+                    const buffer = await file.slice(0, 1024).arrayBuffer();
+                    const bytes = new Uint8Array(buffer);
+                    const file_data = btoa(String.fromCharCode(...bytes));
+
+                    const result = await rpc("/website/form/check_type", { file_data: file_data });
+                    const mimetype = JSON.parse(result).mimetype;
+
+                    const isOnlyPdf = inputEl.dataset.onlyPdf;
+                    const allowedFileTypes = inputEl.dataset.allowedFileTypes;
+
+                    if (isOnlyPdf && mimetype !== "application/pdf") {
+                        isValidType = false;
+                        const errorMessage = _t(
+                            "Please fill in the form correctly. The file “%(fileName)s” has an invalid file type. The only allowed type is: PDF",
+                            { fileName: file.name }
+                        );
+                        this.updateStatusInline(errorMessage, inputEl);
+                    } else if (
+                        allowedFileTypes &&
+                        !JSON.parse(allowedFileTypes).some((type) =>
+                            this.restrictFileTypesCheck[type](mimetype)
+                        )
+                    ) {
+                        isValidType = false;
+                        const errorMessage = _t(
+                            "Please fill in the form correctly. The file “%(fileName)s” has an invalid file type. Allowed types are: %(allowedFileTypes)s.",
+                            { fileName: file.name, allowedFileTypes: allowedFileTypes }
+                        );
+                        this.updateStatusInline(errorMessage, inputEl);
+                    }
+                } catch (err) {
+                    const errorMessage = _t("Error reading file: %(arr)s", { err });
+                    this.updateStatusInline(errorMessage, inputEl);
+                }
+                return isValidType;
+            }
+        }
+
         return true;
     }
 
@@ -753,10 +818,30 @@ export class Form extends Interaction {
                 return value.includes(comparable);
             case "!contains":
                 return !value.includes(comparable);
-            case "substring":
-                return value.includes(comparable);
-            case "!substring":
-                return !value.includes(comparable);
+            case "substring": {
+                const wordlist = JSON.parse(comparable);
+                return wordlist.every((obj) => value.includes(obj.word.trim()));
+            }
+            case "!substring": {
+                const wordlist = JSON.parse(comparable);
+                return wordlist.every((obj) => {
+                    const trimmed_word = obj.word.trim();
+                    if (!trimmed_word) {
+                        // Empty string will be present in every string
+                        // possible that's why bypassing it.
+                        return true;
+                    }
+                    return !value.includes(trimmed_word);
+                });
+            }
+            case "domain": {
+                const domainlist = JSON.parse(comparable);
+                if (!domainlist.length) {
+                    // if no domain is provided, bypass the check.
+                    return true;
+                }
+                return domainlist.some((obj) => value.endsWith(`@${obj.domain.trim()}`));
+            }
             case "equal":
             case "selected":
                 return value === comparable;
@@ -1064,6 +1149,64 @@ export class Form extends Interaction {
             error.remove();
         });
     }
+
+    isDoc(mimetype) {
+        const allowedTypes = [
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.ms-powerpoint",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "text/plain",
+            "application/pdf",
+        ];
+        return allowedTypes.includes(mimetype);
+    }
+
+    isImage(mimetype) {
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/svg+xml",
+            "image/webp",
+            "image/apng",
+        ];
+        return allowedTypes.includes(mimetype);
+    }
+
+    isVideo(mimetype) {
+        const allowedTypes = [
+            "video/quicktime",
+            "video/mpeg",
+            "video/x-msvideo",
+            "video/x-matroska",
+            "video/webm",
+            "video/mp4",
+        ];
+        return allowedTypes.includes(mimetype);
+    }
+
+    isAudio(mimetype) {
+        const allowedTypes = [
+            "audio/mpeg",
+            "audio/mp4",
+            "audio/x-m4a",
+            "audio/aac",
+            "audio/aacp",
+            "audio/wav",
+            "audio/x-wav",
+        ];
+        return allowedTypes.includes(mimetype);
+    }
+
+    restrictFileTypesCheck = {
+        documents: this.isDoc,
+        videos: this.isVideo,
+        audios: this.isAudio,
+        images: this.isImage,
+    };
 }
 
 registry.category("public.interactions").add("website.form", Form);

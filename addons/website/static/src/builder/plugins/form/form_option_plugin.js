@@ -167,6 +167,10 @@ export class FormOptionPlugin extends Plugin {
             SetDefaultErrorMessageAction,
             SetRequirementComparatorAction,
             SetMultipleFilesAction,
+            ToggleCharacterLimitAction,
+            ToggleRestrictFileTypesAction,
+            SetFileTypesAction,
+            SetOnlyPdfAction,
         },
         content_not_editable_selectors: ".s_website_form form",
         content_editable_selectors: [
@@ -827,11 +831,27 @@ export class FormOptionPlugin extends Plugin {
      * @returns {string} The default error message.
      */
     defaultMessage(comparator, condition, between, type) {
+        if (condition && comparator === "domain") {
+            const domainslist = JSON.parse(condition);
+            const domains = domainslist.map((obj) => obj.domain.trim());
+            return _t("Please enter email address with one the allowed domains: '%s'", domains);
+        }
+
+        if (condition && comparator === "substring") {
+            const wordlist = JSON.parse(condition);
+            const words = wordlist.map((obj) => obj.word.trim());
+            return _t("This field must include keywords: '%s'", words);
+        }
+
+        if (condition && comparator === "!substring") {
+            const wordlist = JSON.parse(condition);
+            const words = wordlist.map((obj) => obj.word.trim());
+            return _t("This field must not include keywords: '%s'", words);
+        }
+
         const textMessages = {
             contains: _t("This field must include keyword %s.", condition),
             "!contains": _t("This field must not include keyword %s.", condition),
-            substring: _t("This field must include keyword %s.", condition),
-            "!substring": _t("This field must not include keyword %s.", condition),
             greater: _t("Invalid: field is not greater than %s.", condition),
             less: _t("Invalid: field is not less than %s.", condition),
             "greater or equal": _t("Invalid: field is not greater than or equal to %s.", condition),
@@ -1307,6 +1327,65 @@ export class SetRequirementComparatorAction extends BuilderAction {
     static dependencies = ["websiteFormOption"];
     apply({ editingElement: fieldEl }) {
         this.dependencies.websiteFormOption.clearValidationDataset(fieldEl);
+    }
+}
+
+export class ToggleCharacterLimitAction extends BuilderAction {
+    static id = "toggleCharacterLimit";
+    apply({ editingElement: inputEl }) {
+        inputEl.dataset.maxChars = 100;
+        inputEl.dataset.minChars = 0;
+    }
+    clean({ editingElement: inputEl }) {
+        delete inputEl.dataset.maxChars;
+        delete inputEl.dataset.minChars;
+    }
+}
+export class ToggleRestrictFileTypesAction extends BuilderAction {
+    static id = "toggleRestrictFileTypes";
+    clean({ editingElement: inputEl }) {
+        delete inputEl.dataset.allowedFileTypes;
+        delete inputEl.dataset.onlyPdf;
+    }
+}
+
+export class SetOnlyPdfAction extends BuilderAction {
+    static id = "setOnlyPdf";
+    apply({ editingElement: inputEl }) {
+        delete inputEl.dataset.allowedFileTypes;
+    }
+}
+
+export class SetFileTypesAction extends BuilderAction {
+    static id = "setFileTypes";
+    apply({ editingElement: inputEl, params: { mainParam: value } }) {
+        let allowedFileTypes = [];
+        if (inputEl.dataset.allowedFileTypes) {
+            allowedFileTypes = JSON.parse(inputEl.dataset.allowedFileTypes);
+        }
+        if (!allowedFileTypes.includes(value)) {
+            allowedFileTypes.push(value);
+        }
+        inputEl.dataset.allowedFileTypes = JSON.stringify(allowedFileTypes);
+        delete inputEl.dataset.onlyPdf;
+    }
+    clean({ editingElement: inputEl, params: { mainParam: value } }) {
+        if (inputEl.dataset.allowedFileTypes) {
+            let allowedFileTypes = JSON.parse(inputEl.dataset.allowedFileTypes);
+            allowedFileTypes = allowedFileTypes.filter((fileType) => fileType !== value);
+            if (allowedFileTypes.length) {
+                inputEl.dataset.allowedFileTypes = JSON.stringify(allowedFileTypes);
+            } else {
+                delete inputEl.dataset.allowedFileTypes;
+            }
+        }
+    }
+    isApplied({ editingElement: inputEl, params: { mainParam: value } }) {
+        if (inputEl.dataset.allowedFileTypes) {
+            const currentValue = JSON.parse(inputEl.dataset.allowedFileTypes);
+            return currentValue.includes(value);
+        }
+        return false;
     }
 }
 /**

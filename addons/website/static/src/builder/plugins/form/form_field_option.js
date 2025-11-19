@@ -157,8 +157,7 @@ export class FormFieldOption extends BaseOptionComponent {
         return (
             el.dataset.requirementComparator &&
             !this.domStateCurrentFieldInput.hasDateTimePicker &&
-            (this.domStateCurrentFieldInput.isTextArea ||
-                this.canHaveTextValidationCondition.includes(currentFieldInputEl.type))
+            currentFieldInputEl.type === "number"
         );
     }
     get isTextConditionOperatorVisible() {
@@ -192,6 +191,27 @@ export class FormFieldOption extends BaseOptionComponent {
         return (
             fieldEl.classList.contains("s_website_form_custom") ||
             ["one2many", "many2many"].includes(fieldEl.dataset.type)
+        );
+    }
+    /**
+     * Determines the visibility of the word list input field used for
+     * validation.
+     * Word list allows users to specify a list of words for text-based fields
+     * to either include or exclude based on the selected comparator.
+     *
+     * @returns {boolean} Whether the word list input should be visible.
+     */
+    get showWordlist() {
+        const el = this.env.getEditingElement();
+        const currentFieldInputEl = getCurrentFieldInputEl(el);
+        return (
+            el.dataset.requirementComparator &&
+            el.dataset.requirementComparator !== "domain" &&
+            !this.domStateCurrentFieldInput.hasDateTimePicker &&
+            (this.domStateCurrentFieldInput.isTextArea ||
+                ["text", "email", "tel", "url", "search", "password"].includes(
+                    currentFieldInputEl.type
+                ))
         );
     }
 }
