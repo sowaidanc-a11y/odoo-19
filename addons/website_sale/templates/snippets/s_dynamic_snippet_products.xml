@@ -32,7 +32,9 @@
                 t-value="'oe_website_sale ' + default_design_classes"
             />
             <t t-set="main_page_url" t-value="'/shop'"/>
-            <t t-call="website_sale.s_dynamic_snippet_products_preview_data"/>
+            <t t-set="snippet_title" t-valuef="Featured products"/>
+            <t t-set="snippet_description" t-valuef="Explore our curated selection and find the products that perfectly match your needs."/>
+            <t t-set="is_snippet_products" t-value="true"/>
         </t>
     </template>
     <!-- Multi record snippets (coming soon...) -->

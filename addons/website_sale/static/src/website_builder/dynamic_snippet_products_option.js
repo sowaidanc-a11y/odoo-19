@@ -19,6 +19,7 @@ export class DynamicSnippetProductsOption extends BaseOptionComponent {
         });
         this.domState = useDomState((el) => ({
             isAlternative: el.classList.contains("o_wsale_alternative_products"),
+            isMobileView: this.env.editor.config.isMobileView(el),
         }));
         this.dynamicOptionParams.showFilterOption = () =>
             Object.values(this.dynamicOptionParams.dynamicFilters).length > 1 &&

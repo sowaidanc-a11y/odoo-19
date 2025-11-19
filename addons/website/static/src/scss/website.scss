@@ -1440,13 +1440,16 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacer
 
 // Multiple visible items configuration for carousels
 .carousel.o_carousel_multi_items {
-    --o-carousel-item-width-percentage: 25%;
+    --o-carousel-chunk-size: 4;
+    --o-carousel-gap: #{map-get($spacers, 3)};
+    --o-carousel-item-width-percentage: calc(100% / var(--o-carousel-chunk-size) - (var(--o-carousel-gap) * (var(--o-carousel-chunk-size) - 1) / var(--o-carousel-chunk-size)));
 
     @include media-breakpoint-up(md) {
         .carousel-inner {
             // Display the carousel items in a row
             display: flex;
             flex-wrap: nowrap;
+            gap: var(--o-carousel-gap);
 
             // Slide right animation
             .carousel-item.active,
