@@ -34,4 +34,12 @@ export class StockOrderpointListController extends ListController {
             onClose: () => { this.actionService.doAction({type: 'ir.actions.client', tag: 'reload'}); },
         });
     }
+
+    async createRecord() {
+        const location_id = this.props.domain.find(([field]) => field === "location_id")?.[2];
+        await super.createRecord(...arguments);
+        if (this.editedRecord && Number.isInteger(location_id)) {
+            this.editedRecord.update({ location_id: { id: location_id } });
+        }
+    }
 }
