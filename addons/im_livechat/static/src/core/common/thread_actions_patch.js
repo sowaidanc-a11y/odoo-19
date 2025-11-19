@@ -11,8 +11,16 @@ patch(ThreadAction.prototype, {
             "meeting-chat",
         ];
         if (
+<<<<<<< 8532485516d8da7ad99ce8ecab004c6ce2862728
             channel?.channel_type === "livechat" &&
             !store.self_user &&
+||||||| 5ab45d45073463495e517aca9fd061415a73e893
+            thread?.channel_type === "livechat" &&
+            !store.self_partner &&
+=======
+            thread?.channel_type === "livechat" &&
+            store.self_partner?.main_user_id?.share !== false &&
+>>>>>>> 65a7048e2fb6cf91925fbff0f90c5b6e90de802e
             !visitorActions.includes(action.id)
         ) {
             return false;
