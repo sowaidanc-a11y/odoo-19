@@ -11,21 +11,21 @@ class MailingMailingTest(models.TransientModel):
     _name = 'mailing.mailing.test'
     _description = 'Sample Mail Wizard'
     # allow mailing.mailing.test records to live for 10h (instead of 1h default)
-    # used for quality of life in combination with '_default_email_to'
+    # used for quality of life in combination with 'get_last_used_test_email'
     _transient_max_hours = 10.0
 
-    def _default_email_to(self):
-        """ Fetch the last used 'email_to' to populate the email_to value, fallback to user email.
+    email_to = fields.Text(string='Recipients', required=True,
+                           help='Carriage-return-separated list of email addresses.')
+    mass_mailing_id = fields.Many2one('mailing.mailing', string='Mailing', required=True, ondelete='cascade')
+
+    def get_last_used_test_email(self):
+        """ Fetch the last used 'email_to' to populate the test email input in preview popover, fallback to user email.
          This enables a user to do quick successive tests without having to type it every time.
          As this is a transient model, it will not always work, but is sufficient as just a default
          value. """
         return self.env['mailing.mailing.test'].search([
             ('create_uid', '=', self.env.uid),
         ], order='create_date desc', limit=1).email_to or self.env.user.email_formatted
-
-    email_to = fields.Text(string='Recipients', required=True,
-                           help='Carriage-return-separated list of email addresses.', default=_default_email_to)
-    mass_mailing_id = fields.Many2one('mailing.mailing', string='Mailing', required=True, ondelete='cascade')
 
     def send_mail_test(self):
         self.ensure_one()
@@ -44,7 +44,8 @@ class MailingMailingTest(models.TransientModel):
                 invalid_candidates.append(candidate)
 
         mailing = self.mass_mailing_id
-        record = self.env[mailing.mailing_model_real].search([], limit=1)
+        preview_id = ctx['preview_id']
+        record = self.env[mailing.mailing_model_real].search([('id', '=', preview_id)], limit=1)
 
         # If there is atleast 1 record for the model used in this mailing, then we use this one to render the template
         # Downside: Qweb syntax is only tested when there is atleast one record of the mailing's model
@@ -88,12 +89,16 @@ class MailingMailingTest(models.TransientModel):
         mails_sudo.with_context({'mailing_test_mail': True}).send()
 
         notification_messages = []
+        has_sent = False
+
         if invalid_candidates:
             notification_messages.append(
-                _('Mailing addresses incorrect: %s', ', '.join(invalid_candidates)))
+                _("Mailing addresses incorrect: %s", ", ".join(invalid_candidates))
+            )
 
         for mail_sudo in mails_sudo:
             if mail_sudo.state == 'sent':
+                has_sent = True
                 notification_messages.append(
                     _('Test mailing successfully sent to %s', mail_sudo.email_to))
             elif mail_sudo.state == 'exception':
@@ -110,4 +115,14 @@ class MailingMailingTest(models.TransientModel):
                 [Markup('<li>%s</li>') % notification_message for notification_message in notification_messages]
             ))
 
-        return True
+        if has_sent:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'message': _('Test mailing successfully sent'),
+                    'type': 'success',
+                },
+            }
+
+        return None

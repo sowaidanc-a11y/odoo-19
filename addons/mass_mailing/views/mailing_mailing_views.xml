@@ -37,6 +37,7 @@
             <field name="arch" type="xml">
                 <list string="Mailings" sample="1" class="o_mass_mailing_mailing_tree">
                     <field name="calendar_date" string="Date" widget="datetime"/>
+                    <field name="name" string="Name" optional="hide"/>
                     <field name="subject" readonly="state in ('sending', 'done')"/>
                     <field name="mailing_model_id" string="Recipients" optional="hide"/>
                     <field name="user_id" widget="many2one_avatar_user"/>
@@ -69,7 +70,7 @@
                             invisible="state in ('in_queue', 'sending', 'done')" data-hotkey="v"/>
                         <button name="action_duplicate" type="object" class="btn-secondary" string="Duplicate"
                             data-hotkey="d" invisible="state != 'done'"/>
-                        <button name="action_test" type="object" class="btn-secondary" string="Test" data-hotkey="k"/>
+                        <button name="action_preview" type="object" class="btn-secondary" string="Preview" data-hotkey="k" invisible="is_body_empty"/>
                         <button name="action_cancel" type="object" invisible="state != 'in_queue'" class="btn-secondary" string="Cancel" data-hotkey="x"/>
                         <button name="action_retry_failed" type="object" invisible="state != 'done' or failed == 0" class="oe_highlight" string="Retry" data-hotkey="y"/>
                         <button type="object"
@@ -92,7 +93,7 @@
                                     type="object">
                                 <strong>
                                     <field name="canceled" class="oe_inline me-2"/>
-                                    <span name="canceled_text">emails have been cancelled and will not be sent.</span>
+                                    <span name="canceled_text">emails have been cancelled.</span>
                                 </strong>
                             </button>
                         </div>
@@ -116,28 +117,28 @@
                                 </strong>
                             </button>
                         </div>
+                        <div class="o_mails_failed" invisible="state != 'done' or failed == 0">
+                            <button class="btn btn-link py-0"
+                                    name="action_view_traces_failed"
+                                    type="object">
+                                <strong>
+                                    <field name="failed_bounced_total" class="oe_inline me-2"/>
+                                    <span name="failed_text">emails failed.</span>
+                                </strong>
+                            </button>
+                        </div>
                         <div class="o_mails_sent" invisible="sent == 0 and state in ('draft', 'test', 'in_queue')">
                             <button class="btn btn-link py-0"
                                     name="action_view_traces_sent"
                                     type="object">
                                 <strong>
                                     <field name="sent" class="oe_inline me-2"/>
-                                    <span name="sent">emails have been sent.</span>
+                                    <span name="sent">emails have been delivered.</span>
                                 </strong>
                             </button>
                             <strong class="d-block" invisible="mailing_type == 'mail' or not ab_testing_enabled or state != 'done' or sent != 0 or failed != 0 or canceled != 0">
                                 <span name="ab_test_text">There wasn't enough recipients given to this mailing. </span>
                             </strong>
-                        </div>
-                        <div class="o_mails_failed" invisible="state != 'done' or failed == 0">
-                            <button class="btn btn-link py-0"
-                                    name="action_view_traces_failed"
-                                    type="object">
-                                <strong>
-                                    <field name="failed" class="oe_inline me-2"/>
-                                    <span name="failed_text">emails could not be sent.</span>
-                            </strong>
-                            </button>
                         </div>
 
                         <div class="o_mails_in_queue" invisible="state != 'in_queue'">
@@ -233,7 +234,7 @@
                                             <field name="contact_list_ids" widget="many2many_tags"
                                                 placeholder="Select recipients..." class="oe_inline mb-0"
                                                 context="{'form_view_ref': 'mass_mailing.mailing_list_view_form_simplified'}"
-                                                readonly="state in ('sending', 'done')"/>
+                                                readonly="state in ('sending', 'done')" options="{'color_field': 'color'}"/>
                                             <button icon="fa-user-plus" type="object" class="btn btn-secondary py-0 px-1 ms-1"
                                                 invisible="not contact_list_ids or not contact_list_ids or state in ('sending', 'done')"
                                                 name="action_view_mailing_contacts" title="Add Mailing Contacts"/>

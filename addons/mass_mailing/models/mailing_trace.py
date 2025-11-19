@@ -74,6 +74,7 @@ class MailingTrace(models.Model):
     # document
     model = fields.Char(string='Document model', required=True)
     res_id = fields.Many2oneReference(string='Document ID', model_field='model')
+    recipient = fields.Char(compute="_compute_recipient")
     # campaign data
     mass_mailing_id = fields.Many2one('mailing.mailing', string='Mailing', index=True, ondelete='cascade')
     campaign_id = fields.Many2one(
@@ -125,12 +126,36 @@ class MailingTrace(models.Model):
         for trace in self:
             trace.display_name = f'{trace.trace_type}: {trace.mass_mailing_id.name} ({trace.id})'
 
+    @api.depends('res_id')
+    def _compute_recipient(self):
+        result = self.grouped('model')
+        res_id_to_name = {}
+        for model, traces in result.items():
+            res_ids = traces.mapped('res_id')
+            res_id_records = self.env[model].browse(res_ids)
+            for res in res_id_records:
+                res_id_to_name[res.id] = res.name
+
+        for trace in self:
+            trace.recipient = res_id_to_name[trace.res_id]
+
     @api.model_create_multi
     def create(self, vals_list):
         for values in vals_list:
             if 'mail_mail_id' in values:
                 values['mail_mail_id_int'] = values['mail_mail_id']
         return super().create(vals_list)
+
+    def action_retry(self):
+        traces = self.filtered(lambda t: t.trace_status in ("error", "cancel", "bounce"))
+        if not traces:
+            return
+        mailings = traces.mapped("mass_mailing_id")
+        mails = traces.mapped("mail_mail_id")
+        mails.unlink()
+        traces.unlink()
+        for mailing in mailings:
+            mailing.action_put_in_queue()
 
     def action_view_contact(self):
         self.ensure_one()
@@ -140,6 +165,16 @@ class MailingTrace(models.Model):
             'res_model': self.model,
             'target': 'current',
             'res_id': self.res_id
+        }
+
+    def action_view_mailing(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "view_mode": "form",
+            "res_model": "mailing.mailing",
+            "target": "current",
+            "res_id": self.mass_mailing_id.id,
         }
 
     def set_sent(self, domain=None):

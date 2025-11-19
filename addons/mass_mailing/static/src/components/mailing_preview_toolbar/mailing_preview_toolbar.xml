@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="mass_mailing.MailingPreviewToolbar">
+        <div class="me-0" t-if="!this.env.isSmall">
+            <button type="button" class="btn btn-sm me-1" t-on-click="desktopPreview"
+                    t-att-class="!this.state.isMobile ? 'btn-primary' : 'btn-secondary'">
+                <i class="fa fa-desktop" title="Desktop Preview"/>
+            </button>
+            <button type="button" class="btn btn-sm" t-on-click="mobilePreview"
+                    t-att-class="this.state.isMobile ? 'btn-primary' : 'btn-secondary'">
+                <i class="fa fa-lg fa-mobile" title="Mobile Preview"/>
+            </button>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<odoo>
+
+        <record id="mailing_mailing_preview_view_form" model="ir.ui.view" >
+            <field name="name">mailing.mailing.preview.form</field>
+            <field name="model">mailing.mailing.preview</field>
+            <field name="arch" type="xml">
+                <form string="Mailing Preview">
+                    <sheet>
+                        <field name="mass_mailing_id" invisible="1"/>
+                        <widget name="mailing_test_popover"/>
+                        <div class="d-flex gap-3">
+                            <group>
+                                <field name="preview_for" readonly="False" options="{'hide_model': True, 'no_create': True, 'no_open': True}"/>
+                            </group>
+                            <widget name="mailing_preview_toolbar"/>
+                        </div>
+                        <div class="row">
+                            <field name="email_from" class="fw-bold"/>
+                            <field name="subject" readonly="1" class="fw-bold"/>
+                        </div>
+                        <group class="mt-3">
+                            <field name="body_html" widget="mailing_preview_iframe" nolabel="1"/>
+                        </group>
+                    </sheet>
+                    <footer>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_mailing_preview" model="ir.actions.act_window">
+            <field name="name">Mailing Preview</field>
+            <field name="res_model">mailing.mailing.preview</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+</odoo>
