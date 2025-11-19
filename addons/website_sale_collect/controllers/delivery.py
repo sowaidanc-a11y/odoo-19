@@ -8,11 +8,17 @@ from odoo.addons.website_sale.controllers.delivery import Delivery
 class InStoreDelivery(Delivery):
 
     @route()
-    def website_sale_get_pickup_locations(self, zip_code=None, **kwargs):
-        """ Override of `website_sale` to set the pickup in store delivery method on the order in
-        order to retrieve pickup locations when called from the product page. If there is no order
-        create a temporary one to display pickup locations.
+    def website_sale_get_pickup_locations(self, zip_code=None, country_code=None, **kwargs):
+        """ Override of `website_sale` to:
+        1. get the pickup locations depending on the country selector
+        2. set the pickup in store delivery method on the order in order to retrieve pickup
+        locations when called from the product page. If there is no order create a temporary one to
+        display pickup locations.
         """
+        if country_code:
+            kwargs['country'] = request.env['res.country'].search(
+                [('code', '=', country_code)], limit=1,
+            )
         if kwargs.get('product_id'):  # Called from the product page.
             order_sudo = request.cart
             in_store_dm = request.website.sudo().in_store_dm_id

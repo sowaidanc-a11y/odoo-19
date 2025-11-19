@@ -103,10 +103,20 @@ class DeliveryCarrier(models.Model):
             else:  # Called from the checkout page.
                 in_store_stock_data = {'in_stock': order_sudo._is_in_stock(wh.id)}
 
+            country = wh.partner_id.country_id
             # Calculate the distance between the partner address and the warehouse location.
             pickup_location_values.update({
                 'additional_data': {'in_store_stock_data': in_store_stock_data},
                 'distance': utils.calculate_partner_distance(partner_address, wh.partner_id),
+                # add country info for country selector.
+                'country': {
+                    'value': {
+                        'name': country.name,
+                        'code': country.code,
+                        'image_url': country.image_url,
+                    },
+                    'label': country.name,
+                },
             })
             pickup_locations.append(pickup_location_values)
 
