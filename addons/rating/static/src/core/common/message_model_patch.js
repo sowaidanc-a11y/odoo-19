@@ -10,7 +10,7 @@ patch(Message.prototype, {
     },
 
     computeIsEmpty() {
-        return super.computeIsEmpty() && !this.rating_id && !this.rating_value;
+        return super.computeIsEmpty() && !this.rating_id;
     },
 
     get removeParams() {
