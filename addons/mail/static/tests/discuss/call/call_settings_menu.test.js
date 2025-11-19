@@ -13,27 +13,10 @@ import { describe, test, expect } from "@odoo/hoot";
 import { advanceTime } from "@odoo/hoot-mock";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 
-import { browser } from "@web/core/browser/browser";
-
 describe.current.tags("desktop");
 defineMailModels();
 
 test("Renders the call settings", async () => {
-    patchWithCleanup(browser.navigator.mediaDevices, {
-        enumerateDevices: () =>
-            Promise.resolve([
-                {
-                    deviceId: "mockAudioDeviceId",
-                    kind: "audioinput",
-                    label: "mockAudioDeviceLabel",
-                },
-                {
-                    deviceId: "mockVideoDeviceId",
-                    kind: "videoinput",
-                    label: "mockVideoDeviceLabel",
-                },
-            ]),
-    });
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     patchUiSize({ size: SIZES.SM });
@@ -47,8 +30,7 @@ test("Renders the call settings", async () => {
     await contains("label[aria-label='Camera']");
     await contains("label[aria-label='Microphone']");
     await contains("label[aria-label='Speakers']");
-    await contains("option[value=mockAudioDeviceId]");
-    await contains("option[value=mockVideoDeviceId]");
+    await contains("option", { textContent: "Permission Needed", count: 3 });
     await contains("button", { text: "Voice Detection" });
     await contains("button", { text: "Push to Talk" });
     await contains("span", { text: "Voice detection sensitivity" });

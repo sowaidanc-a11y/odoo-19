@@ -2,12 +2,15 @@
 <templates xml:space="preserve">
 
     <t t-name="discuss.CallDeviceSelect">
-        <select name="inputDevice" class="form-select d-flex shadow-sm" t-on-change="onChangeSelectAudioInput">
-            <option value="">Browser default</option>
-            <t t-foreach="state.userDevices" t-as="device" t-key="device_index">
-                <option t-if="device.kind === props.kind" t-att-selected="isSelected(device.deviceId)" t-att-value="device.deviceId">
-                    <t t-esc="device.label || 'device ' + device_index"/>
-                </option>
+        <select name="inputDevice" class="form-select d-flex shadow-sm" t-on-change="onChangeSelectAudioInput" t-att-disabled="!isPermissionGranted(props.kind)">
+            <option t-if="!isPermissionGranted(props.kind)" value="" selected="true">Permission Needed</option>
+            <t t-else="">
+                <option t-if="!isBrowserChrome" value="">Browser Default</option>
+                <t t-foreach="state.userDevices" t-as="device" t-key="device_index">
+                    <option t-if="device.kind === props.kind" t-att-selected="isSelected(device.deviceId)" t-att-value="device.deviceId">
+                        <t t-esc="device.label || 'device ' + device_index"/>
+                    </option>
+                </t>
             </t>
         </select>
     </t>
