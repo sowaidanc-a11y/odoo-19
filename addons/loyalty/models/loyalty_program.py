@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -429,22 +429,36 @@ class LoyaltyProgram(models.Model):
         }
         return action
 
-    @api.ondelete(at_uninstall=False)
-    def _unlink_except_active(self):
-        if any(program.active for program in self):
-            raise UserError(_('You can not delete a program in an active state'))
-
-    def toggle_active(self):
-        res = super().toggle_active()
-        # Propagate active state to children
-        for program in self.with_context(active_test=False):
-            program.rule_ids.active = program.active
-            program.reward_ids.active = program.active
-            program.communication_plan_ids.active = program.active
-            program.reward_ids.with_context(active_test=True).discount_line_product_id.active = program.active
-        return res
-
     def write(self, vals):
+        # Handle the case of unarchiving a program
+        if vals.get('active'):
+            codes_to_unarchive = [
+                rule.code for rule in self.with_context(active_test=False).rule_ids if rule.code
+            ]
+            # Find active codes that conflict with codes_to_unarchive
+            active_codes = (
+                self.env['loyalty.rule'].search_fetch(
+                    [('code', 'in', codes_to_unarchive), ('program_id.active', '=', True)],
+                    ['code']
+                ).mapped('code')
+                + self.env['loyalty.card'].search_fetch(
+                    [('code', 'in', codes_to_unarchive), ('program_id.active', '=', True)],
+                    ['code']
+                ).mapped('code')
+            )
+            if active_codes:
+                raise ValidationError(_(
+                    "Cannot unarchive programs because active programs with the same code already"
+                    " exist: %s", ', '.join(active_codes),
+                ))
+            # Find duplicated codes in selected programs
+            duplicated_codes = [c for c, count in Counter(codes_to_unarchive).items() if count > 1]
+            if duplicated_codes:
+                raise ValidationError(_(
+                    "Cannot unarchive programs because multiple programs in this batch have the"
+                    " same code: %s", ', '.join(duplicated_codes),
+                ))
+
         # There is an issue when we change the program type, since we clear the rewards and create new ones.
         # The orm actually does it in this order upon writing, triggering the constraint before creating the new rewards.
         # However we can check that the result of reward_ids would actually be empty or not, and if not, skip the constraint.
@@ -463,6 +477,21 @@ class LoyaltyProgram(models.Model):
                 return True
         else:
             return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_active(self):
+        if any(program.active for program in self):
+            raise UserError(_('You can not delete a program in an active state'))
+
+    def toggle_active(self):
+        res = super().toggle_active()
+        # Propagate active state to children
+        for program in self.with_context(active_test=False):
+            program.rule_ids.active = program.active
+            program.reward_ids.active = program.active
+            program.communication_plan_ids.active = program.active
+            program.reward_ids.with_context(active_test=True).discount_line_product_id.active = program.active
+        return res
 
     @api.model
     def get_program_templates(self):
