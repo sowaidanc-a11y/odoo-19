@@ -456,7 +456,7 @@ describe("undo", () => {
                 await insertText(editor, "x");
             },
             contentAfter:
-                columnsContainer(column(6, "<p>x[]</p>") + column(6, "<p><br></p>")) +
+                columnsContainer(column(6, "<p>x[]<br></p>") + column(6, "<p><br></p>")) +
                 "<p><br></p>",
         });
     });
