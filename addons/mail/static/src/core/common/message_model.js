@@ -210,7 +210,12 @@ export class Message extends Record {
     }
 
     get editable() {
-        if (this.isEmpty || !this.allowsEdition || this.message_type === "mail_poll") {
+        if (
+            this.isEmpty ||
+            !this.allowsEdition ||
+            this.message_type === "mail_poll" ||
+            this.forwarded_from_id
+        ) {
             return false;
         }
         return this.message_type === "comment";

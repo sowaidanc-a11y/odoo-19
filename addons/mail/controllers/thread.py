@@ -241,67 +241,28 @@ class ThreadController(http.Controller):
 
     @http.route("/mail/message/forward_to", methods=["POST"], type="jsonrpc", auth="user")
     def mail_message_forward_to(
-            self,
-            forwarded_from_id,
-            current_body,
-            target_channels_ids,
-            has_body_link=False,
-            has_original_link=False,
-            **kwargs
-        ):
-        source_message = self._get_message_with_access(forwarded_from_id, mode="create", **kwargs)
+        self,
+        forwarded_from_id,
+        current_body,
+        target_channels_ids,
+        custom_has_link=False,
+        forwarded_has_link=False,
+        **kwargs
+    ):
+        original_message = self._get_message_with_access(forwarded_from_id, mode="create", **kwargs)
 
-        preview_messages = []  # collect messages that need link preview
+        channels = request.env["discuss.channel"].browse(target_channels_ids).filtered(
+            lambda c: self._get_thread_with_access_for_post("discuss.channel", c.id, **kwargs)
+        )
+        if not channels:
+            return
 
-        #todo: see _get_thread_with_access_for_post for access checks
-        channels = request.env["discuss.channel"].browse(target_channels_ids)
-
-        for channel in channels:
-            # Optimized: cache copy_data() once + single ORM call to create attachments
-            attachments = source_message.attachment_ids
-            if attachments:
-                copy_data = attachments.copy_data() #single ORM call
-                for vals in copy_data:
-                    vals.update({"res_model": "discuss.channel", "res_id": channel.id})
-                new_attachment_ids = request.env["ir.attachment"].create(copy_data).ids
-            else:
-                new_attachment_ids = []
-
-            # ---------- Post original forwarded message ----------
-            original_msg = channel.message_post(
-                body=source_message.body,
-                message_type="comment",
-                forwarded_from_id=forwarded_from_id,
-                subtype_xmlid="mail.mt_comment",
-                attachment_ids=new_attachment_ids,
-            )
-            if has_original_link:
-                preview_messages.append(original_msg)
-
-            # ---------- Post optional custom body ----------
-            if current_body:
-                forwarded_msg = channel.message_post(
-                    body=current_body,
-                    message_type="comment",
-                    subtype_xmlid="mail.mt_comment",
-                    body_is_html=True,
-                )
-                if has_body_link:
-                    preview_messages.append(forwarded_msg)
-
-        # Trigger link preview for all messages
-        if request.env["mail.link.preview"]._is_link_preview_enabled() and preview_messages:
-            guest = request.env["mail.guest"]._get_guest_from_context()
-            is_admin_guest = bool(guest and guest.env.user._is_admin())
-            link_preview_sudo = request.env["mail.link.preview"].sudo()
-            base_url = request.httprequest.url_root
-
-            for msg in filter(None, preview_messages):
-                if msg.is_current_user_or_guest_author or is_admin_guest:
-                    link_preview_sudo._create_from_message_and_notify(
-                        msg,
-                        request_url=base_url,
-                    )
+        channels._forward_message(
+            original_message,
+            custom_body=current_body,
+            custom_has_link=custom_has_link,
+            forwarded_has_link=forwarded_has_link,
+        )
 
     # side check for access
     # ------------------------------------------------------------

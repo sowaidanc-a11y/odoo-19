@@ -167,7 +167,7 @@ export class ForwardDialog extends Dialog {
         }
     }
 
-    currentMsgHasLinkPreviews(body) {
+    customMsgHasLinkPreviews(body) {
         const div = createElementWithContent("div", body);
         return Boolean(div.querySelector("a:not([data-oe-model])"));
     }
@@ -199,15 +199,15 @@ export class ForwardDialog extends Dialog {
             return;
         }
 
-        const body = await prettifyMessageContent(this.message.text);
+        const custom_body = await prettifyMessageContent(this.message.text);
         const forwarded_msg = this.store["mail.message"].get(forwarded_from_id);
 
         await rpc("/mail/message/forward_to", {
             forwarded_from_id,
-            current_body: body,
+            current_body: custom_body,
             target_channels_ids: targetChannelIds,
-            has_body_link: body ? this.currentMsgHasLinkPreviews(body) : false,
-            has_original_link: forwarded_msg?.hasLink,
+            custom_has_link: custom_body ? this.customMsgHasLinkPreviews(custom_body) : false,
+            forwarded_has_link: forwarded_msg?.hasLink,
         });
         this.props.close();
 
