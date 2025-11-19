@@ -63,7 +63,7 @@ import warnings
 from datetime import date, datetime, time, timedelta, timezone
 
 from odoo.exceptions import UserError
-from odoo.tools import SQL, OrderedSet, classproperty, partition, str2bool
+from odoo.tools import SQL, OrderedSet, classproperty, mute_logger, partition, str2bool
 from odoo.tools.date_utils import parse_date, parse_iso_date
 from .identifiers import NewId
 from .query import Query
@@ -405,10 +405,20 @@ class Domain:
         """Map a function to each condition and return the combined result"""
         return self
 
-    def validate(self, model: BaseModel) -> None:
+    def validate(self, model: BaseModel, *, in_db: bool = False) -> None:
         """Validates that the current domain is correct or raises an exception"""
-        # just execute the optimization code that goes through all the fields
-        self._optimize(model, OptimizationLevel.FULL)
+        try:
+            query = model._search(self, active_test=False, bypass_access=True)
+            # Execute the search in EXPLAIN mode, to have the query parser
+            # verify it. EXPLAIN will make sure the query is never actually executed
+            # An alternative to EXPLAIN would be a LIMIT 0 clause, but the semantics
+            # of a falsy `limit` parameter when calling _search() do not permit it.
+            if in_db:
+                with mute_logger('odoo.sql_db'):
+                    sql = SQL("EXPLAIN %s", query.select())
+                    model.env.cr.execute(sql)
+        except Exception as e:
+            raise ValueError(model.env._("Invalid domain: %s", e)) from e
 
     def _as_predicate(self, records: M) -> Callable[[M], bool]:
         """Return a predicate function from the domain (bound to records).
