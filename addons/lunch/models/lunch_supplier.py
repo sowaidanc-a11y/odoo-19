@@ -27,9 +27,6 @@ def float_to_time(hours, moment='am'):
         integral += 12
     return time(int(integral), int(float_round(60 * fractional, precision_digits=0)), 0)
 
-def time_to_float(t):
-    return float_round(t.hour + t.minute/60 + t.second/3600, precision_digits=2)
-
 
 class LunchSupplier(models.Model):
     _name = 'lunch.supplier'
