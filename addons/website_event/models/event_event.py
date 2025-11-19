@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from ast import literal_eval
+from datetime import datetime
 from dateutil.relativedelta import relativedelta
 import json
 import werkzeug.urls
@@ -498,6 +499,18 @@ class EventEvent(models.Model):
         if slot:
             iCal_url += '?' + werkzeug.urls.url_encode({'slot_id': slot.id})
         return {'google_url': google_url, 'iCal_url': iCal_url}
+
+    def _get_event_open_slots(self):
+        self.ensure_one()
+        return self.event_slot_ids.filtered(
+            lambda s: s.start_datetime > datetime.now()
+            and any(
+                availability is None or availability > 0
+                for availability in self._get_seats_availability([
+                    (s, ticket) for ticket in self.event_ticket_ids or [False]
+                ])
+            )
+        )
 
     def _default_website_meta(self):
         res = super()._default_website_meta()
