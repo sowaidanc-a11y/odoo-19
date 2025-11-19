@@ -69,7 +69,7 @@ export class DiscussClientAction extends Component {
             this.store.discuss.thread = undefined;
             this.store.discuss.hasRestoredThread = true;
             const odoobotChat = this.store.odoobot?.searchChat();
-            const selfMember = odoobotChat?.self_member_id;
+            const selfMember = odoobotChat?.channel?.self_member_id;
             if (odoobotChat && selfMember?.is_pinned && !selfMember.seen_message_id) {
                 odoobotChat.setAsDiscussThread(false);
             }
