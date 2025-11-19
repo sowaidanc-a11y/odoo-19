@@ -146,6 +146,11 @@
                 <span name="th_subtotal_en" t-if="display_in_en" t-translation="off">Amount<br/></span>
             </xpath>
             <!-- End Arabic & English table headers -->
+            <!-- Arabic & English table body -->
+            <xpath expr="//td[@name='account_invoice_line_name']/span" position="replace">
+                <span name="td_line_name" t-if="display_in_lang_sec" t-field="line.l10n_gcc_line_name" t-options="{'widget': 'text'}"/>
+            </xpath>
+            <!-- End Arabic & English table body -->
             <!-- Arabic & English payment terms -->
             <span id="payment_terms_note_id" position="before">
                 <span id="payment_terms_note_id_lang_sec"
