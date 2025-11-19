@@ -58,6 +58,9 @@ class WebManifest(http.Controller):
             'type': 'image/png',
         } for size in icon_sizes]
         manifest['shortcuts'] = self._get_shortcuts()
+        share_target = self._get_share_target()
+        if share_target:
+            manifest['share_target'] = share_target
         return manifest
 
     @http.route('/web/manifest.webmanifest', type='http', auth='public', methods=['GET'], readonly=True)
@@ -183,3 +186,25 @@ class WebManifest(http.Controller):
             'sizes': 'any',
             'type': mimetypes.guess_type(src)[0] or 'image/png'
         }]
+
+    def _get_accepted_share_target_mimetype(self):
+        return set()
+
+    def _get_share_target(self):
+        accepted_mimetypes = self._get_accepted_share_target_mimetype()
+        if len(accepted_mimetypes) == 0:
+            return False
+        return {
+            'action': '/odoo?share_target=trigger',
+            'method': 'POST',
+            'enctype': 'multipart/form-data',
+            'params': {
+                'title': 'title',
+                'text': 'text',
+                'url': 'url',
+                'files': [{
+                    'name': 'externalMedia',
+                    'accept': list(accepted_mimetypes)
+                }]
+            }
+        }
