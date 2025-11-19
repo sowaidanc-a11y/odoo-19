@@ -2,6 +2,8 @@ declare module "models" {
     export interface DiscussApp {
         defaultLivechatCategory: DiscussAppCategory;
         lastThread: Thread;
+        livechatHelpActive: boolean;
+        livechatHelpEnabled: boolean;
         livechatLookingForHelpCategory: DiscussAppCategory;
         livechats: Thread[];
     }
@@ -19,6 +21,7 @@ declare module "models" {
         livechat_expertise_ids: LivechatExpertise[];
         livechat_status: "in_progress"|"waiting"|"need_help"|undefined;
         matchesSelfExpertise: Readonly<boolean>;
+        shadowedBySelf: boolean;
         wasLookingForHelp: boolean;
     }
 }

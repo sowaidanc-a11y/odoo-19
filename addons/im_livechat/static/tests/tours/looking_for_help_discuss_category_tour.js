@@ -3,6 +3,14 @@ import { registry } from "@web/core/registry";
 registry.category("web_tour.tours").add("im_livechat.looking_for_help_discuss_category_tour", {
     steps: () => [
         {
+            // Ensure channels are fetched, click on category is cancelled otherwise.
+            trigger: ".o-mail-DiscussSidebarChannel:contains(General)",
+        },
+        {
+            trigger: ".o-mail-DiscussSidebarCategory-livechatNeedHelp button",
+            run: "click",
+        },
+        {
             // Two live chats are looking for help, they are both in the "Looking for help" category.
             trigger:
                 ".o-mail-DiscussSidebarCategory-livechatNeedHelp + .o-mail-DiscussSidebarChannel-container:contains(Visitor Accounting) + .o-mail-DiscussSidebarChannel-container:contains(Visitor Sales)",

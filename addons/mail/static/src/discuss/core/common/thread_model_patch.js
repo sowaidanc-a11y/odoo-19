@@ -437,12 +437,12 @@ const threadPatch = {
     /** @override */
     open(options) {
         if (this.model === "discuss.channel") {
-            if (!this.self_member_id) {
-                this.store.env.services["bus_service"].addChannel(this.busChannel);
-            }
             const res = this.openChannel();
             if (res) {
                 return res;
+            }
+            if (!this.self_member_id) {
+                this.store.env.services["bus_service"].addChannel(this.busChannel);
             }
             this.openChatWindow(options);
             return true;

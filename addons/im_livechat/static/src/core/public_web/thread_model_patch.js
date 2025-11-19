@@ -19,17 +19,15 @@ patch(Thread.prototype, {
         this.livechat_status = fields.Attr(undefined, {
             onUpdate() {
                 if (this.livechat_status === "need_help") {
-                    this.isLocallyPinned = true;
                     this.wasLookingForHelp = true;
                     this.unpinOnThreadSwitch = false;
                     return;
                 }
                 if (this.wasLookingForHelp) {
-                    this.isLocallyPinned = this.eq(this.store.discuss?.thread);
                     // Still the active thread; keep it pinned after leaving "need help" status.
                     // The agent may interact with the thread, keeping it pinned, or it will be
                     // unpinned on the next thread switch to avoid bloating the sidebar.
-                    this.unpinOnThreadSwitch = this.isLocallyPinned;
+                    this.unpinOnThreadSwitch = this.eq(this.store.discuss?.thread);
                     this.wasLookingForHelp = false;
                 }
             },
@@ -40,7 +38,7 @@ patch(Thread.prototype, {
     get canLeave() {
         return (
             super.canLeave &&
-            (this.store.discuss.livechatLookingForHelpCategory.notEq(this.discussAppCategory) ||
+            (this.store.discuss.livechatLookingForHelpCategory?.notEq(this.discussAppCategory) ||
                 this.self_member_id)
         );
     },
@@ -48,7 +46,10 @@ patch(Thread.prototype, {
         if (this.channel_type !== "livechat") {
             return super._computeDiscussAppCategory();
         }
-        if (this.livechat_status === "need_help" && this.store.has_access_livechat) {
+        if (
+            this.livechat_status === "need_help" &&
+            this.store.discuss.livechatLookingForHelpCategory
+        ) {
             return this.store.discuss.livechatLookingForHelpCategory;
         }
         return (
@@ -73,6 +74,10 @@ patch(Thread.prototype, {
             return this.livechatVisitorMember;
         }
         return correspondent;
+    },
+
+    _computeDisplayInSidebar() {
+        return this.livechat_status === "need_help" || super._computeDisplayInSidebar();
     },
 
     get displayName() {
