@@ -73,6 +73,7 @@ class MockEmail(common.BaseCase, MockSmtplibCase):
         with freeze_time(mock_dt), \
              patch.object(self.env.cr, 'now', lambda: mock_dt):
             yield
+            self.env.check_constrains()  # Force constrains `_check_scheduled_date` to be execute inside the mock
 
     # ------------------------------------------------------------
     # GATEWAY MOCK

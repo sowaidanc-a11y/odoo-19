@@ -358,7 +358,7 @@ class TestAccountBankStatementLine(AccountTestInvoicingCommon):
         }
 
         # ==== Test constraints at creation ====
-
+        # TODO: doesn't it make sense at all, since amount_currency is a compute without inverse...
         # Can't have a stand alone amount in foreign currency without foreign currency set.
         assertStatementLineConstraint({
             **statement_line_vals,
