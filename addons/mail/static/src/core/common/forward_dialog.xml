@@ -30,9 +30,9 @@
                             </div>
                             <input class="form-check-input p-2 cursor-pointer rounded me-2"
                                 type="checkbox"
-                                t-if="state.selected.length &lt; 5 or state.selected.includes(target.id)"
-                                t-att-checked="state.selected.includes(target.id)"
-                                t-on-change="() => toggleSelection(target.id)"/>
+                                t-if="state.selected.length &lt; 5 or state.selected.some((t) => t.id === target.id)"
+                                t-att-checked="state.selected.some((t) => t.id === target.id)"
+                                t-on-change="() => toggleSelection(target)"/>
                         </label>
                     </t>
                 </t>

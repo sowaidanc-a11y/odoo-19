@@ -43,7 +43,25 @@ export class ForwardDialog extends Dialog {
     buildSuggestions(searchTerm = null) {
         const term = searchTerm !== null ? searchTerm : this.state.search.trim();
         if (!term) {
-            this.state.targets = this.store.getSelfRecentChannels();
+            const recentChannels = this.store.getSelfRecentChannels();
+            const seen = new Set();
+            const targets = [];
+
+            for (const target of this.state.selected) {
+                if (!seen.has(target.id)) {
+                    targets.push(target);
+                    seen.add(target.id);
+                }
+            }
+
+            for (const channel of recentChannels) {
+                if (!seen.has(channel.id)) {
+                    targets.push(channel);
+                    seen.add(channel.id);
+                }
+            }
+
+            this.state.targets = targets;
             return;
         }
         this.performSearch(term);
@@ -112,10 +130,14 @@ export class ForwardDialog extends Dialog {
     }
 
     get filteredTargets() {
+        let targets = this.state.targets;
         if (!this.state.search.trim()) {
-            return this.state.targets.filter((t) => t.id !== this.props.message.thread.id);
+            targets = targets.filter((t) => t.id !== this.props.message.thread.id);
         }
-        return this.state.targets;
+        const selectedIds = new Set(this.state.selected.map((t) => t.id));
+        return targets.sort(
+            (a, b) => (selectedIds.has(a.id) ? 0 : 1) - (selectedIds.has(b.id) ? 0 : 1)
+        );
     }
 
     getTargetDisplayName(target) {
@@ -158,10 +180,10 @@ export class ForwardDialog extends Dialog {
         }
     }
 
-    toggleSelection(id) {
-        const idx = this.state.selected.indexOf(id);
+    toggleSelection(target) {
+        const idx = this.state.selected.findIndex((t) => t.id === target.id);
         if (idx === -1) {
-            this.state.selected.push(id);
+            this.state.selected.push(target);
         } else {
             this.state.selected.splice(idx, 1);
         }
@@ -174,12 +196,12 @@ export class ForwardDialog extends Dialog {
 
     async confirm() {
         const { id: forwarded_from_id } = this.props.message;
-        const selectedIds = [...this.state.selected];
+        const selectedTargets = [...this.state.selected];
 
         const targetChannelIds = [];
-        for (const selectedId of selectedIds) {
-            if (typeof selectedId === "string" && selectedId.startsWith("partner_")) {
-                const partnerId = parseInt(selectedId.replace("partner_", ""));
+        for (const target of selectedTargets) {
+            if (target.isPartner) {
+                const partnerId = target.partner.id;
                 const partner = this.store["res.partner"].get(partnerId);
                 if (partner) {
                     let chat = partner.searchChat();
@@ -191,7 +213,7 @@ export class ForwardDialog extends Dialog {
                     }
                 }
             } else {
-                targetChannelIds.push(selectedId);
+                targetChannelIds.push(target.id);
             }
         }
 
