@@ -24,7 +24,8 @@ class MailComposerMixin(models.AbstractModel):
     subject = fields.Char('Subject', compute='_compute_subject', readonly=False, store=True, compute_sudo=False)
     body = fields.Html(
         'Contents', compute='_compute_body', readonly=False, store=True, compute_sudo=False,
-        render_engine='qweb', render_options={'post_process': True}, sanitize='email_outgoing')
+        render_engine='qweb', render_options={'post_process': True}, sanitize='email_outgoing',
+        sanitize_output_method="html")
     body_has_template_value = fields.Boolean(
         'Body content is the same as the template',
         compute='_compute_body_has_template_value',
@@ -68,7 +69,7 @@ class MailComposerMixin(models.AbstractModel):
                 template_value = composer_mixin.template_id.body_html
                 # matching email_outgoing sanitize level
                 sanitize_vals = {
-                    'output_method': 'xml',
+                    'output_method': 'html',
                     'sanitize_attributes': False,
                     'sanitize_conditional_comments': False,
                     'sanitize_form': True,

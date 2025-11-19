@@ -88,7 +88,7 @@ class TestMailComposer(MailCommon, TestRecipients):
             'auto_delete': True,
             'name': 'TestTemplate',
             'subject': 'TemplateSubject {{ object.name }}',
-            'body_html': '<p>TemplateBody <t t-esc="object.name"></t></p>',
+            'body_html': '<p>TemplateBody <t t-esc="object.name"/></p>',
             'partner_to': '{{ object.customer_id.id if object.customer_id else "" }}',
             'email_to': '{{ (object.email_from if not object.customer_id else "") }}',
             'email_from': '{{ (object.user_id.email_formatted or user.email_formatted) }}',
@@ -897,7 +897,7 @@ class TestComposerInternals(TestMailComposer):
                 })
 
                 # creation values are taken
-                self.assertEqual(composer.body, '<p>Test Body <t t-out="record.name"/></p>')
+                self.assertEqual(composer.body, '<p>Test Body <t t-out="record.name"></t></p>')
                 self.assertEqual(composer.mail_server_id, self.mail_server_default)
                 if composition_mode == 'comment' and not batch:
                     self.assertEqual(composer.record_name, self.test_record.name)
@@ -932,7 +932,7 @@ class TestComposerInternals(TestMailComposer):
                     'scheduled_date': '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}',
                     'subject': 'Back to my amazing subject for {{ record.name }}',
                 })
-                self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"/></p>')
+                self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
                 self.assertEqual(composer.mail_server_id, self.mail_server_default)
                 self.assertEqual(composer.record_name, 'Manual update')
                 self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
@@ -943,13 +943,13 @@ class TestComposerInternals(TestMailComposer):
                 composer.write({'template_id': template_void.id})
 
                 if composition_mode == 'comment' and not batch:
-                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"/></p>')
+                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
                     self.assertEqual(composer.mail_server_id, self.mail_server_default)
                     self.assertEqual(composer.record_name, 'Manual update')
                     self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
                     self.assertEqual(composer.subject, 'Back to my amazing subject for {{ record.name }}')
                 else:
-                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"/></p>')
+                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
                     self.assertEqual(composer.mail_server_id, self.mail_server_default)
                     self.assertEqual(composer.record_name, 'Manual update')
                     self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
