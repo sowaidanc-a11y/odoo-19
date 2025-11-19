@@ -296,6 +296,27 @@ class TestUiTranslate(odoo.tests.HttpCase):
         })
         self.start_tour(f"/website/force/{website.id}", 'snippet_dialog_rtl', login='admin')
 
+    def test_alt_a_translation_tour(self):
+        lang_en = self.env.ref('base.lang_en')
+        default_website = self.env.ref('website.default_website')
+
+        default_website.write({
+            'default_lang_id': lang_en.id,
+            'language_ids': [(6, 0, (lang_en).ids)],
+        })
+        self.start_tour('/', 'alt_a_edit', login='admin')
+
+        lang_fr = self.env.ref('base.lang_fr')
+        self.env['res.lang']._activate_lang(lang_fr.code)
+        default_website.write({
+            'default_lang_id': lang_en.id,
+            'language_ids': [(6, 0, (lang_en + lang_fr).ids)],
+        })
+
+        self.start_tour(f'/{lang_fr.url_code}', 'alt_a_translation', login='admin')
+        # It should not go in translate mode if we are not on the FR page
+        self.start_tour('/', 'alt_a_edit', login='admin')
+
 
 @odoo.tests.common.tagged('post_install', '-at_install')
 class TestUi(HttpCaseWithWebsiteUser):

@@ -381,9 +381,7 @@ export class WebsiteBuilderClientAction extends Component {
             this.websiteService.context.showResourceEditor = false;
         }
         this.websiteService.pageDocument = this.websiteContent.el.contentDocument;
-        if (this.translation) {
-            deleteQueryParam("edit_translations", this.websiteService.contentWindow, true);
-        }
+        deleteQueryParam("edit_translations", this.websiteService.contentWindow, true);
 
         this.toggleIsMobile(this.websiteContext.isMobile);
         this.preparePublicRootReady();
@@ -731,6 +729,9 @@ export class WebsiteBuilderClientAction extends Component {
 
 function deleteQueryParam(param, target = window, adaptBrowserUrl = false) {
     const url = new URL(target.location.href);
+    if (!url.searchParams.has(param)) {
+        return;
+    }
     url.searchParams.delete(param);
     // TODO: maybe to use in the action service
     target.history.replaceState(target.history.state, null, url);
