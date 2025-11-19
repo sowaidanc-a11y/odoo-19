@@ -829,6 +829,74 @@ class TestStockValuationWithCOA(AccountTestInvoicingCommon):
         self.assertTrue(product_aml.reconciled)
         self.assertTrue(product_aml.full_reconcile_id)
 
+    def test_multicurrency_kit_different_uom_categories(self):
+        """Purchasing a kit in foreign currency with a component whose BoM
+        UoM is in a different category from the kit's UoM should not raise
+        a UoM category error when validating the receipt.
+        """
+        company = self.env.user.company_id
+        company.anglo_saxon_accounting = True
+        company.currency_id = self.usd_currency
+
+        uom_unit = self.env.ref('uom.product_uom_unit')
+        uom_meter = self.env.ref('uom.product_uom_meter')
+
+        kit = self.env['product.product'].create({
+            'name': 'Kit multi UoM',
+            'detailed_type': 'product',
+            'uom_id': uom_unit.id,
+            'uom_po_id': uom_unit.id,
+            'categ_id': self.cat.id,
+        })
+        component = self.env['product.product'].create({
+            'name': 'Component meter',
+            'detailed_type': 'product',
+            'uom_id': uom_meter.id,
+            'uom_po_id': uom_meter.id,
+            'categ_id': self.cat.id,
+        })
+
+        # Automatic valuation + average cost, as in the reported scenario
+        kit.categ_id.property_valuation = 'real_time'
+        kit.categ_id.property_cost_method = 'average'
+
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'product_uom_id': uom_unit.id,
+            'product_qty': 1.0,
+            'type': 'phantom',
+            'bom_line_ids': [(0, 0, {
+                'product_id': component.id,
+                'product_qty': 1.0,
+                'product_uom_id': uom_meter.id,
+            })],
+        })
+
+        po = self.env['purchase.order'].create({
+            'currency_id': self.eur_currency.id,
+            'partner_id': self.partner_id.id,
+            'order_line': [
+                (0, 0, {
+                    'name': kit.name,
+                    'product_id': kit.id,
+                    'product_qty': 1.0,
+                    'product_uom': kit.uom_po_id.id,
+                    'price_unit': 100.0,
+                    'date_planned': fields.Date.today(),
+                }),
+            ],
+        })
+        po.button_confirm()
+
+        receipt = po.picking_ids[0]
+        receipt.move_ids.quantity = receipt.move_ids.product_uom_qty
+        receipt.move_ids.picked = True
+
+        # Validating the receipt used to raise a UoM category mismatch error.
+        receipt.button_validate()
+
+        self.assertTrue(all(move.state == 'done' for move in receipt.move_ids))
+
     def test_valuation_rounding(self):
         company = self.env.user.company_id
         company.anglo_saxon_accounting = True

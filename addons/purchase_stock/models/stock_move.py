@@ -102,9 +102,12 @@ class StockMove(models.Model):
     def _get_qty_received_without_self(self):
         qty_received = self.purchase_line_id.qty_received
         if self.state == 'done':
-            qty_received -= self.product_uom._compute_quantity(
-                self.quantity, self.purchase_line_id.product_uom, rounding_method='HALF-UP'
-            )
+            move_uom = self.product_uom
+            po_uom = self.purchase_line_id.product_uom
+            if move_uom.category_id == po_uom.category_id:
+                qty_received -= move_uom._compute_quantity(
+                    self.quantity, po_uom, rounding_method='HALF-UP'
+                )
         return qty_received
 
     def _get_currency_convert_date(self):
