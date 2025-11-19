@@ -1,7 +1,7 @@
 import { baseContainerGlobalSelector } from "./base_container";
 import { closestBlock, isBlock } from "./blocks";
 import { childNodes, closestElement, firstLeaf, lastLeaf } from "./dom_traversal";
-import { DIRECTIONS, nodeSize } from "./position";
+import { childNodeIndex, DIRECTIONS, nodeSize } from "./position";
 
 export function isEmpty(el) {
     if (isProtecting(el) || isProtected(el)) {
@@ -681,6 +681,44 @@ export function getDeepestPosition(node, offset) {
         next = !isSelfClosingElement(next) && next;
     }
     return [node, offset];
+}
+
+/**
+ * Return the deepest editable position from a given DOM position.
+ *
+ * This ensures that the returned [node, offset] pair lies within
+ * an editable region. If the deepest position happens to be inside
+ * a non-editable element, it climbs up through ancestors until it
+ * reaches the nearest editable node.
+ *
+ * Example:
+ *   <div contenteditable="true">
+ *       <span contenteditable="false">X</span>
+ *   </div>
+ *   getDeepestEditablePosition(textNode("X"), 1)
+ *   returns [<div contenteditable="true">, 1]
+ *
+ * @param {Node} node - Starting node.
+ * @param {number} offset - Offset in that node.
+ * @returns {[Node, number]} - Editable node and corrected offset.
+ */
+export function getDeepestEditablePosition(node, offset) {
+    let [deepNode, deepOffset] = getDeepestPosition(node, offset);
+
+    // Already editable, no correction needed.
+    if (isContentEditable(deepNode)) {
+        return [deepNode, deepOffset];
+    }
+
+    // Locate the non-editable child of the nearest editable ancestor
+    // and map the caret position before or after that child.
+    deepNode = closestElement(
+        deepNode,
+        (el) => !isContentEditable(el) && isContentEditable(el.parentElement)
+    );
+    const index = childNodeIndex(deepNode);
+    deepOffset = deepOffset > 0 ? index + 1 : index;
+    return [deepNode.parentElement, deepOffset];
 }
 
 export function previousLeaf(node, editable, skipInvisible = false) {

@@ -269,7 +269,7 @@ describe("collapsed selection", () => {
         editor.shared.history.addStep();
         cleanHints(editor);
         expect(getContent(editor.editable, { sortAttrs: true })).toBe(
-            `<p data-selection-placeholder=""><br></p><p contenteditable="false" data-oe-protected="true">in[]</p><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
+            `<p data-selection-placeholder=""><br></p><p contenteditable="false" data-oe-protected="true">in</p>[]<p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
         );
     });
 
