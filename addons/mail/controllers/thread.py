@@ -239,6 +239,31 @@ class ThreadController(http.Controller):
         )
         return Store().add(message).get_result()
 
+    @http.route("/mail/message/forward_to", methods=["POST"], type="jsonrpc", auth="user")
+    def mail_message_forward_to(
+        self,
+        forwarded_from_id,
+        current_body,
+        target_channels_ids,
+        custom_has_link=False,
+        forwarded_has_link=False,
+        **kwargs
+    ):
+        original_message = self._get_message_with_access(forwarded_from_id, mode="create", **kwargs)
+
+        channels = request.env["discuss.channel"].browse(target_channels_ids).filtered(
+            lambda c: self._get_thread_with_access_for_post("discuss.channel", c.id, **kwargs)
+        )
+        if not channels:
+            return
+
+        channels._forward_message(
+            original_message,
+            custom_body=current_body,
+            custom_has_link=custom_has_link,
+            forwarded_has_link=forwarded_has_link,
+        )
+
     # side check for access
     # ------------------------------------------------------------
 

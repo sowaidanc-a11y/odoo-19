@@ -109,6 +109,8 @@ class MailMessage(models.Model):
     parent_id = fields.Many2one(
         'mail.message', 'Parent Message', index='btree_not_null', ondelete='set null')
     child_ids = fields.One2many('mail.message', 'parent_id', 'Child Messages')
+    forwarded_from_id = fields.Many2one(
+        'mail.message', 'Forwarded From', index='btree_not_null', ondelete='set null')
     # related document
     model = fields.Char('Related Document Model')
     res_id = fields.Many2oneReference('Related Document ID', model_field='model')
@@ -1101,6 +1103,7 @@ class MailMessage(models.Model):
             "write_date",
             *self._get_store_linked_messages_fields(),
             *self._get_store_message_link_previews_fields(),
+            Store.One("forwarded_from_id")
         ]
         if target.is_internal(self.env):
             # sudo - mail.notification: internal users can access notifications.
@@ -1204,7 +1207,6 @@ class MailMessage(models.Model):
                 "scheduledDatetime": scheduled_dt_by_msg_id.get(message.id, False),
                 "thread": Store.One(record, [], as_thread=True),
             }
-
             if message.incoming_email_cc:
                 data["incoming_email_cc"] = tools.mail.email_split_tuples(message.incoming_email_cc)
             if message.incoming_email_to:

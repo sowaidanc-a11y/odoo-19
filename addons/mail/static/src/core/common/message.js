@@ -10,6 +10,7 @@ import { Poll } from "@mail/core/common/poll";
 import { PollResult } from "@mail/core/common/poll_result";
 import { RelativeTime } from "@mail/core/common/relative_time";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
+import { ForwardDialog } from "@mail/core/common/forward_dialog";
 import { isEventHandled, markEventHandled } from "@web/core/utils/misc";
 import { renderToElement } from "@web/core/utils/render";
 
@@ -38,6 +39,7 @@ import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
 import { useForwardRefsToParent, useLongPress } from "@mail/utils/common/hooks";
 import { ActionList } from "@mail/core/common/action_list";
+import { ForwardedMessage } from "@mail/core/common/forwarded_message";
 
 /**
  * @typedef {Object} Props
@@ -71,6 +73,7 @@ export class Message extends Component {
         PollResult,
         RelativeTime,
         NotificationMessage,
+        ForwardedMessage,
     };
     static defaultProps = {
         hasActions: true,
@@ -487,6 +490,17 @@ export class Message extends Component {
             { message, initialReaction: reaction },
             { context: this }
         );
+    }
+
+    openForwardDialog() {
+        this.dialog.add(ForwardDialog, {
+            message: this.props.message,
+            thread: this.props.thread,
+        });
+    }
+
+    get shouldHideFromMessageListOnDelete() {
+        return false;
     }
 }
 
