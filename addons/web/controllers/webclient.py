@@ -2,6 +2,7 @@
 
 import logging
 
+import odoo
 import odoo.tools
 from odoo import http
 from odoo.modules import Manifest
@@ -91,7 +92,14 @@ class WebClient(http.Controller):
 
     @http.route('/web/tests', type='http', auth='user', readonly=True)
     def unit_tests_suite(self, mod=None, **kwargs):
-        return request.render('web.unit_tests_suite', {'session_info': {'view_info': request.env['ir.ui.view'].get_view_info()}})
+        version_info = odoo.service.common.exp_version()
+        return request.render('web.unit_tests_suite', {
+            'session_info': {
+                "server_version": version_info.get('server_version'),
+                "server_version_info": version_info.get('server_version_info'),
+                'view_info': request.env['ir.ui.view'].get_view_info()
+            },
+        })
 
     @http.route('/web/tests/legacy', type='http', auth='user', readonly=True)
     def test_suite(self, mod=None, **kwargs):
