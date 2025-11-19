@@ -8,24 +8,28 @@
     </t>
 
     <t t-name="mail.LinkPreviewCard">
-        <div class="o-mail-LinkPreviewCard card position-relative w-100 mb-2 rounded bg-view shadow-sm overflow-hidden" t-att-class="{ 'me-2': env.inChatter }" t-attf-class="{{ className }}">
-            <div class="row g-0 flex-row-reverse h-100">
-                <div class="col min-w-0" t-att-class="{ 'd-flex align-items-center': !linkPreview.og_description }">
-                    <div class="px-3 py-2">
-                        <h6 class="card-title mb-0 me-2" t-attf-class="{{ linkPreview.og_description ? 'text-truncate' : 'overflow-hidden' }}">
-                            <a t-att-href="linkPreview.source_url" target="_blank" t-out="linkPreview.og_title"/>
-                        </h6>
-                        <span t-if="linkPreview.og_site_name" t-out="linkPreview.og_site_name"/>
-                        <p t-if="linkPreview.og_description" class="o-mail-LinkPreviewCard-description card-text mb-0 mt-2 text-muted small overflow-hidden" t-out="linkPreview.og_description"/>
+        <div class="o-mail-LinkPreviewCard card w-100 mb-2 me-2 rounded bg-view shadow-sm overflow-hidden" t-att-class="{ 'me-2': env.inChatter }" t-attf-class="{{ className }}">
+            <div class="d-flex flex-column h-100">
+                <div class="px-2 py-1">
+                    <span t-if="linkPreview.og_site_name" class="text-muted smaller" t-out="linkPreview.og_site_name"/>
+                    <h6 class="o-mail-LinkPreviewCard-title pt-1 card-title overflow-hidden text-wrap" t-att-title="linkPreview.og_title" t-attf-class="{{!linkPreview.og_site_name ? 'pe-3' : ''}}">
+                        <a t-att-href="linkPreview.source_url" target="_blank" t-out="linkPreview.og_title"/>
+                    </h6>
+                </div>
+                <div t-if="linkPreview.og_image" class="px-2 pb-2" t-att-class="{ 'flex-grow-1': !linkPreview.og_description }">
+                    <a t-att-href="linkPreview.source_url" target="_blank" class="d-block h-100">
+                        <div t-att-class="linkPreview.og_description ? 'ratio ratio-16x9' : 'h-100'">
+                            <img class="o-mail-LinkPreviewCard-image w-100 rounded object-fit-cover" t-att-src="linkPreview.og_image" t-att-alt="linkPreview.og_title" t-on-load="onImageLoaded"/>
+                        </div>
+                    </a>
+                </div>
+                <div t-if="!linkPreview.og_image" class="px-2 pb-2" t-att-class="{ 'flex-grow-1': !linkPreview.og_description }">
+                    <div class="o-mail-LinkPreviewCard-noImage d-flex align-items-center justify-content-center bg-100 text-300 rounded h-100">
+                        <i class="fa fa-camera fa-2x"/>
                     </div>
                 </div>
-                <div class="o-mail-LinkPreviewCard-imageLinkWrap col-4 d-block">
-                    <a t-att-href="linkPreview.source_url" target="_blank">
-                        <img t-if="linkPreview.og_image" class="w-100 h-100 object-fit-cover" t-att-src="linkPreview.og_image" t-att-alt="linkPreview.og_title" t-on-load="onImageLoaded"/>
-                        <span t-else="" class="d-flex align-items-center justify-content-center w-100 h-100 bg-100 text-300">
-                            <i class="fa fa-camera fa-2x"/>
-                        </span>
-                    </a>
+                <div t-if="linkPreview.og_description" class="px-2 pb-2">
+                    <p class="o-mail-LinkPreviewCard-description card-text mb-0 text-muted small overflow-hidden" t-out="linkPreview.og_description"/>
                 </div>
             </div>
             <t t-call="mail.LinkPreview.aside">
