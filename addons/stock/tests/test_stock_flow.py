@@ -2026,7 +2026,7 @@ class TestStockFlow(TestStockCommon):
 
         self.env['stock.quant']._update_available_quantity(product, wh.wh_qc_stock_loc_id, 10)
 
-        f = Form(self.env['stock.move.line'].with_context(default_is_scrap=True, default_company_id=self.env.company.id), view='stock.view_scrap_move_line_form')
+        f = Form(self.env['stock.move'].with_context(default_is_scrap=True, default_company_id=self.env.company.id), view='stock.view_scrap_move_form')
         f.product_id = product
         f.quantity = 1
         f.location_id = wh.wh_qc_stock_loc_id
@@ -2037,7 +2037,7 @@ class TestStockFlow(TestStockCommon):
         scrap.action_scrap()
 
         self.assertEqual(scrap.state, 'done')
-        f = Form(scrap, view='stock.view_scrap_move_line_form')
+        f = Form(scrap, view='stock.view_scrap_move_form')
         with self.assertRaises(AssertionError, msg="can't write on readonly field location_id"):
             f.location_id = wh.lot_stock_id
         with self.assertRaises(AssertionError, msg="can't write on readonly field location_dest_id"):
@@ -2312,18 +2312,16 @@ class TestStockFlow(TestStockCommon):
         })
         self.env['stock.quant']._update_available_quantity(tracked_product, self.stock_location, 1.0)
 
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': tracked_product.id,
-            'product_uom_id': tracked_product.uom_id.id,
             'location_id': self.stock_location.id,
             'location_dest_id': self.scrap_location.id,
             'quantity': 1.0,
-            'company_id': self.env.company.id,
         })
         scrap.do_scrap()
 
-        self.assertEqual(scrap.move_id.state, 'done')
+        self.assertEqual(scrap.state, 'done')
 
     def test_cancel_picking_with_scrapped_products(self):
         """
@@ -2349,15 +2347,13 @@ class TestStockFlow(TestStockCommon):
         picking.action_confirm()
         picking.action_assign()
 
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'picking_id': picking.id,
             'product_id': self.productA.id,
             'location_id': self.stock_location.id,
             'location_dest_id': self.scrap_location.id,
-            'product_uom_id': self.productA.uom_id.id,
             'quantity': 1.0,
-            'company_id': self.env.company.id,
         })
         scrap.do_scrap()
 

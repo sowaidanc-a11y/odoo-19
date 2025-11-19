@@ -1537,11 +1537,10 @@ class TestMrpOrder(TestMrpCommon):
         ub = ub_form.save()
         ub.action_unbuild()
 
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': product.id,
-            'product_uom_id': product.uom_id.id,
-            'lot_id': sn.id,
+            'lot_ids': sn.ids,
             'quantity': 1,
             'company_id': self.env.company.id,
             'location_id': self.stock_location.id,
@@ -2245,14 +2244,13 @@ class TestMrpOrder(TestMrpCommon):
         mo.button_mark_done()
 
         # scrap linked to MO but with wrong SN location
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': p_final.id,
-            'product_uom_id': self.uom_unit.id,
             'production_id': mo.id,
             'location_id': self.shelf_1.id,
             'location_dest_id': self.scrap_location.id,
-            'lot_id': sn2.id,
+            'lot_ids': sn2.ids,
             'company_id': self.env.company.id,
         })
 

@@ -358,7 +358,7 @@ class StockLot(models.Model):
             'type': 'ir.actions.act_window',
             'name': _('Scraps of %s', self.name),
             'res_model': 'stock.move.line',
-            'views': [(self.env.ref('stock.view_scrapped_move_line_list').id, 'list'), (self.env.ref('stock.view_scrap_move_line_form').id, 'form')],
+            'views': [(self.env.ref('stock.view_scrap_move_list').id, 'list'), (self.env.ref('stock.view_scrap_move_form').id, 'form')],
             'domain': [('lot_id', '=', self.id), ('is_scrap', '=', True)],
         }
 
@@ -368,13 +368,13 @@ class StockLot(models.Model):
         return {
             'type': 'ir.actions.act_window',
             'name': _('Scrap %(lot_name)s', lot_name=self.name),
-            'res_model': 'stock.move.line',
-            'views': [(self.env.ref('stock.view_scrap_move_line_form').id, 'form')],
+            'res_model': 'stock.move',
+            'views': [(self.env.ref('stock.view_scrap_move_form').id, 'form')],
             'context': {
                 'default_is_scrap': True,
                 'default_product_id': self.product_id.id,
                 'default_quantity': self.product_qty,
-                'default_lot_id': self.id,
+                'default_lot_ids': self.ids,
                 'default_location_id': self.location_id.id,
                 'default_location_dest_id': default_scrap_location.id,
                 'default_state': 'draft',

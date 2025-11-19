@@ -1863,7 +1863,7 @@ class StockPicking(models.Model):
 
     def button_scrap(self):
         self.ensure_one()
-        view = self.env.ref('stock.view_scrap_move_line_form')
+        view = self.env.ref('stock.view_scrap_move_form')
         products = self.env['product.product']
         for move in self.move_ids:
             if move.state not in ('draft', 'cancel') and move.product_id.type == 'consu':
@@ -1872,7 +1872,7 @@ class StockPicking(models.Model):
         return {
             'name': _('Scrap Products'),
             'view_mode': 'form',
-            'res_model': 'stock.move.line',
+            'res_model': 'stock.move',
             'view_id': view.id,
             'views': [(view.id, 'form')],
             'type': 'ir.actions.act_window',
@@ -1911,8 +1911,8 @@ class StockPicking(models.Model):
         action = {
             'type': 'ir.actions.act_window',
             'name': 'Scraps',
-            'res_model': 'stock.move.line',
-            'views': [(self.env.ref('stock.view_scrapped_move_line_list').id, 'list'), (self.env.ref('stock.view_scrap_move_line_form').id, 'form')],
+            'res_model': 'stock.move',
+            'views': [(self.env.ref('stock.view_scrap_move_list').id, 'list'), (self.env.ref('stock.view_scrap_move_form').id, 'form')],
             'domain': [('picking_id', '=', self.id), ('is_scrap', '=', True)],
             'context': dict(self.env.context, create=False),
         }

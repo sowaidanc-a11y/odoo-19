@@ -25,7 +25,6 @@
         'wizard/mrp_production_serial_numbers.xml',
         'views/mrp_views_menus.xml',
         'views/stock_move_views.xml',
-        'views/stock_move_line_views.xml',
         'views/mrp_workorder_views.xml',
         'views/mrp_workcenter_views.xml',
         'views/mrp_bom_views.xml',

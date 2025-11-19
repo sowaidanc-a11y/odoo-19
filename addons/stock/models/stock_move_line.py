@@ -27,7 +27,7 @@ class StockMoveLine(models.Model):
     move_id = fields.Many2one(
         'stock.move', 'Stock Operation',
         check_company=True, index=True)
-    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, readonly=True, required=True, index=True)
+    company_id = fields.Many2one('res.company', string='Company', readonly=True, required=True, index=True)
     product_id = fields.Many2one('product.product', 'Product', ondelete="cascade", check_company=True, domain="[('type', '!=', 'service')]", index=True)
     allowed_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_uom_ids')
     product_uom_id = fields.Many2one(
@@ -84,9 +84,7 @@ class StockMoveLine(models.Model):
     state = fields.Selection(related='move_id.state', store=True)
     is_inventory = fields.Boolean(related='move_id.is_inventory')
     is_locked = fields.Boolean(related='move_id.is_locked', readonly=True)
-    is_scrap = fields.Boolean(readonly=True)
-    scrap_reason_tag_ids = fields.Many2many('stock.scrap.reason.tag', string='Scrap Reason')
-    should_replenish_scrapped = fields.Boolean('Should Replenish')
+    is_scrap = fields.Boolean(related='move_id.is_scrap', readonly=True)
     consume_line_ids = fields.Many2many('stock.move.line', 'stock_move_line_consume_rel', 'consume_line_id', 'produce_line_id')
     produce_line_ids = fields.Many2many('stock.move.line', 'stock_move_line_consume_rel', 'produce_line_id', 'consume_line_id')
     reference = fields.Char(related='move_id.reference', readonly=False)
@@ -138,23 +136,11 @@ class StockMoveLine(models.Model):
 
     @api.depends('move_id', 'move_id.location_id', 'move_id.location_dest_id', 'picking_id')
     def _compute_location_id(self):
-        if any(m.is_scrap for m in self):
-            grouped_stock_locations = self.env['stock.warehouse']._read_group([('company_id', 'in', self.company_id.ids)], ['company_id'], ['lot_stock_id:array_agg'])
-            stock_locations_per_company = {company.id: lot_stock_ids[0] if lot_stock_ids else False for company, lot_stock_ids in grouped_stock_locations}
-            grouped_scrap_locations = self.env['stock.location']._read_group([('company_id', 'in', self.company_id.ids), ('usage', '=', 'inventory')], ['company_id'], ['id:min'])
-            scrap_locations_per_company = {company.id: loc_id for company, loc_id in grouped_scrap_locations}
         for line in self:
             if not line.location_id or line._origin.picking_id.location_id != line.picking_id.location_id:
                 line.location_id = line.move_id.location_id or line.picking_id.location_id
             if not line.location_dest_id or line._origin.picking_id.location_dest_id != line.picking_id.location_dest_id:
                 line.location_dest_id = line.move_id.location_dest_id or line.picking_id.location_dest_id
-            if line.is_scrap:
-                if len(stock_locations_per_company) == 0:
-                    self.env['stock.warehouse']._warehouse_redirect_warning()
-                elif not line.location_id:
-                    line.location_id = stock_locations_per_company.get(line.company_id.id)
-                if not line.location_dest_id:
-                    line.location_dest_id = scrap_locations_per_company.get(line.company_id.id)
 
     def _search_picking_type_id(self, operator, value):
         if operator in Domain.NEGATIVE_OPERATORS:
@@ -374,7 +360,7 @@ class StockMoveLine(models.Model):
         # If this picking is already done we should generate an
         # associated done move.
         for move_line in mls:
-            if move_line.move_id or (not move_line.picking_id and not move_line.is_scrap):
+            if move_line.move_id or not move_line.picking_id:
                 continue
             if move_line.picking_id.state != 'done':
                 moves = move_line._get_linkable_moves()
@@ -1011,8 +997,8 @@ class StockMoveLine(models.Model):
             'product_id': self.product_id.id,
             'product_uom_qty': 0 if self.picking_id and self.picking_id.state != 'done' else self.quantity,
             'product_uom': self.product_uom_id.id,
-            'location_id': self.location_id.id if self.is_scrap else self.picking_id.location_id.id,
-            'location_dest_id': self.location_dest_id.id if self.is_scrap else self.picking_id.location_dest_id.id,
+            'location_id': self.picking_id.location_id.id,
+            'location_dest_id': self.picking_id.location_dest_id.id,
             'picked': self.picked,
             'picking_id': self.picking_id.id,
             'state': self.picking_id.state,
@@ -1212,7 +1198,7 @@ class StockMoveLine(models.Model):
         self = self.with_context(inventory_mode=False)
         processed_move_line = self.env['stock.move.line']
         for move_line in self:
-            if (move_line.is_inventory or move_line.is_scrap) and not move_line.product_uom_id.is_zero(move_line.quantity):
+            if move_line.is_inventory and not move_line.product_uom_id.is_zero(move_line.quantity):
                 processed_move_line += move_line
                 move_vals.append(move_line._get_revert_inventory_move_values())
         if not processed_move_line:
@@ -1236,7 +1222,7 @@ class StockMoveLine(models.Model):
 
     def _get_linkable_moves(self):
         self.ensure_one()
-        moves = self.picking_id.move_ids.filtered(lambda x: x.product_id == self.product_id and (x.is_scrap if self.is_scrap else True))
+        moves = self.picking_id.move_ids.filtered(lambda x: x.product_id == self.product_id)
         return sorted(moves, key=lambda m: m.quantity < m.product_qty, reverse=True)
 
     def _should_display_put_in_pack_wizard(self, package_id, package_type_id, package_name, from_package_wizard):
@@ -1246,78 +1232,3 @@ class StockMoveLine(models.Model):
     def _should_set_package(self):
         package_type = self.picking_id.picking_type_id
         return len(package_type) == 1 and package_type.set_package_type
-
-    def _should_check_available_qty(self):
-        self.ensure_one()
-        return self.product_id.is_storable
-
-    def check_available_qty(self):
-        if not self._should_check_available_qty():
-            return True
-
-        available_qty = self.with_context(
-            location=self.location_id.id,
-            lot_id=self.lot_id.id,
-            package_id=self.package_id.id,
-            owner_id=self.owner_id.id,
-            strict=True,
-        ).product_id.qty_available
-        scrap_qty = self.product_uom_id._compute_quantity(self.quantity, self.product_id.uom_id)
-        return float_compare(available_qty, scrap_qty, precision_rounding=self.product_id.uom_id.rounding) >= 0
-
-    def do_replenish(self, values=False):
-        self.ensure_one()
-        values = values or {}
-        self.with_context(clean_context(self.env.context)).env['stock.rule'].run([self.env['stock.rule'].Procurement(
-            self.product_id,
-            self.quantity,
-            self.product_uom_id,
-            self.location_id,
-            self.origin,
-            self.origin,
-            self.company_id,
-            values
-        )])
-
-    def _prepare_scrap_move_vals(self):
-        self.ensure_one()
-        return {
-            'picked': True,
-            'reference': self.env['ir.sequence'].next_by_code('stock.scrap') or self.env._('Scrap of %s', self.product_id.display_name),
-        }
-
-    def do_scrap(self):
-        self._check_company()
-        self.picked = True
-        self.is_scrap = True
-        self.move_id.write(self._prepare_scrap_move_vals())
-        move = self.move_id._action_done()
-        for line in move.move_line_ids:
-            if line.should_replenish_scrapped:
-                line.do_replenish()
-        return move
-
-    def action_scrap(self):
-        self.ensure_one()
-        if self.product_uom_id.is_zero(self.quantity):
-            raise UserError(_("You can only enter positive quantities."))
-        if self.check_available_qty():
-            return self.do_scrap()
-        else:
-            ctx = dict(self.env.context)
-            ctx.update({
-                'default_product_id': self.product_id.id,
-                'default_location_id': self.location_id.id,
-                'default_scrap_move_line_id': self.id,
-                'default_quantity': self.quantity,
-                'default_product_uom_name': self.product_id.uom_name,
-            })
-            return {
-                'name': self.env._('%(product)s: Insufficient Quantity To Scrap', product=self.product_id.display_name),
-                'view_mode': 'form',
-                'res_model': 'stock.warn.insufficient.qty.scrap',
-                'view_id': self.env.ref('stock.stock_warn_insufficient_qty_scrap_form_view').id,
-                'type': 'ir.actions.act_window',
-                'context': ctx,
-                'target': 'new'
-            }

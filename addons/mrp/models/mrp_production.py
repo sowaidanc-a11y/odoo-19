@@ -2324,8 +2324,8 @@ class MrpProduction(models.Model):
         return {
             'name': _('Scrap Products'),
             'view_mode': 'form',
-            'res_model': 'stock.move.line',
-            'views': [[self.env.ref('stock.view_scrap_move_line_form').id, 'form']],
+            'res_model': 'stock.move',
+            'views': [[self.env.ref('stock.view_scrap_move_form').id, 'form']],
             'type': 'ir.actions.act_window',
             'context': {
                 'from_order': True,
@@ -2344,8 +2344,8 @@ class MrpProduction(models.Model):
         return {
             'name': _('Scraps'),
             'type': 'ir.actions.act_window',
-            'res_model': 'stock.move.line',
-            'views': [(self.env.ref('stock.view_scrapped_move_line_list').id, 'list'), (self.env.ref('stock.view_scrap_move_line_form').id, 'form')],
+            'res_model': 'stock.move',
+            'views': [(self.env.ref('stock.view_scrap_move_list').id, 'list'), (self.env.ref('stock.view_scrap_move_form').id, 'form')],
             'domain': [('production_id', '=', self.id), ('is_scrap', '=', True)],
             'context': dict(self.env.context, default_origin=self.name, create=False),
         }

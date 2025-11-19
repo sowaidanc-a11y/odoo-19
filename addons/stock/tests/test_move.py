@@ -4385,10 +4385,10 @@ class TestStockMove(TestStockCommon):
         })
         picking.action_confirm()
         picking.action_assign()
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
+            'is_scrap': True,
             'picking_id': picking.id,
             'product_id': self.productA.id,
-            'product_uom_id': self.uom_unit.id,
             'quantity': 5.0,
         })
         scrap.do_scrap()
@@ -4566,7 +4566,7 @@ class TestStockMove(TestStockCommon):
         storable product.
         """
         self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 1)
-        scrap_form = Form(self.env['stock.move.line'].with_context(default_is_scrap=True), view='stock.view_scrap_move_line_form')
+        scrap_form = Form(self.env['stock.move'].with_context(default_is_scrap=True), view='stock.view_scrap_move_form')
         scrap_form.product_id = self.productA
         scrap_form.location_id = self.stock_location
         scrap_form.location_dest_id = self.scrap_location
@@ -4584,10 +4584,9 @@ class TestStockMove(TestStockCommon):
         """ Check the created stock move and the impact on quants when we scrap a
         consumable product.
         """
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': self.product_consu.id,
-            'product_uom_id': self.product_consu.uom_id.id,
             'location_id': self.stock_location.id,
             'location_dest_id': self.scrap_location.id,
             'quantity': 1,
@@ -4617,10 +4616,9 @@ class TestStockMove(TestStockCommon):
         self.assertEqual(move1.state, 'assigned')
         self.assertEqual(len(move1.move_line_ids), 1)
 
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': self.productA.id,
-            'product_uom_id': self.productA.uom_id.id,
             'quantity': 1,
             'location_id': self.stock_location.id,
             'location_dest_id': self.scrap_location.id,
@@ -4656,10 +4654,9 @@ class TestStockMove(TestStockCommon):
         move1._action_assign()
 
         self.assertEqual(move1.state, 'assigned')
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': self.productA.id,
-            'product_uom_id': self.productA.uom_id.id,
             'quantity': 5,
             'location_id': self.stock_location.id,
             'location_dest_id': self.scrap_location.id,
@@ -4701,10 +4698,9 @@ class TestStockMove(TestStockCommon):
         self.assertEqual(move1.quantity, 0.33)
 
         # scrap a unit
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': self.productA.id,
-            'product_uom_id': self.productA.uom_id.id,
             'quantity': 1,
             'location_id': self.stock_location.id,
             'location_dest_id': self.scrap_location.id,
@@ -4719,7 +4715,7 @@ class TestStockMove(TestStockCommon):
     def test_scrap_6(self):
         """ Check that scrap correctly handle UoM. """
         self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 1)
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': self.productA.id,
             'product_uom_id': self.uom_dozen.id,
@@ -4749,10 +4745,9 @@ class TestStockMove(TestStockCommon):
 
         self.env['stock.quant']._update_available_quantity(self.product_serial, self.shelf_1, 1, lot_id=lot1)
 
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': self.product_serial.id,
-            'product_uom_id': self.uom_unit.id,
             'location_id': self.shelf_2.id,
             'location_dest_id': self.scrap_location.id,
             'lot_id': lot1.id,
@@ -4852,10 +4847,9 @@ class TestStockMove(TestStockCommon):
         self.assertEqual(move1.quantity, 9)
 
         # scrap a unit
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'is_scrap': True,
             'product_id': self.productA.id,
-            'product_uom_id': self.productA.uom_id.id,
             'location_dest_id': self.scrap_location.id,
             'quantity': 1,
             'picking_id': picking.id,
@@ -4934,7 +4928,7 @@ class TestStockMove(TestStockCommon):
         # 10 units are available in Stock/Shelf, none in Stock directly
         self.env['stock.quant']._update_available_quantity(self.productA, self.shelf_1, 10)
 
-        with Form(self.env['stock.move.line'].with_context(default_is_scrap=True), view='stock.view_scrap_move_line_form') as scrap_form:
+        with Form(self.env['stock.move'].with_context(default_is_scrap=True), view='stock.view_scrap_move_form') as scrap_form:
             scrap_form.product_id = self.productA
             scrap_form.quantity = 5
             scrap_form.location_id = self.stock_location
@@ -6387,7 +6381,7 @@ class TestStockMove(TestStockCommon):
         self.assertEqual(move_2.state, 'assigned')
 
         # Create a scrap order, that will remove some on the available quantity
-        with Form(self.env['stock.move.line'].with_context(default_is_scrap=True, default_company_id=self.env.company.id), view=self.env.ref('stock.view_scrap_move_line_form')) as scrap_form:
+        with Form(self.env['stock.move'].with_context(default_is_scrap=True, default_company_id=self.env.company.id), view=self.env.ref('stock.view_scrap_move_form')) as scrap_form:
             scrap_form.product_id = self.productA
             scrap_form.quantity = 2
             scrap_form.location_id = self.stock_location

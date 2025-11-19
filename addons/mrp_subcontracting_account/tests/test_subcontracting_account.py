@@ -146,9 +146,8 @@ class TestAccountSubcontractingFlows(TestMrpSubcontractingCommon):
         ])
 
         # Scrap first subcontract MO and ensure that the additional cost is not added.
-        scrap = self.env['stock.move.line'].create({
+        scrap = self.env['stock.move'].create({
             'product_id': self.finished.id,
-            'product_uom_id': self.uom_unit.id,
             'quantity': 1,
             'production_id': mo1.id,
             'location_id': self.stock_location.id,

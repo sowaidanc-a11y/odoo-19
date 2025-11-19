@@ -133,7 +133,7 @@ class StockMove(models.Model):
              "The other possibility allows you to directly create a procurement on the source location (and thus ignore "
              "its current stock) to gather products. If we want to chain moves and have this one to wait for the previous, "
              "this second option should be chosen.")
-    is_scrap = fields.Boolean(compute='_compute_is_scrap', search='_search_is_scrap')
+    is_scrap = fields.Boolean(readonly=True)
     procurement_values = fields.Json(store=False, help="Dummy field to store procurement values to propagate them to later steps")
     reference_ids = fields.Many2many(
         'stock.reference', 'stock_reference_move_rel', 'move_id', 'reference_id', string='References')
@@ -193,7 +193,8 @@ class StockMove(models.Model):
     show_quant = fields.Boolean("Show Quant", compute="_compute_show_info")
     show_lots_m2o = fields.Boolean("Show lot_id", compute="_compute_show_info")
     show_lots_text = fields.Boolean("Show lot_name", compute="_compute_show_info")
-    scrap_reason_tag_ids = fields.Many2many(related='move_line_ids.scrap_reason_tag_ids', readonly=False)
+    scrap_reason_tag_ids = fields.Many2many('stock.scrap.reason.tag', string='Scrap Reason')
+    should_replenish_scrapped = fields.Boolean('Should Replenish')
 
     _product_location_index = models.Index("(product_id, location_id, location_dest_id, company_id, state)")
 
@@ -209,6 +210,9 @@ class StockMove(models.Model):
 
     @api.depends('picking_id.location_id')
     def _compute_location_id(self):
+        if any(m.is_scrap for m in self):
+            grouped_stock_locations = self.env['stock.warehouse']._read_group([('company_id', 'in', self.company_id.ids)], ['company_id'], ['lot_stock_id:array_agg'])
+            stock_locations_per_company = {company.id: lot_stock_ids[0] if lot_stock_ids else False for company, lot_stock_ids in grouped_stock_locations}
         for move in self:
             if move.picked:
                 continue
@@ -218,14 +222,20 @@ class StockMove(models.Model):
                 elif move.picking_type_id:
                     location = move.picking_type_id.default_location_src_id
             move.location_id = location
+            if move.is_scrap:
+                if len(stock_locations_per_company) == 0:
+                    self.env['stock.warehouse']._warehouse_redirect_warning()
+                elif not move.location_id:
+                    move.location_id = stock_locations_per_company.get(move.company_id.id)
 
     @api.depends('picking_id.location_dest_id')
     def _compute_location_dest_id(self):
         customer_loc, __ = self.env['stock.warehouse']._get_partner_locations()
         inter_comp_location = self.env.ref('stock.stock_location_inter_company', raise_if_not_found=False)
+        if any(m.is_scrap for m in self):
+            grouped_scrap_locations = self.env['stock.location']._read_group([('company_id', 'in', self.company_id.ids), ('usage', '=', 'inventory')], ['company_id'], ['id:min'])
+            scrap_locations_per_company = {company.id: loc_id for company, loc_id in grouped_scrap_locations}
         for move in self:
-            if move.is_scrap:
-                continue
             location_dest = False
             if move.picking_id:
                 location_dest = move.picking_id.location_dest_id
@@ -241,6 +251,9 @@ class StockMove(models.Model):
                 # - The location_final is a sublocation of destination -> Means we reached the end
                 # - The location dest is an out location (i.e. Customers) but the final dest is different (e.g. Inter-Company transfers)
                 location_dest = move.location_final_id
+            if move.is_scrap:
+                if not move.location_dest_id:
+                    location_dest = scrap_locations_per_company.get(move.company_id.id)
             move.location_dest_id = location_dest
 
     def _set_location_dest_id(self):
@@ -706,7 +719,7 @@ Please change the quantity done or the rounding precision in your settings.""",
         defaults = super().default_get(fields)
         if self.env.context.get('default_picking_id'):
             picking_id = self.env['stock.picking'].browse(self.env.context['default_picking_id'])
-            if picking_id.state == 'done':
+            if picking_id.state == 'done' and not self.env.context.get('default_is_scrap'):
                 defaults['state'] = 'done'
                 defaults['additional'] = True
             elif picking_id.state not in ['cancel', 'draft', 'done']:
@@ -2596,3 +2609,77 @@ Please change the quantity done or the rounding precision in your settings.""",
         return self.location_dest_id.usage in ('customer', 'supplier') or (
             self.location_dest_id.usage == 'transit' and not self.location_dest_id.company_id
         )
+
+    def _should_check_available_qty(self):
+        self.ensure_one()
+        return self.product_id.is_storable
+
+    def check_available_qty(self):
+        if not self._should_check_available_qty():
+            return True
+
+        available_qty = self.with_context(
+            location=self.location_id.id,
+            lot_id=self.lot_ids.id,
+            package_id=self.package_ids.id,
+            strict=True,
+        ).product_id.qty_available
+        scrap_qty = self.product_uom._compute_quantity(self.quantity, self.product_id.uom_id)
+        return float_compare(available_qty, scrap_qty, precision_rounding=self.product_id.uom_id.rounding) >= 0
+
+    def do_replenish(self, values=False):
+        self.ensure_one()
+        values = values or {}
+        self.with_context(clean_context(self.env.context)).env['stock.rule'].run([self.env['stock.rule'].Procurement(
+            self.product_id,
+            self.quantity,
+            self.product_uom,
+            self.location_id,
+            self.origin,
+            self.origin,
+            self.company_id,
+            values
+        )])
+
+    def _prepare_scrap_move_vals(self):
+        self.ensure_one()
+        return {
+            'picked': True,
+            'reference': self.env['ir.sequence'].next_by_code('stock.scrap') or self.env._('Scrap of %s', self.product_id.display_name),
+        }
+
+    def do_scrap(self):
+        self._check_company()
+        self.picked = True
+        self.is_scrap = True
+        self.write(self._prepare_scrap_move_vals())
+        move = self._action_done()
+        for move in self:
+            if move.should_replenish_scrapped:
+                move.do_replenish()
+        return move
+
+    def action_scrap(self):
+        self.ensure_one()
+        if self.product_uom.is_zero(self.quantity):
+            raise UserError(_("You can only enter positive quantities."))
+        if self.check_available_qty():
+            return self.do_scrap()
+        else:
+            ctx = dict(self.env.context)
+            ctx.update({
+                'default_product_id': self.product_id.id,
+                'default_location_id': self.location_id.id,
+                'default_scrap_move_id': self.id,
+                'default_quantity': self.quantity,
+                'default_product_uom_name': self.product_id.uom_name,
+            })
+            return {
+                'name': self.env._('%(product)s: Insufficient Quantity To Scrap', product=self.product_id.display_name),
+                'view_mode': 'form',
+                'res_model': 'stock.warn.insufficient.qty.scrap',
+                'view_id': self.env.ref('stock.stock_warn_insufficient_qty_scrap_form_view').id,
+                'type': 'ir.actions.act_window',
+                'context': ctx,
+                'target': 'new'
+            }
