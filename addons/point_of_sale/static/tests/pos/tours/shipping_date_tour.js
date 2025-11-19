@@ -8,7 +8,6 @@ import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedbac
 registry.category("web_tour.tours").add("test_pos_order_shipping_date", {
     steps: () =>
         [
-            ProductScreen.setTimeZone("America/New_York"),
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             ProductScreen.addOrderline("Whiteboard Pen", "1"),
@@ -56,5 +55,30 @@ registry.category("web_tour.tours").add("test_pos_order_shipping_date", {
             FeedbackScreen.checkTicketData({
                 is_shipping_date: true,
             }),
+            FeedbackScreen.clickEditPayment(),
+            {
+                content: "click ship later button",
+                trigger: ".button:contains('Ship Later')",
+                run: "click",
+            },
+            PaymentScreen.clickShipLaterButton(),
+            {
+                content: "Assert shipping date was set",
+                trigger: ".payment-buttons .d-flex .btn span",
+                run: () => {
+                    const spans = [
+                        ...document.querySelectorAll(".payment-buttons .d-flex .btn span"),
+                    ];
+                    const today = new Date();
+                    const day = String(today.getDate()).padStart(2, "0");
+                    const month = String(today.getMonth() + 1).padStart(2, "0"); // Month is 0-indexed
+                    const year = today.getFullYear();
+                    const expectedDate = `${month}/${day}/${year}`;
+                    if (!spans.some((span) => span.innerText === expectedDate)) {
+                        throw new Error("Expected shipping date is not set");
+                    }
+                },
+            },
+            PaymentScreen.clickValidate(),
         ].flat(),
 });

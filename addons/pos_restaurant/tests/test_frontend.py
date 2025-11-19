@@ -287,6 +287,7 @@ class TestFrontend(TestFrontendCommon):
 
         order4 = self.env['pos.order'].search([('pos_reference', 'ilike', '%-000004')], limit=1, order='id desc')
         self.assertEqual(order4.customer_count, 2)
+        self.start_pos_tour('test_edit_payments_with_tip')
 
     def test_06_split_bill_screen(self):
         self.pos_config.with_user(self.pos_user).open_ui()

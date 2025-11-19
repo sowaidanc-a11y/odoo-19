@@ -48,9 +48,20 @@ export class PaymentScreen extends Component {
         this.payment_interface = null;
         this.error = false;
         this.validateOrder = useAsyncLockedMethod(this.validateOrder);
+        this.tipped_after_payment = this.isTippedAfterPayment();
         onMounted(this.onMounted);
     }
 
+    isTippedAfterPayment() {
+        if (
+            this.currentOrder.state === "paid" &&
+            this.currentOrder.config.set_tip_after_payment &&
+            this.currentOrder.totalDue != this.currentOrder.amount_paid
+        ) {
+            return true;
+        }
+        return false;
+    }
     async validateOrder(isForceValidate = false) {
         const validation = new OrderPaymentValidation({
             pos: this.pos,
@@ -252,7 +263,9 @@ export class PaymentScreen extends Component {
         }
         const tipDifference = parseFloat(newTip) - (tip || 0);
         const tipToAdd = change <= 0 ? tipDifference : Math.max(0, tipDifference - change);
-        pLine.setAmount(pLine.getAmount() + tipToAdd);
+        if (!this.tipped_after_payment) {
+            pLine.setAmount(pLine.getAmount() + tipToAdd);
+        }
     }
     async toggleShippingDatePicker() {
         if (!this.currentOrder.getShippingDate()) {
@@ -385,6 +398,5 @@ registry.category("pos_pages").add("PaymentScreen", {
     route: `/pos/ui/${odoo.pos_config_id}/payment/{string:orderUuid}`,
     params: {
         orderUuid: true,
-        orderFinalized: false,
     },
 });

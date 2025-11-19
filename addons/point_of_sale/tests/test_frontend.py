@@ -12,7 +12,7 @@ from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
 from odoo.tests import tagged, loaded_demo_data
 from odoo.addons.account.tests.common import TestTaxCommon, AccountTestInvoicingHttpCommon
 from odoo.addons.point_of_sale.tests.common_setup_methods import setup_product_combo_items
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime, time
 from odoo.addons.point_of_sale.tests.common import archive_products
 from odoo.exceptions import UserError
 from freezegun import freeze_time
@@ -2070,6 +2070,11 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(len(self.main_pos_config.current_session_id.statement_line_ids), 1, "There should be one cash in/out statement line")
         self.assertEqual(self.main_pos_config.current_session_id.statement_line_ids[0].amount, -5, "The cash in/out amount should be -5")
 
+    def test_edit_payment_invoicing(self):
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.start_tour(f"/pos/ui/{self.main_pos_config.id}", 'test_edit_payments_to_invoice', login="pos_user")
+        self.assertTrue(self.env["pos.order"].search([], limit=1).to_invoice)
+
     def test_reuse_empty_floating_order(self):
         """ Verify that after a payment, POS should reuse an existing empty floating order if available, instead of always creating new ones """
         self.main_pos_config.with_user(self.pos_user).open_ui()
@@ -2762,6 +2767,8 @@ class TestUi(TestPointOfSaleHttpCommon):
             "test_pos_order_shipping_date",
             login="pos_user",
         )
+        scheduled_picking_date = self.env['pos.order'].search([], limit=1).picking_ids.scheduled_date
+        self.assertEqual(scheduled_picking_date, datetime.combine(date.today(), time.min))
 
     def test_fast_payment_validation_from_product_screen_without_automatic_receipt_printing(self):
         self.main_pos_config.write({
