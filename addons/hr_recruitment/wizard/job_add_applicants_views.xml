@@ -6,7 +6,11 @@
         <field name="arch" type="xml">
             <form string="Add Applicants to Pool">
                 <group>
-                    <field name="job_ids" widget="many2many_tags" options="{'color_field': 'color'}" placeholder="Move to..."/>
+                    <div>Duplicates this Applicant/Talent profile for the selected Job Position(s)</div>
+                </group>
+                <br/>
+                <group>
+                    <field name="job_ids" widget="many2many_tags" options="{'color_field': 'color'}" placeholder="Add to New Job"/>
                 </group>
                 <footer>
                     <button

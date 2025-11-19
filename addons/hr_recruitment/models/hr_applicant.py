@@ -875,18 +875,27 @@ class HrApplicant(models.Model):
         }
 
     def action_job_add_applicants(self):
+        context = {
+            "is_modal": True,
+            "dialog_size": "medium",
+            "default_applicant_ids": self.ids
+            or self.env.context.get("default_applicant_ids"),
+        }
+        if len(self.ids) == 1:
+            context["active_applicant_id"] = self.id
+            context["active_applicant_skill_ids"] = self.skill_ids.ids
+            jobs = self.env['hr.job'].search([]).with_context(context)
+            jobs._compute_applicant_matching_score()
+            jobs._compute_display_name()
         return {
-            "name": _("Create Applications"),
+            "name": _("Apply to Jobs"),
             "type": "ir.actions.act_window",
             "res_model": "job.add.applicants",
             "target": "new",
             "views": [[False, "form"]],
-            "context": {
-                "is_modal": True,
-                "dialog_size": "medium",
-                "default_applicant_ids": self.ids
-                or self.env.context.get("default_applicant_ids"),
-            },
+            "binding_model_id": "hr_recruitment.model_hr_applicant",
+            "binding_view_types": "form",
+            "context": context,
         }
 
     def _track_template(self, changes):

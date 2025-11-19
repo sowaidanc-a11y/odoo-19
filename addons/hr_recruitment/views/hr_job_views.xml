@@ -418,9 +418,9 @@
         <field name="inherit_id" ref="hr.view_hr_job_tree"/>
         <field name="arch" type="xml">
             <field name="name" position="after">
-                <field name="department_id"/>
-                <field name="open_application_count" string="Open Applications" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
-                <field name="no_of_recruitment"/>
+                <field name="department_id" column_invisible="True"/>
+                <field name="open_application_count" string="Open Applications" column_invisible="True" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
+                <field name="no_of_recruitment" column_invisible="True"/>
             </field>
             <field name="no_of_employee" position="after">
                 <field name="expected_employees" optional="hide"
