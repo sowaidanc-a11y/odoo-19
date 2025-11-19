@@ -4,12 +4,18 @@ import {
     deepClone,
 } from "@web/core/template_inheritance";
 
+/**
+ * @param {Document} template
+ */
 function getClone(template) {
     const c = deepClone(template);
     new Document().append(c); // => c is the documentElement of its ownerDocument
     return c;
 }
 
+/**
+ * @param {string} templateString
+ */
 function getParsedTemplate(templateString) {
     const doc = parser.parseFromString(templateString, "text/xml");
     for (const processor of templateProcessors) {
@@ -18,6 +24,10 @@ function getParsedTemplate(templateString) {
     return doc.firstChild;
 }
 
+/**
+ * @param {string} name
+ * @param {number | null} [blockId=null]
+ */
 function _getTemplate(name, blockId = null) {
     if (!(name in parsedTemplates)) {
         if (!(name in templates)) {
@@ -87,6 +97,9 @@ function _getTemplate(name, blockId = null) {
     return processedTemplate;
 }
 
+/**
+ * @param  {...string} args
+ */
 function isRegistered(...args) {
     const key = JSON.stringify([...args]);
     if (registered.has(key)) {
@@ -96,24 +109,28 @@ function isRegistered(...args) {
     return false;
 }
 
-const info = Object.create(null);
-const parsedTemplateExtensions = Object.create(null);
-const parsedTemplates = Object.create(null);
-const parser = new DOMParser();
+export const info = Object.create(null);
+export const parsedTemplateExtensions = Object.create(null);
+export const parsedTemplates = Object.create(null);
+export const parser = new DOMParser();
 /** @type {Map<string, Element>} */
-const processedTemplates = new Map();
-const registered = new Set();
+export const processedTemplates = new Map();
+export const registered = new Set();
 /** @type {Record<string, Record<number, ({ templateString: string, url: string })[]>>} */
-const templateExtensions = Object.create(null);
+export const templateExtensions = Object.create(null);
 /** @type {((document: Document) => void)[]} */
-const templateProcessors = [];
+export const templateProcessors = [];
 /** @type {Record<string, string>} */
-const templates = Object.create(null);
+export const templates = Object.create(null);
+/** @type {"extensions" | "templates" | null} */
 let blockType = null;
 let blockId = 0;
 /** @type {((url: string) => boolean)[]} */
 let urlFilters = [];
 
+/**
+ * @param {string[]} namesToCheck
+ */
 export function checkPrimaryTemplateParents(namesToCheck) {
     const missing = new Set(namesToCheck.filter((name) => !(name in templates)));
     if (missing.size) {
@@ -136,6 +153,11 @@ export function getTemplate(name) {
     return processedTemplates.get(name);
 }
 
+/**
+ * @param {string} name
+ * @param {string} url
+ * @param {string} templateString
+ */
 export function registerTemplate(name, url, templateString) {
     if (isRegistered(...arguments)) {
         return;
@@ -150,7 +172,7 @@ export function registerTemplate(name, url, templateString) {
     templates[name] = templateString;
     info[name] = { blockId, url };
 
-    return () => {
+    return function unregisterTemplate() {
         delete templates[name];
         delete info[name];
         delete parsedTemplates[name];
@@ -160,6 +182,11 @@ export function registerTemplate(name, url, templateString) {
     };
 }
 
+/**
+ * @param {string} inheritFrom
+ * @param {string} url
+ * @param {string} templateString
+ */
 export function registerTemplateExtension(inheritFrom, url, templateString) {
     if (isRegistered(...arguments)) {
         return;
@@ -179,7 +206,7 @@ export function registerTemplateExtension(inheritFrom, url, templateString) {
         url,
     });
 
-    return () => {
+    return function unregisterTemplateExtension() {
         const index = templateExtensions[inheritFrom]?.[blockId]?.findIndex(
             (ext) => ext.templateString === templateString && ext.url === url
         );
@@ -203,7 +230,7 @@ export function registerTemplateProcessor(processor) {
 export function setUrlFilters(filters) {
     const prev = urlFilters;
     urlFilters = filters;
-    return () => {
+    return function restoreUrlFilters() {
         urlFilters = prev;
     };
 }

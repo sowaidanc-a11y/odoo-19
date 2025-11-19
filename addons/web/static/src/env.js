@@ -39,7 +39,7 @@ export function makeEnv() {
         isReady: prom,
         services: {},
         debug: odoo.debug,
-        translate: "",
+        translate: odoo.translate,
         get isSmall() {
             throw new Error("UI service not initialized!");
         },

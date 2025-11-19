@@ -26,6 +26,7 @@
                 'urls_to_cache': urls_to_cache,
                 'use_pos_fake_tours': use_pos_fake_tours,
                 'debug': debug,
+                'translate': translate,
             })"/>;
             // Prevent the menu_service to load anything. In an ideal world, POS assets would only contain
             // what is genuinely necessary, and not the whole backend.

@@ -20,7 +20,7 @@ commandProviderRegistry.add("debug", {
             }
             result.push({
                 action() {
-                    router.pushState({ debug: 0 }, { reload: true });
+                    router.pushState({ debug: null }, { reload: true });
                 },
                 category: "debug",
                 name: _t("Deactivate debug mode"),

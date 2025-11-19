@@ -12,6 +12,7 @@
                         csrf_token: "<t t-out="request.csrf_token(None)"/>",
                         access_token: '<t t-out="access_token" />',
                         debug: "<t t-out="debug"/>",
+                        translate: "<t t-out="translate"/>",
                         __session_info__: <t t-out="json.dumps(session_info)"/>,
                     };
                 </script>

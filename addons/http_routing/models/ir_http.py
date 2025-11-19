@@ -578,7 +578,7 @@ class IrHttp(models.AbstractModel):
         # minimal setup to serve frontend pages
         if not request.env.uid:
             cls._auth_method_public()
-        cls._handle_debug()
+        cls._handle_debug_and_translate()
         cls._frontend_pre_dispatch()
         request.params = request.get_http_params()
 
