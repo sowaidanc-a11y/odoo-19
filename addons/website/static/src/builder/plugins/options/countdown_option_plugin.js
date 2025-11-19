@@ -1,25 +1,23 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { BaseOptionComponent } from "@html_builder/core/utils";
-import { before, SNIPPET_SPECIFIC_END } from "@html_builder/utils/option_sequence";
 import { getElementsWithOption } from "@html_builder/utils/utils";
 import { Plugin } from "@html_editor/plugin";
-import { withSequence } from "@html_editor/utils/resource";
 import { registry } from "@web/core/registry";
 import { renderToElement } from "@web/core/utils/render";
 
 export class CountdownOption extends BaseOptionComponent {
-    static template = "website.CountdownOption";
-    static selector = ".s_countdown";
+    static id = "CountdownOption";
     static cleanForSave = (editingEl) => {
         editingEl.classList.remove("s_countdown_enable_preview");
     };
 }
 
+registry.category("builder-options").add(CountdownOption.id, CountdownOption);
+
 class CountdownOptionPlugin extends Plugin {
     static id = "CountdownOption";
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        builder_options: [withSequence(before(SNIPPET_SPECIFIC_END), CountdownOption)],
         so_content_addition_selector: [".s_countdown"],
         builder_actions: {
             SetEndActionAction,

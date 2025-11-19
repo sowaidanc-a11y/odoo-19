@@ -27,4 +27,21 @@
     </BuilderRow>
 </t>
 
+<t t-inherit="website.BuilderOptions" t-inherit-mode="extension">
+    <!-- Issue, we are hardcoding the selector and exclude where previously they were using the ReplaceMediaOption ones -->
+    <xpath expr="//ReplaceMediaOption" position="after">
+        <ProductImageOption
+            template="website_sale.ProductImageOption"
+            selector=".o_wsale_product_images :is(img, .media_iframe_video, span.fa, i.fa)"
+            exclude="[data-oe-xpath], a[href^='/website/social/'] > i.fa, a[class*='s_share_'] > i.fa"/>
+    </xpath>
+    <!-- former patch_builder_options -->
+    <xpath expr="//ReplaceMediaOption" position="attributes">
+        <attribute
+            name="exclude"
+            separator=", "
+            add=".o_wsale_product_images :is(img, .media_iframe_video, span.fa, i.fa)"/>
+    </xpath>
+</t>
+
 </templates>
