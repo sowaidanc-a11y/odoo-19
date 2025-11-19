@@ -50,7 +50,9 @@ const messagePatch = {
                 return this.id < this.thread.lastSelfMessageSeenByEveryone.id;
             },
         });
-        this.threadAsFirstUnread = fields.One("mail.thread", { inverse: "firstUnreadMessage" });
+        this.channelAsFirstUnread = fields.One("discuss.channel", {
+            inverse: "firstUnreadMessage",
+        });
     },
     /**
      * @override

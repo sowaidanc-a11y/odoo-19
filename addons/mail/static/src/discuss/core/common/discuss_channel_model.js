@@ -1,6 +1,7 @@
 import { fields, Record } from "@mail/model/export";
 import { Deferred } from "@web/core/utils/concurrency";
 import { rpc } from "@web/core/network/rpc";
+import { nearestGreaterThanOrEqual } from "@mail/utils/common/misc";
 
 export class DiscussChannel extends Record {
     static _name = "discuss.channel";
@@ -66,6 +67,29 @@ export class DiscussChannel extends Record {
     }
     /** @type {"not_fetched"|"pending"|"fetched"} */
     fetchMembersState = "not_fetched";
+    firstUnreadMessage = fields.One("mail.message", {
+        /** @this {import("models").Thread} */
+        compute() {
+            if (!this.self_member_id) {
+                return null;
+            }
+            const messages = this.messages.filter((m) => !m.isNotification);
+            const separator = this.self_member_id.new_message_separator_ui;
+            if (separator === 0 && !this.loadOlder) {
+                return messages[0];
+            }
+            if (!separator || messages.length === 0 || messages.at(-1).id < separator) {
+                return null;
+            }
+            // try to find a perfect match according to the member's separator
+            let message = this.store["mail.message"].get({ id: separator });
+            if (!message || this.notEq(message.channel_id)) {
+                message = nearestGreaterThanOrEqual(messages, separator, (msg) => msg.id);
+            }
+            return message;
+        },
+        inverse: "channelAsFirstUnread",
+    });
     hasOtherMembersTyping = fields.Attr(false, {
         /** @this {import("models").Thread} */
         compute() {

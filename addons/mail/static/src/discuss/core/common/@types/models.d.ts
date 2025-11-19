@@ -17,7 +17,7 @@ declare module "models" {
         hasSomeoneSeen: boolean|undefined;
         isMessagePreviousToLastSelfMessageSeenByEveryone: boolean;
         showSeenIndicator: (thread: Thread) => boolean;
-        threadAsFirstUnread: Thread;
+        channelAsFirstUnread: DiscussChannel;
     }
     export interface ResPartner {
         channelMembers: ChannelMember[];

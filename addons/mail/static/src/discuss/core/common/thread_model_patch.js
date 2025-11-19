@@ -1,7 +1,7 @@
 import { fields } from "@mail/model/export";
 import { Thread } from "@mail/core/common/thread_model";
 import { useSequential } from "@mail/utils/common/hooks";
-import { compareDatetime, nearestGreaterThanOrEqual } from "@mail/utils/common/misc";
+import { compareDatetime } from "@mail/utils/common/misc";
 import { _t } from "@web/core/l10n/translation";
 
 import { formatList } from "@web/core/l10n/utils";
@@ -52,29 +52,6 @@ const threadPatch = {
                     this.channel?.channel_type
                 );
             },
-        });
-        this.firstUnreadMessage = fields.One("mail.message", {
-            /** @this {import("models").Thread} */
-            compute() {
-                if (!this.self_member_id) {
-                    return null;
-                }
-                const messages = this.messages.filter((m) => !m.isNotification);
-                const separator = this.self_member_id.new_message_separator_ui;
-                if (separator === 0 && !this.loadOlder) {
-                    return messages[0];
-                }
-                if (!separator || messages.length === 0 || messages.at(-1).id < separator) {
-                    return null;
-                }
-                // try to find a perfect match according to the member's separator
-                let message = this.store["mail.message"].get({ id: separator });
-                if (!message || this.notEq(message.thread)) {
-                    message = nearestGreaterThanOrEqual(messages, separator, (msg) => msg.id);
-                }
-                return message;
-            },
-            inverse: "threadAsFirstUnread",
         });
         this.invited_member_ids = fields.Many("discuss.channel.member");
         this.last_interest_dt = fields.Datetime();
