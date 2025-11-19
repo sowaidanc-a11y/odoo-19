@@ -46,16 +46,35 @@ class Test_Schema(models.Model):
     many2one_reference = fields.Many2oneReference(model_field="res_model")
 
     # Relational Fields
-    many2one = fields.Many2one(comodel_name="test_schema.relations")
     one2many = fields.One2many(comodel_name='test_schema.relations', inverse_name='many2one')
+    many2one = fields.Many2one(comodel_name="test_schema.relations")
     many2many = fields.Many2many(comodel_name='test_schema.relations')
+
+    # Attributes
+    required = fields.Char(required=True)
+    size = fields.Char(size=3)
+
+    index_btree = fields.Char(index='btree')
+    index_btree_not_null = fields.Char(index='btree_not_null')
+    index_trigram = fields.Char(index='trigram')
+    index_unique = fields.Char(index=True)
+    very_very_very_very_very_long_field_name_1 = fields.Integer(index=True)
+    very_very_very_very_very_long_field_name_2 = fields.Integer(index=True)
 
 
 class Test_Schema_Relations(models.Model):
+    # This model is used to set up 'test_schema.columns' relations.
     _name = 'test_schema.relations'
     _description = 'Test Schema Relations'
 
-    # Those are needed to set up 'test_schema.columns' relations.
-    many2one = fields.Many2one(comodel_name='test_schema.columns')
     one2many = fields.One2many(comodel_name='test_schema.columns', inverse_name='many2one')
+    many2one = fields.Many2one(comodel_name='test_schema.columns')
     many2many = fields.Many2many(comodel_name="test_schema.columns")
+
+
+class Test_Schema_Index(models.Model):
+    # This model is used to set up the test for the uniques of indexes.
+    _name = 'test_schema.columns.index'
+    _description = 'Test Schema Columns Index'
+
+    unique = fields.Char(index=True)

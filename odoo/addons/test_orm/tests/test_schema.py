@@ -233,7 +233,9 @@ class TestSchema(common.TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.columns_data = cls._get_columns_data(cls, cls.env['test_schema.columns']._table)
+        cls.model = cls.env['test_schema.columns']
+        cls.table_name = cls.model._table
+        cls.columns_data = cls._get_columns_data(cls, cls.table_name)
 
     def _get_table_data(self, table_name):
         query = SQL("""
@@ -250,11 +252,10 @@ class TestSchema(common.TransactionCase):
 
     def _get_columns_data(self, table_name):
         query = SQL("""
-            SELECT table_catalog, table_schema,
-                   column_name, column_default, data_type, is_nullable, is_updatable,
-                   character_maximum_length, numeric_precision,
-                   numeric_precision_radix, numeric_scale,
-                   datetime_precision, udt_catalog, udt_schema, udt_name
+            SELECT character_maximum_length, column_default, column_name, data_type,
+                   datetime_precision, is_nullable, is_updatable, numeric_precision,
+                   numeric_precision_radix, numeric_scale, table_catalog, table_schema,
+                   udt_catalog, udt_name, udt_schema
               FROM information_schema.columns
              WHERE table_name=%(table_name)s
             """, table_name=table_name,
@@ -283,6 +284,23 @@ class TestSchema(common.TransactionCase):
         self.cr.execute(query)
 
         return self.cr.dictfetchone()
+
+    def _get_indexes_count(self, table_names, indexdef):
+        if isinstance(table_names, str):
+            table_names = (table_names,)
+
+        query = SQL("""
+            SELECT COUNT(*)
+              FROM pg_indexes
+             WHERE tablename IN %(table_names)s
+               AND indexdef LIKE %(indexdef)s
+        """, table_names=table_names, indexdef=indexdef)
+
+        self.cr.execute(query)
+
+        nb_indexes, = self.cr.fetchone()
+
+        return nb_indexes
 
     def _expected_table_data(self, override=None):
         return {
@@ -322,10 +340,14 @@ class TestSchema(common.TransactionCase):
 
         self.assertEqual(
             set(self.columns_data.keys()), {
-                'binary_without_attachment', 'boolean', 'char', 'create_date', 'create_uid', 'currency_id',
-                'date', 'datetime', 'float_double_precision', 'float_numeric', 'html', 'id',
-                'image_without_attachment', 'integer', 'json', 'many2one', 'many2one_reference', 'monetary',
-                'properties', 'properties_definition', 'reference', 'res_model', 'selection', 'text',
+                'binary_without_attachment', 'boolean', 'char', 'create_date',
+                'create_uid', 'currency_id', 'date', 'datetime',
+                'float_double_precision', 'float_numeric', 'html', 'id',
+                'image_without_attachment', 'index_btree', 'index_btree_not_null', 'index_trigram',
+                'index_unique', 'integer', 'json', 'many2one',
+                'many2one_reference', 'monetary', 'properties', 'properties_definition',
+                'reference', 'required', 'res_model', 'selection',
+                'size', 'text', 'very_very_very_very_very_long_field_name_1', 'very_very_very_very_very_long_field_name_2',
                 'write_date', 'write_uid',
             },
         )
@@ -548,10 +570,10 @@ class TestSchema(common.TransactionCase):
         )
 
         self.assertEqual(
-            self._get_foreign_keys(self.env['test_schema.relations']._table, 'many2one'), {
-                'table_restricted_by_constraint': 'test_schema_relations',
+            self._get_foreign_keys(self.table_name, 'many2one'), {
+                'table_restricted_by_constraint': self.table_name,
                 'column_restricted_by_constraint': 'many2one',
-                'table_used_by_constraint': 'test_schema_columns',
+                'table_used_by_constraint': 'test_schema_relations',
                 'column_used_by_constraint': 'id',
                 'delete_rule': 'SET NULL',
             },
@@ -561,8 +583,7 @@ class TestSchema(common.TransactionCase):
         self.assertIsNone(self.columns_data.get('one2many'))
 
     def test_many2many_field(self):
-        model = self.env['test_schema.columns']
-        join_table = type(model).many2many
+        join_table = type(self.model).many2many
         comodel = self.env[join_table.comodel_name]
 
         self.assertIsNone(self.columns_data.get('many2many'))
@@ -574,96 +595,73 @@ class TestSchema(common.TransactionCase):
 
         join_table_columns_data = self._get_columns_data(join_table.relation)
 
+        for column, model in ((join_table.column1, self.table_name), (join_table.column2, comodel._table)):
+            self.assertEqual(
+                join_table_columns_data.get(column),
+                self._expected_column_data(override={
+                    'data_type': 'integer',
+                    'is_nullable': 'NO',
+                    'numeric_precision': 32,
+                    'numeric_precision_radix': 2,
+                    'numeric_scale': 0,
+                    'udt_name': 'int4',
+                }),
+            )
+
+            self.assertEqual(
+                self._get_foreign_keys(join_table.relation, column), {
+                    'table_restricted_by_constraint': join_table.relation,
+                    'column_restricted_by_constraint': column,
+                    'table_used_by_constraint': model,
+                    'column_used_by_constraint': 'id',
+                    'delete_rule': 'CASCADE',
+                },
+            )
+
+    def test_required_attribute(self):
         self.assertEqual(
-            join_table_columns_data.get(join_table.column1),
+            self.columns_data.get('required'),
             self._expected_column_data(override={
-                'data_type': 'integer',
+                'data_type': 'character varying',
                 'is_nullable': 'NO',
-                'numeric_precision': 32,
-                'numeric_precision_radix': 2,
-                'numeric_scale': 0,
-                'udt_name': 'int4',
+                'udt_name': 'varchar',
             }),
         )
 
+    def test_size_attribute(self):
         self.assertEqual(
-            join_table_columns_data.get(join_table.column2),
+            self.columns_data.get('size'),
             self._expected_column_data(override={
-                'data_type': 'integer',
-                'is_nullable': 'NO',
-                'numeric_precision': 32,
-                'numeric_precision_radix': 2,
-                'numeric_scale': 0,
-                'udt_name': 'int4',
+                'character_maximum_length': 3,
+                'data_type': 'character varying',
+                'udt_name': 'varchar',
             }),
         )
 
-        self.assertEqual(
-            self._get_foreign_keys(join_table.relation, join_table.column1), {
-                'table_restricted_by_constraint': join_table.relation,
-                'column_restricted_by_constraint': join_table.column1,
-                'table_used_by_constraint': model._table,
-                'column_used_by_constraint': 'id',
-                'delete_rule': 'CASCADE',
-            },
-        )
+    def test_index_btree_attribute(self):
+        indexdef = '%USING btree (index_btree)%'
 
-        self.assertEqual(
-            self._get_foreign_keys(join_table.relation, join_table.column2), {
-                'table_restricted_by_constraint': join_table.relation,
-                'column_restricted_by_constraint': join_table.column2,
-                'table_used_by_constraint': comodel._table,
-                'column_used_by_constraint': 'id',
-                'delete_rule': 'CASCADE',
-            },
-        )
+        self.assertEqual(self._get_indexes_count(self.table_name, indexdef), 1)
 
-    # def test_20_unique_indexes(self):
-    #     """ Test uniqueness of indexes:
-    #     - test_orm.order.line_short_field_name
-    #     - test_orm.order.line.short_field_name
-    #     """
-    #     tablenames = ('test_orm_order', 'test_orm_order_line')
-    #     self.env.cr.execute("""
-    #         SELECT tablename
-    #         FROM pg_indexes
-    #         WHERE tablename IN %s AND indexdef LIKE %s
-    #     """, [tablenames, '%short_field_name%'])
-    #     tables = {table for table, in self.env.cr.fetchall()}
-    #     self.assertEqual(tables, {'test_orm_order', 'test_orm_order_line'})
+    def test_index_btree_not_null_attribute(self):
+        indexdef = '%USING btree (index_btree_not_null) WHERE (index_btree_not_null IS NOT NULL)%'
 
-    # def test_21_too_long_indexes(self):
-    #     """ Test too long indexes name:
-    #
-    #     Both indexes share same truncated name
-    #     'test_orm_order_line__very_very_very_very_very_long_field_nam'
-    #     if no strategy is done to avoid duplicate too long index names
-    #
-    #     -  test_orm.order.line.very_very_very_very_very_long_field_name_1
-    #     -> test_orm_order_line__very_very_very_very_very_long_field_name_1_index
-    #     => test_orm_order_line__very_very_very_very_very_long_ea4b39c9
-    #
-    #     -  test_orm.order.line.very_very_very_very_very_long_field_name_2
-    #     -> test_orm_order_line__very_very_very_very_very_long_field_name_2_index
-    #     => test_orm_order_line__very_very_very_very_very_long_dba32354
-    #     """
-    #     self.env.cr.execute("""
-    #         SELECT COUNT(*)
-    #         FROM pg_indexes
-    #         WHERE tablename = 'test_orm_order_line' AND indexdef LIKE %s
-    #     """, ['%very_very_very_very_long_field_name%'])
-    #     nb_field_index, = self.env.cr.fetchone()
-    #     self.assertEqual(nb_field_index, 2)
+        self.assertEqual(self._get_indexes_count(self.table_name, indexdef), 1)
 
-    # def test_one2many_domain(self):
-    #     model = self.env['test_orm.inverse_m2o_ref']
-    #     field = model._fields['model_ids']
-    #     self.assertEqual(
-    #         field.get_comodel_domain(model),
-    #         Domain('const', '=', True) & Domain('res_model', '=', model._name),
-    #     )
-    #     self.assertEqual(
-    #         field.get_description(self.env, ['domain'])['domain'],
-    #         "([('const', '=', True)]) + ([('res_model', '=', 'test_orm.inverse_m2o_ref')])",
-    #         "res_model should appear in the descripton of the domain",
-    #     )
+    def test_index_trigram_attribute(self):
+        indexdef = '%USING gin (index_trigram gin_trgm_ops)%'
+
+        self.assertEqual(self._get_indexes_count(self.table_name, indexdef), 1)
+
+    def test_unique_index_attribute(self):
+        # commit /odoo/pull/100736
+        table_names = ('test_schema_columns', 'test_schema_columns_index')
+        indexdef = '%unique%'
+
+        self.assertEqual(self._get_indexes_count(table_names, indexdef), 2)
+
+    def test_long_index_attribute(self):
+        # commit /odoo/pull/100736
+        indexdef = '%very_very_very_very_long_field_name%'
+
+        self.assertEqual(self._get_indexes_count(self.table_name, indexdef), 2)
