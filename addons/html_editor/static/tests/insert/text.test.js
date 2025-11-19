@@ -93,6 +93,30 @@ describe("collapsed selection", () => {
             `),
         });
     });
+
+    test("should replace '->' with '→' and be a undoable step", async () => {
+        const { editor, el } = await setupEditor("<p>ab[]cd</p>");
+        await insertText(editor, "-> ");
+        expect(getContent(el)).toBe("<p>ab→&nbsp;[]cd</p>");
+        execCommand(editor, "historyUndo");
+        expect(getContent(el)).toBe("<p>ab-> []cd</p>");
+    });
+
+    test("should replace '<-' with '←' and be a undoable step", async () => {
+        const { editor, el } = await setupEditor("<p>ab[]cd</p>");
+        await insertText(editor, "<- ");
+        expect(getContent(el)).toBe("<p>ab←&nbsp;[]cd</p>");
+        execCommand(editor, "historyUndo");
+        expect(getContent(el)).toBe("<p>ab<- []cd</p>");
+    });
+
+    test("should replace '=>' with '⮕' and be a undoable step", async () => {
+        const { editor, el } = await setupEditor("<p>ab[]cd</p>");
+        await insertText(editor, "=> ");
+        expect(getContent(el)).toBe("<p>ab⮕&nbsp;[]cd</p>");
+        execCommand(editor, "historyUndo");
+        expect(getContent(el)).toBe("<p>ab=> []cd</p>");
+    });
 });
 
 describe("not collapsed selection", () => {

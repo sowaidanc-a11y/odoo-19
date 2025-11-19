@@ -36,11 +36,35 @@ import { leftLeafOnlyNotBlockPath } from "@html_editor/utils/dom_state";
 
 export class ShortCutPlugin extends Plugin {
     static id = "shortcut";
-    static dependencies = ["userCommand", "selection"];
+    static dependencies = ["userCommand", "selection", "dom", "history"];
 
     /** @type {import("plugins").EditorResources} */
     resources = {
         input_handlers: this.onInput.bind(this),
+        user_commands: [
+            {
+                id: "replaceSymbol",
+                run: ({ symbol }) => this.replaceSymbol(symbol),
+                allowInlineTrigger: true,
+            },
+        ],
+        shorthands: [
+            {
+                pattern: /->$/,
+                commandId: "replaceSymbol",
+                commandParams: { symbol: "\u2192" }, //→
+            },
+            {
+                pattern: /<-$/,
+                commandId: "replaceSymbol",
+                commandParams: { symbol: "\u2190" }, //←
+            },
+            {
+                pattern: /=>$/,
+                commandId: "replaceSymbol",
+                commandParams: { symbol: "\u2B95" }, //⮕
+            },
+        ],
     };
 
     setup() {
@@ -80,6 +104,11 @@ export class ShortCutPlugin extends Plugin {
         );
     }
 
+    replaceSymbol(symbol) {
+        this.dependencies.dom.insert(symbol + "\u00A0");
+        this.dependencies.history.addStep();
+    }
+
     onInput(ev) {
         if (ev.data !== " ") {
             return;
@@ -93,7 +122,7 @@ export class ShortCutPlugin extends Plugin {
             // Calculate spaceOffset by adding lengths of previous text nodes
             // to correctly find offset position for selection within inline
             // elements. e.g. <p>ab<strong>cd []e</strong></p>
-            spaceOffset += leftLeaf.length;
+            spaceOffset += leftLeaf.textContent.length;
             leftLeaf = leftDOMPath.next().value;
         }
         const precedingText = blockEl.textContent.substring(0, spaceOffset - 1);
@@ -103,12 +132,25 @@ export class ShortCutPlugin extends Plugin {
         if (matchedShortcut) {
             const command = this.dependencies.userCommand.getCommand(matchedShortcut.commandId);
             if (command) {
-                this.dependencies.selection.setSelection({
-                    anchorNode: blockEl.firstChild,
-                    anchorOffset: 0,
-                    focusNode: selection.focusNode,
-                    focusOffset: selection.focusOffset,
-                });
+                if (command.allowInlineTrigger) {
+                    // Set selection to the matched string with space
+                    let offset = matchedShortcut.pattern.exec(precedingText)?.[0].length + 1;
+                    while (offset > 0) {
+                        this.dependencies.selection.modifySelection(
+                            "extend",
+                            "backward",
+                            "character"
+                        );
+                        offset--;
+                    }
+                } else {
+                    this.dependencies.selection.setSelection({
+                        anchorNode: blockEl.firstChild,
+                        anchorOffset: 0,
+                        focusNode: selection.focusNode,
+                        focusOffset: selection.focusOffset,
+                    });
+                }
                 this.dependencies.selection.extractContent(
                     this.dependencies.selection.getEditableSelection()
                 );
