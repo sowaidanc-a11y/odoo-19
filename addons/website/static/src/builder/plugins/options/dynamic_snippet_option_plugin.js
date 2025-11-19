@@ -6,6 +6,8 @@ import { registry } from "@web/core/registry";
 import { Cache } from "@web/core/utils/cache";
 import { DynamicSnippetOption } from "./dynamic_snippet_option";
 import { BuilderAction } from "@html_builder/core/builder_action";
+import { patch } from "@web/core/utils/patch";
+import { SetContainerWidthAction } from "../content_width_option_plugin";
 
 /**
  * @typedef {object} Template
@@ -81,6 +83,7 @@ class DynamicSnippetOptionPlugin extends Plugin {
             DynamicRecordAction,
             CustomizeTemplateAction,
             NumberOfRecordsAction,
+            SectionTitlePositionAction,
         },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
         is_unremovable_selector: ".s_dynamic_snippet_title",
@@ -457,5 +460,27 @@ export function setDatasetIfUndefined(snippetEl, optionName, value) {
         snippetEl.dataset[optionName] = value;
     }
 }
+export class SectionTitlePositionAction extends BuilderAction {
+    static id = "sectionTitlePosition";
+    apply({ editingElement: el, params: { mainParam: position } }) {
+        // Adjust dataset if title is aside and content-width is not max.
+        if (el.closest(".container-fluid")) {
+            return;
+        }
+        const productSnippetEl = el.closest(".s_dynamic_snippet_products");
+        productSnippetEl.dataset.numberOfElements = position === "left" ? 2 : 4;
+    }
+}
 
+patch(SetContainerWidthAction.prototype, {
+    apply({ editingElement, params: { mainParam: className } }) {
+        super.apply(...arguments);
+        if (editingElement.classList.contains("s_dynamic_snippet_container")) {
+            const isContentWidthMax = className === "container-fluid";
+            const titleAsideEl = editingElement.querySelector(".s_dynamic_snippet_title_aside");
+            const parentEl = editingElement.parentElement;
+            parentEl.dataset.numberOfElements = !isContentWidthMax && titleAsideEl ? 2 : 4;
+        }
+    },
+});
 registry.category("website-plugins").add(DynamicSnippetOptionPlugin.id, DynamicSnippetOptionPlugin);
