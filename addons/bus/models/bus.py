@@ -14,7 +14,6 @@ import odoo
 from odoo import api, fields, models
 from odoo.service.server import CommonServer
 from odoo.tools import json_default, SQL
-from odoo.tools.constants import GC_UNLINK_LIMIT
 from odoo.tools.misc import OrderedSet
 
 _logger = logging.getLogger(__name__)
@@ -41,11 +40,41 @@ def get_notify_payload_max_length(default=8000):
 NOTIFY_PAYLOAD_MAX_LENGTH = get_notify_payload_max_length()
 
 
+def fetch_bus_notifications(cr, channels, last=0, ignore_ids=None):
+    """Fetch bus notifications from the database for the specified channels.
+
+    :param cr: Database cursor.
+    :type cr: :class:`odoo.sql_db.Cursor`
+    :param channels: List of channels for which notifications should be fetched.
+        May contain channel names, model instances, or (model, string) tuples.
+    :type channels: List[Union[str, odoo.models.Model, Tuple[odoo.models.Model, str]]]
+    :param last: The ID of the last fetched notification. Defaults to 0.
+    :type last: int
+    :param ignore_ids: IDs to exclude.
+    :type ignore_ids: Optional[List[int]]
+    :return: List of notifications.
+    :rtype: List[Dict[str, Any]]
+
+    """
+    where = SQL('channel IN %s', tuple(json_dump(channel_with_db(cr.dbname, c)) for c in channels))
+    if last == 0:
+        timeout_ago = fields.Datetime.now() - datetime.timedelta(seconds=TIMEOUT)
+        where = SQL('%s AND create_date > %s', where, timeout_ago)
+    else:
+        where = SQL('%s AND id > %s', where, last)
+    if ignore_ids:
+        where = SQL('%s AND id NOT IN %s', where, tuple(ignore_ids))
+    query = SQL('SELECT id, message FROM bus_bus WHERE %s ORDER BY id', where)
+    cr.execute(query)
+    return [{'id': r[0], 'message': json.loads(r[1])} for r in cr.fetchall()]
+
+
 # ---------------------------------------------------------
 # Bus
 # ---------------------------------------------------------
 def json_dump(v):
     return json.dumps(v, separators=(',', ':'), default=json_default)
+
 
 def hashable(key):
     if isinstance(key, list):
@@ -164,25 +193,7 @@ class BusBus(models.Model):
 
     @api.model
     def _poll(self, channels, last=0, ignore_ids=None):
-        # first poll return the notification in the 'buffer'
-        if last == 0:
-            timeout_ago = fields.Datetime.now() - datetime.timedelta(seconds=TIMEOUT)
-            domain = [('create_date', '>', timeout_ago)]
-        else:  # else returns the unread notifications
-            domain = [('id', '>', last)]
-        if ignore_ids:
-            domain.append(("id", "not in", ignore_ids))
-        channels = [json_dump(channel_with_db(self.env.cr.dbname, c)) for c in channels]
-        domain.append(('channel', 'in', channels))
-        notifications = self.sudo().search_read(domain, ["message"])
-        # list of notification to return
-        result = []
-        for notif in notifications:
-            result.append({
-                'id': notif['id'],
-                'message': json.loads(notif['message']),
-            })
-        return result
+        return fetch_bus_notifications(self.env.cr, channels, last, ignore_ids)
 
     def _bus_last_id(self):
         last = self.env['bus.bus'].search([], order='id desc', limit=1)
@@ -192,12 +203,6 @@ class BusBus(models.Model):
 # ---------------------------------------------------------
 # Dispatcher
 # ---------------------------------------------------------
-
-class BusSubscription:
-    def __init__(self, channels, last):
-        self.last_notification_id = last
-        self.channels = channels
-
 
 class ImDispatch(threading.Thread):
     def __init__(self):
