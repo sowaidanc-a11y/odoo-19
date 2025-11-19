@@ -18,6 +18,21 @@ class ProductProduct(models.Model):
         search='_search_product_is_in_sale_order',
     )
 
+    @api.model
+    def search_fetch(self, domain, field_names=None, offset=0, limit=None, order=None):
+        partner_id = self.env.context.get('partner_id')
+        if not partner_id:
+            return super().search_fetch(domain, field_names, offset, limit, order)
+
+        all_products = super().search_fetch(domain, field_names, 0, 0, order)
+        sold_products = self._get_products_sold_to_partner(all_products.ids, partner_id)
+
+        sorted_products = all_products.sorted(
+            key=lambda product: -(sold_products.get(product.id, 0))
+        )
+
+        return sorted_products[offset: offset + limit] if limit else sorted_products[offset:]
+
     def _compute_sales_count(self):
         r = {}
         self.sales_count = 0
@@ -97,6 +112,18 @@ class ProductProduct(models.Model):
         lines = self.env['sale.order.line']._read_group(domain, ['product_id'])
         linked_product_ids = [product.id for [product] in lines]
         return super(ProductProduct, self - self.browse(linked_product_ids))._filter_to_unlink()
+
+    def _get_products_sold_to_partner(self, product_ids, partner_id):
+        read_group_data = self.env['sale.order.line']._read_group(
+            domain=[
+                ('order_id.partner_id', '=', partner_id),
+                ('order_id.state', '=', 'sale'),
+                ('product_id', 'in', product_ids),
+            ],
+            groupby=['product_id'],
+            aggregates=['product_uom_qty:sum'],
+        )
+        return {product.id: qty for product, qty in read_group_data}
 
     def _update_uom(self, to_uom_id):
         for uom, product, so_lines in self.env['sale.order.line']._read_group(
