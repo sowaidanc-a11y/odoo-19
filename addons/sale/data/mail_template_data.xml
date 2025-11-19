@@ -136,12 +136,12 @@
     </p>
 <t t-if="hasattr(object, 'website_id') and object.website_id">
     <div style="margin: 0px; padding: 0px;">
-        <table width="100%" style="color: #454748; font-size: 12px; border-collapse: collapse; white-space: nowrap;">
+        <table width="100%" style="font-size: 12px; border-collapse: collapse; white-space: nowrap;">
             <tr style="border-bottom: 2px solid #dee2e6;">
-                <td style="width: 150px;"><span style="font-weight:bold;">Products</span></td>
+                <td style="width: 150px;"><span style="font-weight:bold; opacity: .7;">Products</span></td>
                 <td></td>
-                <td width="15%" align="center"><span style="font-weight:bold;">Quantity</span></td>
-                <td width="20%" align="right">
+                <td width="15%" align="center"><span style="font-weight:bold; opacity: .7;">Quantity</span></td>
+                <td width="20%" align="right" style="opacity: .7;">
                     <span style="font-weight:bold;">
                         <t t-if="object.website_id.show_line_subtotals_tax_selection == 'tax_excluded'">
                             Tax Excl.
@@ -238,7 +238,7 @@
         </t>
     </div>
     <div style="margin: 0px; padding: 0px;" t-if="hasattr(object, 'carrier_id') and object.carrier_id">
-        <table width="100%" style="color: #454748; font-size: 12px; border-spacing: 0px 4px; white-space: nowrap;" align="right">
+        <table width="100%" style="font-size: 12px; border-spacing: 0px 4px; white-space: nowrap; opacity: .7;" align="right">
             <tr>
                 <td style="width: 60%"/>
                 <td style="width: 30%; border-top: 1px solid #dee2e6;" align="right"><span style="font-weight:bold;">Delivery:</span></td>
@@ -252,7 +252,7 @@
         </table>
     </div>
     <div style="margin: 0px; padding: 0px;" t-else="">
-        <table width="100%" style="color: #454748; font-size: 12px; border-spacing: 0px 4px; white-space: nowrap;" align="right">
+        <table width="100%" style="font-size: 12px; border-spacing: 0px 4px; white-space: nowrap; opacity: .7;" align="right">
             <tr>
                 <td style="width: 60%"/>
                 <td style="width: 30%; border-top: 1px solid #dee2e6;" align="right"><span style="font-weight:bold;">Untaxed Amount:</span></td>
@@ -261,7 +261,7 @@
         </table>
     </div>
     <div style="margin: 0px; padding: 0px;">
-        <table width="100%" style="color: #454748; font-size: 12px; border-spacing: 0px 4px; white-space: nowrap;" align="right">
+        <table width="100%" style="font-size: 12px; border-spacing: 0px 4px; white-space: nowrap; opacity: .7;" align="right">
             <tr>
                 <td style="width: 60%"/>
                 <td style="width: 30%;" align="right"><span style="font-weight:bold;">Taxes:</span></td>
@@ -275,7 +275,7 @@
         </table>
     </div>
     <div t-if="object.partner_invoice_id" style="margin: 0px; padding: 0px;">
-        <table width="100%" style="color: #454748; font-size: 12px;">
+        <table width="100%" style="font-size: 12px; opacity: .7;">
             <tr>
                 <td style="padding-top: 10px;">
                     <span style="font-weight:bold;">Bill to:</span>
@@ -301,7 +301,7 @@
         </table>
     </div>
     <div t-if="object.partner_shipping_id and not object.only_services" style="margin: 0px; padding: 0px;">
-        <table width="100%" style="color: #454748; font-size: 12px;">
+        <table width="100%" style="font-size: 12px; opacity: .7;">
             <tr>
                 <td>
                     <br/>
@@ -314,7 +314,7 @@
                 </td>
             </tr>
         </table>
-        <table t-if="hasattr(object, 'carrier_id') and object.carrier_id" width="100%" style="color: #454748; font-size: 12px;">
+        <table t-if="hasattr(object, 'carrier_id') and object.carrier_id" width="100%" style="font-size: 12px; opacity: .7;">
             <tr>
                 <td>
                     <span style="font-weight:bold;">Delivery Method:</span>

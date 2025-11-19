@@ -11,13 +11,13 @@
             <field name="use_default_to" eval="True"/>
             <field name="description">Invitation email to new attendees</field>
             <field name="body_html" type="html">
-<div style="font-size: 13px; color: #374151;">
+<div style="font-size: 13px;">
     <t t-set="customer" t-value=" object.event_id.find_partner_customer()"/>
     <t t-set="target_responsible" t-value="object.partner_id == object.event_id.partner_id"/>
     <t t-set="recurrent" t-value="object.recurrence_id and not ctx.get('calendar_template_ignore_recurrence')"/>
     <t t-set="is_online" t-value="'appointment_type_id' in object.event_id and object.event_id.appointment_type_id"/>
 
-    <h1 style="font-size: 18px; font-weight: bold; color: #374151; margin-bottom: 28px;">
+    <h1 style="font-size: 18px; font-weight: bold; opacity: .7; margin-bottom: 28px;">
         Invitation
     </h1>
     <p style="margin: 0;">
@@ -49,9 +49,9 @@
     </div>
     <div style="margin: 16px 0 0;">
         <h2 t-attf-style="margin-bottom: 12px; font-size: 14px; font-weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};">Details</h2>
-        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px; color: #374151;">
+        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px;">
             <tr>
-                <td style="width: 100px; color: #676F7B;">Date &amp; Time</td>
+                <td style="width: 100px; opacity: .65;">Date &amp; Time</td>
                 <td style="font-weight: bold;">
                     <t t-out="format_datetime(dt=object.event_id.start, tz=object.mail_tz if not object.event_id.allday else None, dt_format='EEEE', lang_code=object.env.lang) or ''">Tuesday</t>
                     <t t-out="format_datetime(dt=object.event_id.start, tz=object.mail_tz if not object.event_id.allday else None, dt_format='d', lang_code=object.env.lang) or ''">4</t>
@@ -67,22 +67,22 @@
                 </td>
             </tr>
             <tr t-if="recurrent">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">When</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">When</td>
                 <td style="padding-top: 6px;"><t t-out="object.recurrence_id.get_recurrence_name() or ''">Every 1 Weeks, for 3 events</t></td>
             </tr>
             <tr t-if="not object.event_id.allday and object.event_id.duration">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">Duration</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">Duration</td>
                 <td style="padding-top: 6px;"><t t-out="('%dH%02d' % (object.event_id.duration,round(object.event_id.duration*60)%60)) or ''">0H30</t></td>
             </tr>
             <tr t-if="object.event_id.location">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B; vertical-align: top;">Location</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65; vertical-align: top;">Location</td>
                 <td style="padding-top: 6px;">
                     <t t-out="object.event_id.location or ''">Bruxelles</t>
                     <a target="_blank" t-if="not is_online or is_online and object.event_id.location != object.event_id.appointment_type_id.location_id.name" t-attf-href="http://maps.google.com/maps?oi=map&amp;q={{object.event_id.location}}" style="margin-left: 12px; font-size: 12px; color: #008f8c; text-decoration: underline;">View Map</a>
                 </td>
             </tr>
             <tr t-if="object.event_id.videocall_location">
-                <td style="width: 100px; padding-top: 6px;color: #676F7B;">
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">
                     <t t-if="object.get_base_url() in object.event_id.videocall_location">Join with</t>
                     <t t-else="">Join</t>
                 </td>
@@ -132,7 +132,7 @@
             <field name="use_default_to" eval="True"/>
             <field name="description">Sent to all attendees if the schedule change</field>
             <field name="body_html" type="html">
-<div style="font-size: 13px; color: #374151;">
+<div style="font-size: 13px;">
 
     <t t-set="is_online" t-value="'appointment_type_id' in object.event_id and object.event_id.appointment_type_id"/>
     <t t-set="customer" t-value="object.event_id.find_partner_customer()"/>
@@ -141,9 +141,9 @@
     <t t-set="recurrent" t-value="object.recurrence_id and not ctx.get('calendar_template_ignore_recurrence')"/>
     <t t-set="organizer" t-value="object.event_id.user_id"/>
 
-    <h1 style="font-size: 18px; font-weight: bold; color: #374151; margin-bottom: 28px;">
-        Date Updated
-        <img src="/calendar/static/src/img/sync.png" style="border:0; width: 24px; height: 24px; margin-left: 10px; text-decoration:none; vertical-align: bottom;" />
+    <h1 style="font-size: 18px; font-weight: bold; margin-bottom: 28px;">
+        <span style="opacity: .7;">Date Updated</span>
+        <img src="/calendar/static/src/img/sync.png" style="border:0; width: 26px; height: 26px; margin-left: 10px; text-decoration:none; vertical-align: bottom;" />
     </h1>
     <p style="margin: 0;">
         <span style="display: block; margin-bottom: 8px;">Hello <t t-out="object.common_name or ''">Ready Mat</t>,</span>
@@ -179,9 +179,9 @@
     </div>
     <div style="margin: 16px 0 0;">
         <h2 t-attf-style="margin-bottom: 12px; font-size: 14px; font-weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};">Details</h2>
-        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px; color: #374151;">
+        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px;">
 		    <tr>
-                <td style="width: 100px; color: #676F7B;">Date &amp; Time</td>
+                <td style="width: 100px; opacity: .65;">Date &amp; Time</td>
                 <td style="font-weight: bold;">
                     <t t-out="format_datetime(dt=object.event_id.start, tz=object.mail_tz if not object.event_id.allday else None, dt_format='EEEE', lang_code=object.env.lang) or ''">Tuesday</t>
                     <t t-out="format_datetime(dt=object.event_id.start, tz=object.mail_tz if not object.event_id.allday else None, dt_format='d', lang_code=object.env.lang) or ''">4</t>
@@ -197,22 +197,22 @@
                 </td>
             </tr>
             <tr t-if="recurrent">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">When</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">When</td>
                 <td style="padding-top: 6px;"><t t-out="object.recurrence_id.get_recurrence_name() or ''">Every 1 Weeks, for 3 events</t></td>
             </tr>
             <tr t-if="not object.event_id.allday and object.event_id.duration">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">Duration</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">Duration</td>
                 <td style="padding-top: 6px;"><t t-out="('%dH%02d' % (object.event_id.duration,round(object.event_id.duration*60)%60)) or ''">0H30</t></td>
             </tr>
             <tr t-if="object.event_id.location">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B; vertical-align: top;">Location</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65; vertical-align: top;">Location</td>
                 <td style="padding-top: 6px;">
                     <t t-out="object.event_id.location or ''">Bruxelles</t>
                     <a target="_blank" t-if="not is_online or is_online and object.event_id.location != object.event_id.appointment_type_id.location_id.name" t-attf-href="http://maps.google.com/maps?oi=map&amp;q={{object.event_id.location}}" style="margin-left: 12px; font-size: 12px; color: #008f8c; text-decoration: underline;">View Map</a>
                 </td>
             </tr>
             <tr t-if="object.event_id.videocall_location">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">
                     <t t-if="object.event_id.videocall_source == 'discuss'">Join with</t>
                     <t t-else="">Join</t>
                 </td>
@@ -262,11 +262,11 @@
             <field name="use_default_to" eval="True"/>
             <field name="description">Sent to all attendees if a reminder is set</field>
             <field name="body_html" type="html">
-<div style="font-size: 13px; color: #374151;">
+<div style="font-size: 13px;">
     <t t-set="is_online" t-value="'appointment_type_id' in object.event_id and object.event_id.appointment_type_id" />
     <t t-set="recurrent" t-value="object.recurrence_id and not ctx.get('calendar_template_ignore_recurrence')" />
-    <h1 style="font-size: 18px; font-weight: bold; color: #374151; margin-bottom: 28px;">
-        Reminder
+    <h1 style="font-size: 18px; font-weight: bold; margin-bottom: 28px;">
+        <span style="opacity: .7">Reminder</span>
         <img src="/calendar/static/src/img/bell.png" style="border:0; width: 21px; height: 24px; margin-left: 10px; text-decoration:none; vertical-align: bottom;" />
     </h1>
     <p style="margin: 0;">
@@ -286,9 +286,9 @@
     </div>
     <div style="margin: 16px 0 0;">
         <h2 t-attf-style="margin-bottom: 12px; font-size: 14px; font-weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};">Details</h2>
-        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px; color: #374151;">
+        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px;">
             <tr>
-                <td style="width: 100px; color: #676F7B;">Date &amp; Time</td>
+                <td style="width: 100px; opacity: .65;">Date &amp; Time</td>
                 <td style="font-weight: bold;">
                     <t t-out="format_datetime(dt=object.event_id.start, tz=object.mail_tz if not object.event_id.allday else None, dt_format='EEEE', lang_code=object.env.lang) or ''">Tuesday</t>
                     <t t-out="format_datetime(dt=object.event_id.start, tz=object.mail_tz if not object.event_id.allday else None, dt_format='d', lang_code=object.env.lang) or ''">4</t>
@@ -304,26 +304,26 @@
                 </td>
             </tr>
             <tr t-if="recurrent">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">When</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">When</td>
                 <td style="padding-top: 6px;">
                     <t t-out="object.recurrence_id.get_recurrence_name() or ''">Every 1 Weeks, for 3 events</t>
                 </td>
             </tr>
             <tr t-if="not object.event_id.allday and object.event_id.duration">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">Duration</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">Duration</td>
                 <td style="padding-top: 6px;">
                     <t t-out="('%dH%02d' % (object.event_id.duration,round(object.event_id.duration*60)%60)) or ''">0H30</t>
                 </td>
             </tr>
             <tr t-if="object.event_id.location">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B; vertical-align: top;">Location</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65; vertical-align: top;">Location</td>
                 <td style="padding-top: 6px;">
                     <t t-out="object.event_id.location or ''">Bruxelles</t>
                     <a target="_blank" t-if="not is_online or is_online and object.event_id.location != object.event_id.appointment_type_id.location_id.name" t-attf-href="http://maps.google.com/maps?oi=map&amp;q={{object.event_id.location}}" style="margin-left: 12px; font-size: 12px; color: #008f8c; text-decoration: underline;">View Map</a>
                 </td>
             </tr>
             <tr t-if="object.event_id.videocall_location">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">
                     <t t-if="object.get_base_url() in object.event_id.videocall_location">Join with</t>
                     <t t-else="">Join</t>
                 </td>
@@ -372,12 +372,12 @@
             <field name="use_default_to" eval="True"/>
             <field name="description">Used to manually notify attendees</field>
             <field name="body_html" type="html">
-<div style="font-size: 13px; color: #374151;">
+<div style="font-size: 13px;">
     <t t-set="is_online" t-value="'appointment_type_id' in object and object.appointment_type_id" />
     <t t-set="recurrent" t-value="object.recurrence_id and not ctx.get('calendar_template_ignore_recurrence')" />
     <t t-set="mail_tz" t-value="object._get_mail_tz() or ctx.get('mail_tz')" />
-    <h1 style="font-size: 18px; font-weight: bold; color: #374151; margin-bottom: 28px;">
-        Event updated
+    <h1 style="font-size: 18px; font-weight: bold; margin-bottom: 28px;">
+        <span style="opacity: .7">Event updated</span>
         <img src="/calendar/static/src/img/sync.png" style="border:0; width: 24px; height: 24px; margin-left: 10px; text-decoration:none; vertical-align: bottom;" />
     </h1>
     <p style="margin: 0;">
@@ -386,9 +386,9 @@
     </p>
     <div style="margin: 32px 0 0;">
         <h2 t-attf-style="margin-bottom: 12px; font-size: 14px; font-weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};">Details</h2>
-        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px; color: #374151;">
+        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px;">
             <tr>
-                <td style="width: 100px; color: #676F7B;">Date &amp; Time</td>
+                <td style="width: 100px; opacity: .65;">Date &amp; Time</td>
                 <td style="font-weight: bold;">
                     <t t-out="format_datetime(dt=object.start, tz=mail_tz if not object.allday else None, dt_format='EEEE', lang_code=object.env.lang)">Tuesday</t>
                     <t t-out="format_datetime(dt=object.start, tz=mail_tz if not object.allday else None, dt_format='d', lang_code=object.env.lang)">4</t>
@@ -404,22 +404,22 @@
                 </td>
             </tr>
             <tr t-if="recurrent">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">When</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">When</td>
                 <td style="padding-top: 6px;"><t t-out="object.recurrence_id.get_recurrence_name() or ''">Every 1 Weeks, for 3 events</t></td>
             </tr>
             <tr t-if="not object.allday and object.duration">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">Duration</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">Duration</td>
                 <td style="padding-top: 6px;"><t t-out="('%dH%02d' % (object.duration,round(object.duration*60)%60))">0H30</t></td>
             </tr>
             <tr t-if="object.location">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">Location</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">Location</td>
                 <td style="padding-top: 6px;">
                     <t t-out="object.location or ''">Bruxelles</t>
                     <a target="_blank" t-if="not is_online or is_online and object.location != object.appointment_type_id.location_id.name" t-attf-href="http://maps.google.com/maps?oi=map&amp;q={{object.location}}" style="margin-left: 12px; font-size: 12px; color: #008f8c; text-decoration: underline;">View Map</a>
                 </td>
             </tr>
             <tr t-if="object.videocall_location">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">
                     <t t-if="object.videocall_source == 'discuss'">Join with</t>
                     <t t-else="">Join</t>
                 </td>
@@ -467,12 +467,12 @@
             <field name="use_default_to" eval="True"/>
             <field name="description">Used to manually notify attendees</field>
             <field name="body_html" type="html">
-<div style="font-size: 13px; color: #374151;">
+<div style="font-size: 13px;">
     <t t-set="mail_tz" t-value="object._get_mail_tz() or ctx.get('mail_tz')" />
     <t t-set="event_name" t-value="object.name or ''"/>
     <t t-set="event_organizer" t-value="object.user_id.name or ''"/>
-    <h1 style="font-size: 18px; font-weight: bold; color: #374151; margin-bottom: 28px;">
-        Event canceled
+    <h1 style="font-size: 18px; font-weight: bold; margin-bottom: 28px;">
+        <span style="opacity: .7">Event canceled</span>
         <img src="/calendar/static/src/img/times-circle.png" style="border:0; width: 24px; height: 24px; margin-left: 10px; text-decoration:none; vertical-align: bottom;" />
     </h1>
     <p style="margin: 0;">
@@ -483,9 +483,9 @@
     </p>
     <div style="margin: 32px 0 0;">
         <h2 t-attf-style="margin-bottom: 12px; font-size: 14px; font-weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};">Details</h2>
-        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px; color: #374151;">
+        <table cellpadding="0" cellspacing="0" border="0" style="font-size: 13px;">
             <tr>
-                <td style="width: 100px; color: #676F7B;">Date &amp; Time</td>
+                <td style="width: 100px; opacity: .65;">Date &amp; Time</td>
                 <td style="font-weight: bold;">
                     <t t-out="format_datetime(dt=object.start, tz=mail_tz if not object.allday else None, dt_format='EEEE', lang_code=object.env.lang)">Tuesday</t>
                     <t t-out="format_datetime(dt=object.start, tz=mail_tz if not object.allday else None, dt_format='d', lang_code=object.env.lang)">4</t>
@@ -501,11 +501,11 @@
                 </td>
             </tr>
             <tr t-if="not object.allday and object.duration">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">Duration</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">Duration</td>
                 <td style="padding-top: 6px;"><t t-out="('%dH%02d' % (object.duration,round(object.duration*60)%60))">0H30</t></td>
             </tr>
             <tr t-if="object.location">
-                <td style="width: 100px; padding-top: 6px; color: #676F7B;">Location</td>
+                <td style="width: 100px; padding-top: 6px; opacity: .65;">Location</td>
                 <td style="padding-top: 6px;"><t t-out="object.location or ''">Bruxelles</t></td>
             </tr>
         </table>
