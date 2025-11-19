@@ -522,11 +522,11 @@ class TestAccountEdiUblCii(AccountTestInvoicingCommon, HttpCase):
             )
 
     def test_payment_means_code_in_facturx_xml(self):
-        bank_ing = self.env['res.bank'].create({'name': 'ING', 'bic': 'BBRUBEBB'})
         partner_bank = self.env['res.partner.bank'].create({
                 'acc_number': 'BE15001559627230',
                 'partner_id': self.partner_a.id,
-                'bank_id': bank_ing.id,
+                'bank_name': 'ING',
+                'bank_bic': 'BBRUBEBB',
                 'company_id': self.env.company.id,
             })
         invoice = self.env['account.move'].create({
@@ -551,7 +551,6 @@ class TestAccountEdiUblCii(AccountTestInvoicingCommon, HttpCase):
             company.sdd_creditor_identifier = 'BE30ZZZ300D000000042'
             company_bank_journal = self.company_data['default_journal_bank']
             company_bank_journal.bank_acc_number = 'CH9300762011623852957'
-            company_bank_journal.bank_account_id.bank_id = bank_ing
             self.partner_a.country_id = self.env.ref('base.nl').id
 
             mandate = self.env['sdd.mandate'].create({

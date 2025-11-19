@@ -72,7 +72,7 @@ Create electronic sales invoices with Avatax.
         'views/portal_address_templates.xml',
         'views/res_company_views.xml',
         'views/account_journal_views.xml',
-        'views/res_bank_views.xml',
+        'views/res_partner_bank_views.xml',
         'views/report_invoice.xml',
     ],
     'demo': [

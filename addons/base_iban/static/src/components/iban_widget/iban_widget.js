@@ -2,7 +2,7 @@ import { registry } from "@web/core/registry";
 import { CharField, charField } from "@web/views/fields/char/char_field";
 import { useDebounced } from "@web/core/utils/timing";
 import { useService } from "@web/core/utils/hooks";
-import { useState } from "@odoo/owl";
+import { useState, onMounted, onPatched } from "@odoo/owl";
 
 export const DELAY = 400;
 
@@ -14,14 +14,21 @@ export class IbanWidget extends CharField {
         this.orm = useService("orm");
         this.validateIbanDebounced = useDebounced(async (ev) => {
             const iban = ev.target.value;
-            if (!iban) {
-                this.state.isValidIBAN = null;
-            } else if (!/[A-Za-z]{2}.{3,}/.test(iban)) {
-                this.state.isValidIBAN = false;
-            } else {
-                this.state.isValidIBAN = await this.orm.call("res.partner.bank", "check_iban", [[], iban]);
-            }
+            await this.validateIban(iban);
         }, DELAY);
+
+        onMounted(this.validateIban);
+        onPatched(this.validateIban);
+    }
+
+    async validateIban(iban = this.input.el?.value) {
+        if (!iban) {
+            this.state.isValidIBAN = null;
+        } else if (!/[A-Za-z]{2}.{3,}/.test(iban)) {
+            this.state.isValidIBAN = false;
+        } else {
+            this.state.isValidIBAN = await this.orm.call("res.partner.bank", "check_iban", [[], iban]);
+        }
     }
 }
 

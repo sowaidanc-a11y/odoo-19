@@ -72,10 +72,12 @@ class TestPrivacyWizard(TransactionCase):
         self.assertEqual((wizard.line_ids - partner_line).resource_ref, None)
 
     def test_wizard_direct_reference(self):
-        bank = self.env['res.bank'].create({
-            'name': 'ING',
-            'bic': 'BBRUBEBB',
-            'email': 'rintin.tin@gmail.com'
+        bank = self.env['res.partner.bank'].create({
+            'partner_id': self.partner.id,
+            'acc_number': '0000',
+            'bank_name': 'ING',
+            'bank_bic': 'BBRUBEBB',
+            'bank_email': 'rintin.tin@gmail.com'
         })
 
         wizard = self.env['privacy.lookup.wizard'].with_context(

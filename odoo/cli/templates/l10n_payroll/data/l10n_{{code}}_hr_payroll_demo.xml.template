@@ -70,7 +70,8 @@
 
     <record id="l10n_{{code}}_res_partner_bank_account_norberta" model="res.partner.bank">
         <field name="acc_number">{{codeUpper}}20002904010518489266398616</field>
-        <field name="bank_id" ref="base.bank_ing"/>
+        <field name="bank_name">ING</field>
+        <field name="bank_bic">BBRUBEBB</field>
         <field name="partner_id" ref="l10n_{{code}}_hr_payroll.res_partner_antonina_work_address"/>
         <field name="company_id" ref="l10n_{{code}}_hr_payroll.res_company_{{code}}"/>
     </record>

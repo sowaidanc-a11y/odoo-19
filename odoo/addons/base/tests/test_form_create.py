@@ -56,11 +56,6 @@ class TestFormCreate(TransactionCase):
         group_form.name = 'a group'
         group_form.save()
 
-    def test_create_res_bank(self):
-        bank_form = Form(self.env['res.bank'])
-        bank_form.name = 'a bank'
-        bank_form.save()
-
     def test_create_res_country(self):
         country_form = Form(self.env['res.country'])
         country_form.name = 'a country'

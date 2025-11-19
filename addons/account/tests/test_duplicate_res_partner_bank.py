@@ -37,11 +37,10 @@ class TestDuplicatePartnerBank(SavepointCaseWithUserDemo):
         self.assertTrue(self.partner_bank_b.duplicate_bank_partner_ids, self.partner_a)
 
     def test_remove_bank_account_from_partner(self):
-        bank = self.env['res.bank'].create({'name': 'SBI Bank'})
         partner = self.env['res.partner'].create({'name': 'Rich Cat'})
         self.partner_bank_a.write({
             'acc_number': '99999',
-            'bank_id': bank.id,
+            'bank_name': 'SBI Bank',
             'partner_id': partner.id,
         })
 

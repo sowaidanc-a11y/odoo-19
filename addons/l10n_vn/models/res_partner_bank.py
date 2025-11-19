@@ -17,19 +17,19 @@ class ResPartnerBank(models.Model):
 
     @api.constrains('proxy_type')
     def _check_vn_proxy(self):
-        for bank in self.filtered(lambda b: b.country_code == 'VN'):
+        for bank in self.filtered(lambda b: b.bank_country_code == 'VN'):
             if bank.proxy_type not in ['merchant_id', 'payment_service', 'atm_card', 'bank_acc', 'none', False]:
                 raise ValidationError(_("The QR Code Type must be either Merchant ID, ATM Card Number or Bank Account to generate a Vietnam Bank QR code for account number %s.", bank.acc_number))
 
-    @api.depends('country_code')
+    @api.depends('bank_country_code')
     def _compute_country_proxy_keys(self):
-        bank_vn = self.filtered(lambda b: b.country_code == 'VN')
+        bank_vn = self.filtered(lambda b: b.bank_country_code == 'VN')
         bank_vn.country_proxy_keys = 'merchant_id,payment_service,atm_card,bank_acc'
         super(ResPartnerBank, self - bank_vn)._compute_country_proxy_keys()
 
-    @api.depends('country_code')
+    @api.depends('bank_country_code')
     def _compute_display_qr_setting(self):
-        bank_vn = self.filtered(lambda b: b.country_code == 'VN')
+        bank_vn = self.filtered(lambda b: b.bank_country_code == 'VN')
         bank_vn.display_qr_setting = True
         super(ResPartnerBank, self - bank_vn)._compute_display_qr_setting()
 
@@ -42,7 +42,7 @@ class ResPartnerBank(models.Model):
             'bank_acc': 'QRIBFTTA',
         }
 
-        if self.country_code != 'VN' or self.proxy_type not in proxy_type_mapping:
+        if self.bank_country_code != 'VN' or self.proxy_type not in proxy_type_mapping:
             return super()._get_merchant_account_info()
 
         payment_network = [
@@ -57,20 +57,20 @@ class ResPartnerBank(models.Model):
         return (38, ''.join([self._serialize(*val) for val in vals]))
 
     def _get_additional_data_field(self, comment):
-        if self.country_code == 'VN':
+        if self.bank_country_code == 'VN':
             # The first check is too permissive for VietQR.
             return self._serialize(8, re.sub(r"[^a-zA-Z0-9 _\\\-.]+", "", comment))
         return super()._get_additional_data_field(comment)
 
     def _get_qr_code_vals_list(self, qr_method, amount, currency, debtor_partner, free_communication, structured_communication):
         res = super()._get_qr_code_vals_list(qr_method, amount, currency, debtor_partner, free_communication, structured_communication)
-        if self.country_code == 'VN':
+        if self.bank_country_code == 'VN':
             merchant_city = (self.partner_id.city and self._remove_accents(self.partner_id.city)[:15]) or (self.partner_id.state_id and self._remove_accents(self.partner_id.state_id.name)[:15]) or ''
             res[8] = (60, merchant_city)
         return res
 
     def _get_error_messages_for_qr(self, qr_method, debtor_partner, currency):
-        if qr_method == 'emv_qr' and self.country_code == 'VN':
+        if qr_method == 'emv_qr' and self.bank_country_code == 'VN':
             if currency.name not in ['VND']:
                 return _("Can't generate a Vietnamese QR banking code with a currency other than VND.")
             if not self.bank_bic:
@@ -81,7 +81,7 @@ class ResPartnerBank(models.Model):
         return super()._get_error_messages_for_qr(qr_method, debtor_partner, currency)
 
     def _check_for_qr_code_errors(self, qr_method, amount, currency, debtor_partner, free_communication, structured_communication):
-        if qr_method != 'emv_qr' or self.country_code != 'VN':
+        if qr_method != 'emv_qr' or self.bank_country_code != 'VN':
             return super()._check_for_qr_code_errors(qr_method, amount, currency, debtor_partner, free_communication, structured_communication)
 
         if not (self.partner_id.city or self.partner_id.state_id):

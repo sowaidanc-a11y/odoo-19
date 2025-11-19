@@ -1,7 +1,7 @@
 from markupsafe import Markup
 
-from odoo import _, models, Command
-from odoo.addons.base.models.res_bank import sanitize_account_number
+from odoo import _, models
+from odoo.addons.base.models.res_partner_bank import sanitize_account_number
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_is_zero, float_repr
 from odoo.tools.float_utils import float_round

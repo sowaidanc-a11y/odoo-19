@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
-
-from odoo import models, fields, api, _
+from odoo import models, api, _
 from odoo.addons.account.tools import is_valid_structured_reference, sanitize_structured_reference
 
 

@@ -32,7 +32,7 @@ The generation of the QR-bill is automatic if you meet the previous criteria. Th
         'security/ir.model.access.csv',
         'data/account_tax_report_data.xml',
         'report/swissqr_report.xml',
-        'views/res_bank_view.xml',
+        'views/res_partner_bank_view.xml',
         'views/account_invoice.xml',
         'views/setup_wizard_views.xml',
         'views/qr_invoice_wizard_view.xml',

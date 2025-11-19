@@ -169,17 +169,16 @@ class AccountEdiXmlUblTr(models.AbstractModel):
     def _get_address_node(self, vals):
         partner = vals['partner']
         model = vals.get('model', 'res.partner')
-        country = partner['country' if model == 'res.bank' else 'country_id']
-        state = partner['state' if model == 'res.bank' else 'state_id']
+        bank_prefix = 'bank_' if model == 'res.partner.bank' else ''
 
         return {
-            'cbc:StreetName': {'_text': ' '.join(s for s in [partner.street, partner.street2] if s)},
-            'cbc:CitySubdivisionName': {'_text': partner.city},
-            'cbc:CityName': {'_text': state.name},
-            'cbc:PostalZone': {'_text': partner.zip},
+            'cbc:StreetName': {'_text': ' '.join(s for s in [partner[bank_prefix + 'street'], partner[bank_prefix + 'street2']] if s)},
+            'cbc:CitySubdivisionName': {'_text': partner[bank_prefix + 'city']},
+            'cbc:CityName': {'_text': partner[bank_prefix + 'state_id'].name},
+            'cbc:PostalZone': {'_text': partner[bank_prefix + 'zip']},
             'cac:Country': {
-                'cbc:IdentificationCode': {'_text': country.code},
-                'cbc:Name': {'_text': country.with_context(lang='tr_TR').name},
+                'cbc:IdentificationCode': {'_text': partner[bank_prefix + 'country_id'].code},
+                'cbc:Name': {'_text': partner[bank_prefix + 'country_id'].with_context(lang='tr_TR').name},
             }
         }
 

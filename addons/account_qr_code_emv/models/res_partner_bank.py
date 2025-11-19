@@ -18,7 +18,7 @@ class ResPartnerBank(models.Model):
 
     @api.model
     def _serialize(self, header, value):
-        if value is not None and value != '':
+        if value is not None and value:
             return f'{header:02}{len(str(value)):02}{value}'
         else:
             return ''
@@ -27,11 +27,11 @@ class ResPartnerBank(models.Model):
     def _remove_accents(self, string):
         return remove_accents(string).replace('đ', 'd').replace('Đ', 'D')
 
-    @api.depends('country_code')
+    @api.depends('bank_country_code')
     def _compute_country_proxy_keys(self):
         self.country_proxy_keys = ""
 
-    @api.depends('country_code')
+    @api.depends('bank_country_code')
     @api.depends_context("company")
     def _compute_display_qr_setting(self):
         self.display_qr_setting = False
@@ -77,7 +77,7 @@ class ResPartnerBank(models.Model):
             (52, merchant_category_code),                                           # Merchant Category Code
             (53, currency_code),                                                    # Transaction Currency
             (54, amount),                                                           # Transaction Amount
-            (58, self.country_code),                                                # Country Code
+            (58, self.bank_country_code),                                           # Country Code
             (59, merchant_name),                                                    # Merchant Name
             (60, merchant_city),                                                    # Merchant City
             (62, additional_data_field),                                            # Additional Data Field
