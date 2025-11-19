@@ -84,13 +84,17 @@ class AccountMoveLine(models.Model):
 
     @api.depends('name')
     def _compute_l10n_gcc_line_name(self):
-        def lang_product_name(line, lang):
-            return line.with_context(lang=lang).product_id.display_name
         for line in self:
-            if line.product_id and line.name in [lang_product_name(line, lang) for lang in ('ar_001', 'en_US')]:
-                line.l10n_gcc_line_name = lang_product_name(line, line.move_id.partner_id.lang)
-            else:
-                line.l10n_gcc_line_name = line.name
+            res_name = ''
+            if line.display_type == 'product':
+                english_name = line.with_context(lang='en_US').product_id.display_name
+                arabic_name = line.with_context(lang='ar_001').product_id.display_name
+                if (arabic_name not in line.name):
+                    res_name += arabic_name + '\n'
+                if (english_name not in line.name and english_name != arabic_name):
+                    res_name += english_name + '\n'
+            res_name += line.name
+            line.l10n_gcc_line_name = res_name
 
     def _get_child_lines(self):
         # EXTENDS account
