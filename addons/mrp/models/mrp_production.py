@@ -7,7 +7,7 @@ import math
 import re
 
 from ast import literal_eval
-from collections import defaultdict
+from collections import defaultdict, deque
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _, Command, SUPERUSER_ID
@@ -742,9 +742,66 @@ class MrpProduction(models.Model):
             days_delay = production.bom_id.produce_delay
             date_finished = production.date_start + relativedelta(days=days_delay)
             if production._should_postpone_date_finished(date_finished):
-                workorder_expected_duration = sum(production.workorder_ids.mapped('duration_expected'))
+                workorder_expected_duration = production._compute_expected_duration(production.date_start) or \
+                        sum(production.workorder_ids.mapped('duration_expected'))
                 date_finished = date_finished + relativedelta(minutes=workorder_expected_duration or 60)
             production.date_finished = date_finished
+
+    def _compute_expected_duration(self, start_production):
+        """
+        Compute expected duration of all workorder based on workcenter availability and workorder dependencies
+        Return False if at least one workorder has an unavaible workcenter
+        """
+        if not self.workorder_ids:
+            return 0
+        end_date_per_workcenter = defaultdict(lambda: start_production)
+
+        for wo in self._topological_sort_workorders(self.workorder_ids):
+            date_start = end_date_per_workcenter[wo.workcenter_id]
+            for block_wo in wo.operation_id.blocked_by_operation_ids:
+                date_start = max(date_start, end_date_per_workcenter[block_wo.workcenter_id])
+
+            from_date = False
+            if wo.workcenter_id and wo.workcenter_id.resource_calendar_id:
+                from_date, to_date = wo.workcenter_id._get_first_available_slot(date_start, wo.duration_expected)
+            if not from_date:
+                return False
+
+            end_date_per_workcenter[wo.workcenter_id] = to_date
+        return (max(end_date_per_workcenter.values()) - start_production).total_seconds() / 60
+
+    def _topological_sort_workorders(self, workorders):
+        """
+        Return workorders in topological order based on operation dependencies (using Kahn's algorithm).
+        If a cycle is detected, return False.
+        """
+        op_to_wo = {wo.operation_id.id: wo for wo in workorders}
+
+        graph = defaultdict(list)
+        indegree = defaultdict(lambda: 0)
+
+        for wo in workorders:
+            for dep_op in wo.operation_id.blocked_by_operation_ids:
+                if dep_wo := op_to_wo.get(dep_op.id):
+                    graph[dep_wo].append(wo)
+                    indegree[wo] += 1
+
+        queue = deque([wo for wo in workorders if indegree[wo] == 0])
+        ordered = []
+
+        while queue:
+            node = queue.popleft()
+            ordered.append(node)
+
+            for blocked_node in graph[node]:
+                indegree[blocked_node] -= 1
+                if indegree[blocked_node] == 0:
+                    queue.append(blocked_node)
+
+        if len(ordered) != len(workorders):
+            return False
+
+        return ordered
 
     @api.depends('company_id', 'bom_id', 'product_id', 'product_qty', 'product_uom_id', 'location_src_id', 'never_product_template_attribute_value_ids')
     def _compute_move_raw_ids(self):
