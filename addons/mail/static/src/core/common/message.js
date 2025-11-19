@@ -38,7 +38,12 @@ import { useMessageActions } from "./message_actions";
 import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
 import { useLongPress } from "@mail/utils/common/hooks";
+<<<<<<< b331787e41a228c893e30215e2b2b3b0ad20864d
 import { ActionList } from "@mail/core/common/action_list";
+||||||| 31ec4c3b6eee4d5aa184234a89c163afd12219cd
+=======
+import { loadCssFromBundle } from "@mail/utils/common/misc";
+>>>>>>> bc71f3da7a130206378d15438be10d3e3d42962b
 
 /**
  * @typedef {Object} Props
@@ -138,7 +143,14 @@ export class Message extends Component {
         onMounted(() => {
             if (this.shadowBody.el) {
                 this.shadowRoot = this.shadowBody.el.attachShadow({ mode: "open" });
+<<<<<<< b331787e41a228c893e30215e2b2b3b0ad20864d
                 const color = this.store.isOdooWhiteTheme ? "dark" : "white";
+||||||| 31ec4c3b6eee4d5aa184234a89c163afd12219cd
+                const color = cookie.get("color_scheme") === "dark" ? "white" : "black";
+=======
+                const color = cookie.get("color_scheme") === "dark" ? "white" : "black";
+                loadCssFromBundle(this.shadowRoot, "mail.assets_message_email");
+>>>>>>> bc71f3da7a130206378d15438be10d3e3d42962b
                 const shadowStyle = document.createElement("style");
                 shadowStyle.textContent = `
                     * {

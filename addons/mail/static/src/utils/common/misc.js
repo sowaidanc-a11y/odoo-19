@@ -1,5 +1,10 @@
 import { reactive } from "@odoo/owl";
+<<<<<<< b331787e41a228c893e30215e2b2b3b0ad20864d
 import { memoize } from "@web/core/utils/functions";
+||||||| 31ec4c3b6eee4d5aa184234a89c163afd12219cd
+=======
+import { AssetsLoadingError, getBundle } from "@web/core/assets";
+>>>>>>> bc71f3da7a130206378d15438be10d3e3d42962b
 import { rpc } from "@web/core/network/rpc";
 
 export function assignDefined(obj, data, keys = Object.keys(data)) {
@@ -205,6 +210,7 @@ export function convertToEmbedURL(url) {
     }
     return { url: null, provider: null };
 }
+<<<<<<< b331787e41a228c893e30215e2b2b3b0ad20864d
 
 /**
  * Checks if the browser supports hardware acceleration for video processing.
@@ -231,3 +237,34 @@ export const hasHardwareAcceleration = memoize(() => {
     }
     return true;
 });
+||||||| 31ec4c3b6eee4d5aa184234a89c163afd12219cd
+=======
+
+export async function loadCssFromBundle(targetNode, bundleName) {
+    try {
+        const res = await getBundle(bundleName);
+        for (const url of res.cssLibs) {
+            const link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = url;
+            targetNode.appendChild(link);
+            await new Promise((res, rej) => {
+                link.addEventListener("load", res);
+                link.addEventListener("error", rej);
+            });
+        }
+    } catch (e) {
+        if (e instanceof AssetsLoadingError && e.cause instanceof TypeError) {
+            // an AssetsLoadingError caused by a TypeError means that the
+            // fetch request has been cancelled by the browser. It can occur
+            // when the user changes page, or navigate away from the website
+            // client action, so the iframe is unloaded. In this case, we
+            // don't care abour reporting the error, it is actually a normal
+            // situation.
+            return new Promise(() => {});
+        } else {
+            throw e;
+        }
+    }
+}
+>>>>>>> bc71f3da7a130206378d15438be10d3e3d42962b
