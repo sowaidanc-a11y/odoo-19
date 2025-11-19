@@ -136,7 +136,10 @@ class Partner(models.Model):
         :return: res.partner records in a list, following order of emails. It
           is not a recordset, to keep Falsy values.
         """
-        additional_values = additional_values if additional_values else {}
+        additional_values = {
+            tools.email_normalize(email, strict=False) or email: values
+            for email, values in (additional_values if additional_values else {}).items()
+        }
         partners, tocreate_vals_list = self.env['res.partner'], []
         name_emails = [tools.parse_contact_from_email(email) for email in emails]
 
