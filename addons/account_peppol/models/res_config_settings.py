@@ -62,6 +62,16 @@ class ResConfigSettings(models.TransientModel):
                 params=params,
             )
         except AccountEdiProxyError as e:
+            company = edi_user.company_id
+            if (
+                e.code == 'no_such_user_found'
+                and not (company.account_edi_proxy_client_ids.filtered(lambda u: u.company_id.id == company.id and u.edi_format_id.code == 'peppol') - edi_user)
+            ):
+                edi_user.unlink()
+                company.account_peppol_proxy_state = 'not_registered'
+                # commit the above changes before raising below
+                if not modules.module.current_test:
+                    self.env.cr.commit()
             raise UserError(e.message)
 
         if 'error' in response:
@@ -157,8 +167,10 @@ class ResConfigSettings(models.TransientModel):
                 error_msg += _("The Peppol service that is used is likely to be %s.", participant_info)
             raise UserError(error_msg)
 
-        edi_user = self.env['account_edi_proxy_client.user'].sudo()._register_proxy_user(company, peppol_edi_format, edi_identification)
+        self.env['account_edi_proxy_client.user'].sudo()._register_proxy_user(company, peppol_edi_format, edi_identification)
+        edi_user = self.account_peppol_edi_user
         self.account_peppol_proxy_state = 'pending'
+        self.env['ir.config_parameter'].sudo().set_param(f'account_peppol._account_edi_proxy_client_{edi_user.id}_mode', self.account_peppol_edi_mode)
 
         # if there is an error when activating the participant below,
         # the client side is rolled back and the edi user is deleted on the client side
