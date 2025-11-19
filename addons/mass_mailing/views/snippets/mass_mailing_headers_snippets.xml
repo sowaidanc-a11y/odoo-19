@@ -12,7 +12,7 @@
                     </div>
                 </div>
                 <div class="col-md-8 o_mail_header_social" style="text-align: right;">
-                    <t t-call="mass_mailing.social_links"/>
+                    <t t-call="mass_mailing.s_social_media"/>
                 </div>
             </div>
         </div>
