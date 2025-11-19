@@ -76,12 +76,13 @@ class PrinterDriver(PrinterDriverBase):
 
     def print_report(self, data):
         with win32print_lock:
+            
             file_name = system.path_file('document.pdf')
             file_name.write_bytes(data)
             printer = self.device_name
 
             args = [
-                "-dPrinted", "-dBATCH", "-dNOPAUSE", "-dNOPROMPT", "-dPDFFitPage",
+                "-dPrinted", "-dBATCH", "-dNOPAUSE", "-dNOPROMPT",
                 "-q",
                 "-sDEVICE#mswinpr2",
                 f'-sOutputFile#%printer%{printer}',
