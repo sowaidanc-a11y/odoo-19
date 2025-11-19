@@ -334,15 +334,17 @@ patch(PosStore.prototype, {
 
         return false;
     },
-    async onDeleteOrder(order) {
-        const orderIsDeleted = await super.onDeleteOrder(...arguments);
+    async _onBeforeDeleteOrder(order) {
         if (
-            orderIsDeleted &&
             this.config.module_pos_restaurant &&
             this.mainScreen.component.name !== "TicketScreen"
         ) {
             this.showScreen("FloorScreen");
+            // Change the state to *cancel* so the table doesn’t stay marked as *booked*
+            // if the next process takes time due to a slow network.
+            order.state = "cancel";
         }
+        return await super._onBeforeDeleteOrder(...arguments);
     },
     async closingSessionNotification(data) {
         await super.closingSessionNotification(...arguments);

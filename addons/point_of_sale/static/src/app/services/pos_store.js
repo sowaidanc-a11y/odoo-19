@@ -488,7 +488,9 @@ export class PosStore extends WithLazyGetterTrap {
         return orderIsDeleted;
     }
     async afterOrderDeletion() {
-        this.setOrder(this.getOpenOrders().at(-1) || this.addNewOrder());
+        if (!this.config.module_pos_restaurant) {
+            this.setOrder(this.getOpenOrders().at(-1) || this.addNewOrder());
+        }
     }
 
     async deleteOrders(orders, serverIds = [], ignoreChange = false) {
@@ -1400,6 +1402,7 @@ export class PosStore extends WithLazyGetterTrap {
                 const data = await this.data.call("pos.order", "sync_from_ui", [[serialized]], {
                     context,
                 });
+                data["pos.order"] = data["pos.order"].filter((o) => o.state !== "cancel");
                 const missingRecords = await this.data.missingRecursive(data);
                 const newData = this.models.loadData(missingRecords, [], false);
 
