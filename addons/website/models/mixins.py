@@ -11,6 +11,7 @@ from odoo.exceptions import AccessError
 from odoo.tools import escape_psql
 from odoo.tools.urls import urljoin as url_join
 from odoo.tools.json import scriptsafe as json_safe
+import itertools
 
 logger = logging.getLogger(__name__)
 
@@ -329,13 +330,45 @@ class WebsiteSearchableMixin(models.AbstractModel):
         :return: domain limited to the matches of the search expression
         """
         domain = Domain.AND(domain_list)
-        if search:
-            for search_term in search.split():
-                subdomains = [Domain(field, 'ilike', escape_psql(search_term)) for field in fields]
-                if extra:
-                    subdomains.append(extra(self.env, search_term))
-                domain &= Domain.OR(subdomains)
-        return domain
+        if not search:
+            return domain
+
+        # Tokenize
+        tokens = [t.strip() for t in search.split() if t.strip()]
+        total_number_search_terms = len(tokens)
+
+        # Tolerance rules
+        required_search_terms = total_number_search_terms
+        if total_number_search_terms <= 2:
+            # all required
+            required_search_terms = total_number_search_terms
+        elif total_number_search_terms <= 5:
+            # allow 1 missing
+            required_search_terms = total_number_search_terms - 1
+        else:
+            # allow 2 missing
+            required_search_terms = total_number_search_terms - 2
+
+        # Build subdomains
+        token_subdomains = []
+
+        for token in tokens:
+            sub = [Domain(field, 'ilike', escape_psql(token)) for field in fields]
+            if extra:
+                sub_extra = extra(self.env, token)
+                if sub_extra:
+                    sub.append(sub_extra)
+            token_subdomains.append(Domain.OR(sub))
+
+        valid_combinations = []
+        for r in range(required_search_terms, total_number_search_terms + 1):
+            for combo in itertools.combinations(token_subdomains, r):
+                # combo = (group_for_token1, group_for_token2, ...)
+                valid_combinations.append(Domain.AND(list(combo)))
+
+        tolerant_domain = Domain.OR(valid_combinations)
+
+        return domain & tolerant_domain
 
     @api.model
     def _search_get_detail(self, website, order, options):
