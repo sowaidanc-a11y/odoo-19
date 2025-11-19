@@ -28,12 +28,11 @@ export class PaymentScreenStatus extends Component {
         }
     }
 
-    get statusText() {
-        if (!this.isRemaining) {
-            return _t("Change");
-        } else {
-            return _t("Remaining");
+    get showStatus() {
+        if (!(this.order.remainingDue || this.order.change)) {
+            return false;
         }
+        return this.isRemaining ? _t("Remaining") : _t("Change");
     }
 
     get amountText() {
