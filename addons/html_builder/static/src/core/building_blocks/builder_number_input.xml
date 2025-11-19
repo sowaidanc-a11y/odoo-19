@@ -3,7 +3,7 @@
 
 <t t-name="html_builder.BuilderNumberInput">
     <BuilderComponent>
-        <BuilderTextInputBase
+        <BuilderNumberInputBase
             t-props="textInputBaseProps"
             inputRef="inputRef"
             value="displayValue"
@@ -12,9 +12,13 @@
             commit="commit"
             preview="preview"
             onKeydown.bind="onKeydown"
+            nonComposableNumber="!props.composable"
+            min="props.min"
+            max="props.max"
+            step="props.step"
             >
             <span class="o-hb-input-field-unit" t-out="props.unit"/>
-        </BuilderTextInputBase>
+        </BuilderNumberInputBase>
     </BuilderComponent>
 </t>
 
