@@ -959,6 +959,14 @@ export class PosData extends Reactive {
 
         return limitedLoading;
     }
+
+    async getActiveSnoozes(productId) {
+        const session = await this.getCachedServerDataFromIndexedDB()["pos.session"]?.[0];
+        return await this.orm.call("pos.snooze", "get_active_snoozes", [], {
+            session_id: session?.id,
+            template_id: productId,
+        });
+    }
 }
 
 export const PosDataService = {
