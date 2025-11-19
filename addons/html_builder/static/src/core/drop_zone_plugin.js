@@ -52,7 +52,10 @@ export class DropZonePlugin extends Plugin {
             return true;
         },
         selection_placeholder_container_predicates: (container) => {
-            if (container.classList.contains("oe_structure")) {
+            if (
+                container.classList.contains("oe_structure") ||
+                container.id === "o_snippet_above_header" // Specific case for dropzone above header
+            ) {
                 return false;
             }
         },

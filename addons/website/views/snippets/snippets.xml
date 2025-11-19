@@ -397,6 +397,9 @@
             <t t-snippet="website.s_form_aside" string="Form Aside" t-forbid-sanitize="form" group="contact_and_forms">
                 <keywords>contact, collect, submission, input, fields, questionnaire, survey, registration, request, image, picture, photo, illustration, media, visual, get-in-touch</keywords>
             </t>
+            <t t-snippet="website.s_headline" string="Headline" group="contact_and_forms">
+                <keywords>banner, highlight, headline, promo, messagebar, announcement, header, contrasted, disclaimer</keywords>
+            </t>
 
             <!-- Catalog group -->
             <t t-snippet="website.s_floating_blocks" string="Floating Cards" group="catalog">
