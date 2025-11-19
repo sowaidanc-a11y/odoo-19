@@ -276,13 +276,13 @@ describe("restaurant pos_store.js", () => {
         });
     });
 
-    test("categoryCount", async () => {
+    test("getCategoryCount", async () => {
         const store = await setupPosEnv();
         const order = await getFilledOrder(store);
         order.lines[0].note = '[{"text":"Test Note","colorIndex":0}]';
         order.lines[1].note = '[{"text":"Test 1","colorIndex":0},{"text":"Test 2","colorIndex":0}]';
         order.general_customer_note = '[{"text":"General Note","colorIndex":0}]';
-        const changes = store.categoryCount;
+        const changes = store.getCategoryCount();
         expect(changes).toEqual([
             { count: 3, name: "Category 1" },
             { count: 2, name: "Category 2" },

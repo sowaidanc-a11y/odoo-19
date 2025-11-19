@@ -44,10 +44,10 @@ patch(ActionpadWidget.prototype, {
         );
     },
     get displayCategoryCount() {
-        return this.pos.categoryCount.slice(0, 4);
+        return this.pos.getCategoryCount().slice(0, 4);
     },
     get isCategoryCountOverflow() {
-        if (this.pos.categoryCount.length > 4) {
+        if (this.pos.getCategoryCount().length > 4) {
             return true;
         }
         return false;
