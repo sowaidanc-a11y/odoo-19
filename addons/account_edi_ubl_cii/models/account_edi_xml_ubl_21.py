@@ -33,9 +33,15 @@ class AccountEdiXmlUBL21(models.AbstractModel):
             'DebitNoteType_template': 'account_edi_ubl_cii.ubl_21_DebitNoteType',
         })
 
+        # For B2G transactions in Germany: set the buyer_reference to the Leitweg-ID (code 0204)
+        if invoice.commercial_partner_id.peppol_eas == '0204':
+            buyer_reference = invoice.commercial_partner_id.peppol_endpoint
+        else:
+            buyer_reference = invoice.commercial_partner_id.ref
+
         vals['vals'].update({
             'ubl_version_id': 2.1,
-            'buyer_reference': invoice.commercial_partner_id.ref,
+            'buyer_reference': buyer_reference,
         })
 
         return vals
