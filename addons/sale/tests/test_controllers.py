@@ -125,15 +125,20 @@ class TestPaymentVisibilityPatchController(HttpCaseWithUserPortal, PaymentCommon
         self.website_portal = self.env['website'].get_current_website()
         self.website_shop = self.env['website'].create({'name': "Shop Website"})
 
-        payment_providers = self.env['payment.provider'].sudo().search([
-            ('state', 'in', ['enabled', 'test'])
+        config_parameter = self.env['ir.config_parameter']
+        base_url = config_parameter.sudo().get_param('web.base.url')
+        self.website_portal.write({'domain': base_url})
+
+        self.visible_provider = self.env['payment.provider'].sudo().search([
+            ('name', '=', "Dummy Provider")
         ])
-        self.visible_provider = payment_providers[0]
-        self.restricted_provider = payment_providers[1]
+        self.restricted_provider = self.env['payment.provider'].sudo().search([
+            ('name', '=', 'Demo')
+        ])
+        self.restricted_provider.write({'state': 'test'})
 
         self.manual_so = self.env['sale.order'].create({
             'partner_id': self.user_portal.partner_id.id,
-            'website_id': False,
             'state': 'sent',
             'amount_total': 100.0,
             'require_payment': True,
