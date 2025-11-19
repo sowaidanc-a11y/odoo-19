@@ -334,7 +334,7 @@ class ResourceCalendar(models.Model):
             Domain('day_period', '!=' if not lunch else '=', 'lunch'),
         ])
 
-        attendances = self.env['resource.calendar.attendance'].search(domain)
+        attendances = self.env['resource.calendar.attendance'].sudo().search(domain)
         # Since we only have one calendar to take in account
         # Group resources per tz they will all have the same result
         resources_per_tz = defaultdict(list)
@@ -506,7 +506,7 @@ class ResourceCalendar(models.Model):
         # retrieve leave intervals in (start_dt, end_dt)
         result = defaultdict(list)
         tz_dates = {}
-        all_leaves = self.env['resource.calendar.leaves'].search(domain)
+        all_leaves = self.env['resource.calendar.leaves'].sudo().search(domain)
         for leave in all_leaves:
             leave_resource = leave.resource_id
             leave_company = leave.company_id
