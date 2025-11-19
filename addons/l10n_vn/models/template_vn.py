@@ -9,6 +9,7 @@ class AccountChartTemplate(models.AbstractModel):
     @template('vn')
     def _get_vn_template_data(self):
         return {
+            'name': 'Chart of Accounts - No. 200/2014/TT-BTC',
             'code_digits': '0',
             'property_account_receivable_id': 'chart131',
             'property_account_payable_id': 'chart331',
