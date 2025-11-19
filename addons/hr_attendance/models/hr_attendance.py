@@ -76,10 +76,40 @@ class HrAttendance(models.Model):
                                 default='manual')
     expected_hours = fields.Float(compute="_compute_expected_hours", store=True, aggregator="sum")
 
-    @api.depends("worked_hours", "overtime_hours")
+    @api.model
+    def _get_expected_hours_attendances_dependencies(self, root):
+        """ Based on method `_get_global_attendances` of resource.calendar """
+        dependencies = ('day_period', 'date_from', 'date_to', 'resource_id', 'display_type')
+        return (f'{root}.{dependency}' for dependency in dependencies)
+
+    def _get_company_calendar_dependencies(self):
+        if self._name == 'hr.employee.private':
+            return (
+                'employee_id.company_id',
+                'employee_id.company_id.resource_calendar_id',
+                'employee_id.company_id.resource_calendar_id.attendance_ids',
+                *self._get_expected_hours_attendances_dependencies('employee_id.company_id.resource_calendar_id.attendance_ids'))
+        return ()
+
+    @api.depends(lambda self: (
+        'employee_id',
+        'employee_id.resource_calendar_id',
+        'employee_id.resource_calendar_id.attendance_ids',
+        *self._get_expected_hours_attendances_dependencies('employee_id.resource_calendar_id.attendance_ids'),
+        *self._get_company_calendar_dependencies()))
     def _compute_expected_hours(self):
         for attendance in self:
-            attendance.expected_hours = attendance.worked_hours - attendance.overtime_hours
+            if calendar := attendance.employee_id.resource_calendar_id or attendance.employee_id.company_id.resource_calendar_id:
+                same_day_attendances = self.search_count((
+                    ('employee_id', '=', attendance.employee_id.id),
+                    ('check_in', '>=', day_start := attendance.check_in + relativedelta(hour=0, minute=0, second=0, microsecond=0)),
+                    ('check_in', '<=', day_start + relativedelta(days=1, microseconds=-1)),
+                ))
+                # Division by `same_day_attendances` : shitty stable fix for the pivot view. The property `expected_hours` should've been
+                # placed in another dedicated model (probably something like hr.attendance.report)
+                attendance.expected_hours = calendar.get_day_hours(attendance.check_in) / same_day_attendances
+            else:
+                attendance.expected_hours = 0
 
     def _compute_color(self):
         for attendance in self:
@@ -414,8 +444,6 @@ class HrAttendance(models.Model):
                                 to_recompute)
         self.env.add_to_compute(self._fields['validated_overtime_hours'],
                                 to_recompute - validated_modified)
-        self.env.add_to_compute(self._fields['expected_hours'],
-                                to_recompute)
 
     def _get_pre_post_work_time(self, employee, working_times, attendance_date):
         pre_work_time, work_duration, post_work_time = 0, 0, 0
