@@ -391,6 +391,70 @@ class TestOldRules(TestStockCommon):
         report_values = report._get_report_values(docids=[receipt.id])
         self.assertEqual(len(report_values['sources_to_lines']), 1, "There should only be 1 line (pick move)")
 
+    def test_pick_ship_1(self):
+        """ Enable the pick ship route
+        When a second move is added, make sure the `partner_id` is erased and
+        `origin` field are updated.
+        """
+        pick_ship_route = self.warehouse_2_steps.delivery_route_id
+        pick_rule = pick_ship_route.rule_ids.filtered(lambda rule: 'Stock → Output' in rule.name)
+        push_rule = pick_ship_route.rule_ids - pick_rule
+
+        ship_location = pick_rule.location_dest_id
+        customer_location = push_rule.location_dest_id
+
+        move1 = self.env['stock.move'].create({
+            'procure_method': 'make_to_order',
+            'location_id': ship_location.id,
+            'location_dest_id': customer_location.id,
+            'product_id': self.productA.id,
+            'product_uom': self.uom_unit.id,
+            'product_uom_qty': 1.0,
+            'warehouse_id': self.warehouse_2_steps.id,
+            'origin': 'origin1',
+        })
+
+        move2, move3, move4 = self.env['stock.move'].create([{
+            'procure_method': 'make_to_order',
+            'location_id': ship_location.id,
+            'location_dest_id': customer_location.id,
+            'product_id': self.productA.id,
+            'product_uom': self.uom_unit.id,
+            'product_uom_qty': 1.0,
+            'warehouse_id': self.warehouse_2_steps.id,
+            'origin': 'origin2',
+        },
+        {
+            'procure_method': 'make_to_order',
+            'location_id': ship_location.id,
+            'location_dest_id': customer_location.id,
+            'product_id': self.productB.id,
+            'product_uom': self.uom_unit.id,
+            'product_uom_qty': 1.0,
+            'warehouse_id': self.warehouse_2_steps.id,
+            'origin': 'origin2',
+        },
+        {
+            'procure_method': 'make_to_order',
+            'location_id': ship_location.id,
+            'location_dest_id': customer_location.id,
+            'product_id': self.productB.id,
+            'product_uom': self.uom_unit.id,
+            'product_uom_qty': 1.0,
+            'warehouse_id': self.warehouse_2_steps.id,
+            'origin': 'origin1',
+        }])
+
+        # first out move, the "pick" picking should have a partner and an origin
+        move1._action_confirm()
+        picking_pick = move1.move_orig_ids.picking_id
+        self.assertEqual(picking_pick.origin, move1.origin)
+
+        # second out move, the "pick" picking should have lost its partner and have its origin updated
+        (move2 | move3 | move4)._action_confirm()
+        self.assertEqual(picking_pick.partner_id.id, False)
+        self.assertEqual(picking_pick.origin, f'{move1.origin},{move2.origin}')
+
     def test_propagate_cancel_in_pull_setup(self):
         """
         Check the cancellation propagation in pull set ups.
