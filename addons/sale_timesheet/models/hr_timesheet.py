@@ -133,6 +133,8 @@ class AccountAnalyticLine(models.Model):
                 if map_entry:
                     return map_entry.sale_line_id
                 return self.task_id.sale_line_id
+        if self.task_id.parent_id and self.task_id.parent_id.sale_line_id:
+            return self.task_id.parent_id.sale_line_id
         return False
 
     def _timesheet_get_portal_domain(self):

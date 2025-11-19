@@ -236,3 +236,27 @@ class TestSoLineDeterminedInTimesheet(TestCommonSaleTimesheet):
 
         # 6) Check if the task and timesheet has no SOL.
         self.assertFalse(timesheet.so_line, 'No SOL should be linked to the timesheet because the project is non billable')
+
+    def test_sol_determined_for_subtask_from_template(self):
+        """ Test that SOL is correctly propagated to subtasks created from task templates"""
+        task = self.env['project.task'].create({
+            'name': 'Parent Task',
+            'project_id': self.project_task_rate.id,
+        })
+        self.assertTrue(task.sale_line_id, "Parent task should have a sale_line_id")
+
+        subtask = self.env['project.task'].create({
+            'name': 'Subtask',
+            'project_id': self.project_task_rate.id,
+            'parent_id': task.id,
+        })
+
+        timesheet = self.env['account.analytic.line'].create({
+            'name': 'Timesheet on subtask',
+            'unit_amount': 2,
+            'employee_id': self.employee_manager.id,
+            'project_id': self.project_task_rate.id,
+            'task_id': subtask.id,
+        })
+
+        self.assertEqual(timesheet.so_line, task.sale_line_id, "Timesheet on subtask should inherit SOL from parent task")
