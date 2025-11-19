@@ -66,6 +66,14 @@ export class DiscussChannel extends Record {
     }
     /** @type {"not_fetched"|"pending"|"fetched"} */
     fetchMembersState = "not_fetched";
+    onlineMembers = fields.Many("discuss.channel.member", {
+        /** @this {import("models").Thread} */
+        compute() {
+            return this.channel?.channel_member_ids
+                .filter((member) => member.isOnline)
+                .sort((m1, m2) => this.store.sortMembers(m1, m2)); // FIXME: sort are prone to infinite loop (see test "Display livechat custom name in typing status")
+        },
+    });
     hasOtherMembersTyping = fields.Attr(false, {
         /** @this {import("models").Thread} */
         compute() {
@@ -99,6 +107,13 @@ export class DiscussChannel extends Record {
         /** @this {import("models").Thread} */
         compute() {
             return this.typingMembers.filter((member) => !member.persona?.eq(this.store.self));
+        },
+    });
+    offlineMembers = fields.Many("discuss.channel.member", {
+        compute() {
+            return this._computeOfflineMembers().sort(
+                (m1, m2) => this.store.sortMembers(m1, m2) // FIXME: sort are prone to infinite loop (see test "Display livechat custom name in typing status")
+            );
         },
     });
     thread = fields.One("mail.thread", {
@@ -144,6 +159,11 @@ export class DiscussChannel extends Record {
      */
     openChannel() {
         return false;
+    }
+
+    /** @returns {import("models").ChannelMember[]} */
+    _computeOfflineMembers() {
+        return this.channel_member_ids.filter((member) => !member.isOnline);
     }
 }
 
