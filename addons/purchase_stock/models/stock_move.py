@@ -244,6 +244,10 @@ class StockMove(models.Model):
 
         return am_vals_list
 
+    def _action_done(self, cancel_backorder=False):
+        self.purchase_line_id.order_id.action_acknowledge()
+        return super()._action_done(cancel_backorder=cancel_backorder)
+
     def _prepare_move_split_vals(self, uom_qty):
         vals = super(StockMove, self)._prepare_move_split_vals(uom_qty)
         vals['purchase_line_id'] = self.purchase_line_id.id

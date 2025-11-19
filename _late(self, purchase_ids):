@@ -1,0 +1,63 @@
+[1mdiff --git a/addons/purchase/models/purchase_order.py b/addons/purchase/models/purchase_order.py[m
+[1mindex ab734b94da2f..ed0a2b1a96c3 100644[m
+[1m--- a/addons/purchase/models/purchase_order.py[m
+[1m+++ b/addons/purchase/models/purchase_order.py[m
+[36m@@ -282,18 +282,19 @@[m [mclass PurchaseOrder(models.Model):[m
+ [m
+     def _search_is_late(self, operator, value):[m
+         if operator not in ["=", "!="]:[m
+[31m-            raise ValidationError(self.env._("Unsupported operator"))[m
+[31m-        domain = Domain('order_id.date_planned', '<=', fields.Datetime.now()) & Domain('qty_received', '=', 0)[m
+[31m-        if 'move_ids' in self.env['purchase.order.line']._fields:[m
+[31m-            domain = Domain('order_id.date_planned', '<=', fields.Datetime.now()) & ([m
+[31m-                Domain('move_ids.state', '=', 'assigned')[m
+[31m-                | Domain('qty_received', '=', 0)[m
+[31m-            )[m
+[31m-        purchase_lines_late = self.env['purchase.order.line'].search(domain)[m
+[32m+[m[32m            raise ValidationError(_("Unsupported operator"))[m
+[32m+[m[32m        purchase_ids = self._search(Domain('state', '=', 'purchase') & Domain('date_planned', '<=', fields.Datetime.now()))[m
+         if operator == "=" and value or operator == "!=" and not value:[m
+[31m-            return Domain('id', 'in', purchase_lines_late.order_id.ids)[m
+[31m-        return Domain('id', 'not in', purchase_lines_late.order_id.ids)[m
+[32m+[m[32m            domain = self._get_domain_for_is_late(purchase_ids)[m
+[32m+[m[32m            purchase_lines_late = self.env['purchase.order.line'].search(domain)[m
+[32m+[m[32m            return [('id', 'in', purchase_lines_late.order_id.ids)][m
+[32m+[m[32m        else:[m
+[32m+[m[32m            purchase_lines_on_time = self.env['purchase.order.line']._search([('order_id', 'in', purchase_ids), ('qty_received', '>=', SQL('product_qty'))])[m
+[32m+[m[32m            return [('id', 'in', purchase_lines_on_time.order_id.ids)][m
+ [m
+[32m+[m[32m    @api.model[m
+[32m+[m[32m    def _get_domain_for_is_late(self, purchase_ids):[m
+[32m+[m[32m        return Domain('order_id', 'in', purchase_ids) & Domain([('qty_received', '<', SQL('product_qty'))])[m
+ [m
+     @api.model_create_multi[m
+     def create(self, vals_list):[m
+[1mdiff --git a/addons/purchase_stock/models/purchase_order.py b/addons/purchase_stock/models/purchase_order.py[m
+[1mindex 761ef530efcc..02d12f7a0431 100644[m
+[1m--- a/addons/purchase_stock/models/purchase_order.py[m
+[1m+++ b/addons/purchase_stock/models/purchase_order.py[m
+[36m@@ -4,9 +4,10 @@[m [mfrom dateutil.relativedelta import relativedelta[m
+ from markupsafe import Markup[m
+ [m
+ from odoo import api, Command, fields, models, SUPERUSER_ID, _[m
+[32m+[m[32mfrom odoo.fields import Domain[m
+ from odoo.tools.float_utils import float_compare, float_repr[m
+[31m-from odoo.exceptions import UserError[m
+[31m-from odoo.tools import format_list[m
+[32m+[m[32mfrom odoo.exceptions import UserError, ValidationError[m
+[32m+[m[32mfrom odoo.tools import format_list, SQL[m
+ from odoo.tools.misc import OrderedSet[m
+ [m
+ [m
+[36m@@ -85,6 +86,11 @@[m [mclass PurchaseOrder(models.Model):[m
+         if not(p_type and p_type.code == 'incoming' and (p_type.warehouse_id.company_id == self.company_id or not p_type.warehouse_id)):[m
+             self.picking_type_id = self._get_picking_type(self.company_id.id)[m
+ [m
+[32m+[m[32m    @api.model[m
+[32m+[m[32m    def _get_domain_for_is_late(self, purchase_ids):[m
+[32m+[m[32m        domain = super()._get_domain_for_is_late(purchase_ids)[m
+[32m+[m[32m        domain &= Domain('move_ids.picked', '=', False) | Domain('qty_received', '=', 0)[m
+[32m+[m[32m        return domain[m
+     # --------------------------------------------------[m
+     # CRUD[m
+     # --------------------------------------------------[m
