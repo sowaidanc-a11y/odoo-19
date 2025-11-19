@@ -173,7 +173,8 @@ class CustomerPortal(payment_portal.PaymentPortal):
             values.update(
                 self._get_payment_values(
                     order_sudo,
-                    downpayment=downpayment == 'true' if downpayment is not None else order_sudo.prepayment_percent < 1.0
+                    downpayment=downpayment == 'true' if downpayment is not None else order_sudo.prepayment_percent < 1.0,
+                    website_id=request.website.id
                 )
             )
 
