@@ -570,6 +570,7 @@ export class LinkPlugin extends Plugin {
         this.restoreSavePoint = this.dependencies.history.makeSavePoint();
         const props = {
             document: this.document,
+            containerElement: selection.anchorNode.parentElement,
             linkElement,
             isImage: isImage,
             onApply: (...args) => {
@@ -620,6 +621,7 @@ export class LinkPlugin extends Plugin {
             allowCustomStyle: this.config.allowCustomStyle,
             allowTargetBlank: this.config.allowTargetBlank,
             allowStripDomain: this.config.allowStripDomain,
+            ignoreDOMMutations: this.dependencies.history.ignoreDOMMutations,
         };
 
         const popover = this.getActivePopover(linkElement);
@@ -767,7 +769,10 @@ export class LinkPlugin extends Plugin {
         if (!selectionData.currentSelectionIsInEditable) {
             const popoverEl = document.querySelector(".o-we-linkpopover");
             const anchorNode = document.getSelection()?.anchorNode;
-            if ((popoverEl && !selectionData.documentSelection) || (anchorNode && isElement(anchorNode) && anchorNode.closest(".o-we-linkpopover"))) {
+            if (
+                (popoverEl && !selectionData.documentSelection) ||
+                (anchorNode && isElement(anchorNode) && anchorNode.closest(".o-we-linkpopover"))
+            ) {
                 return;
             }
             this.linkInDocument = null;
@@ -846,6 +851,7 @@ export class LinkPlugin extends Plugin {
         }
         cursors.restore();
         this.linkInDocument = null;
+        this.dependencies.selection.focusEditable();
         this.dependencies.history.addStep();
     }
 

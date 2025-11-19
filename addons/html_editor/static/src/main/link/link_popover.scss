@@ -1,3 +1,7 @@
+.o_link_preview {
+    color: #008f8c;
+}
+
 .o_we_preview_favicon {
     .o_image {
         max-width: 100%;
@@ -29,6 +33,10 @@
 
     .o_we_discard_link:focus {
         opacity: .8;
+    }
+
+    .o_link_popover_container{
+        min-width: 300px;
     }
 }
 
