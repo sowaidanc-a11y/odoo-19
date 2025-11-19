@@ -141,8 +141,10 @@ const RatingPopupComposer = publicWidget.Widget.extend({
             default_rating_value:
                 data.default_rating_value || this.rating_value || 4,
         };
-        Object.assign(data, defaultOptions);
-        this.options = Object.assign(this.options, data);
+        if (message && message.author && message.author.id === this.options.partner_id) {
+            Object.assign(data, defaultOptions);
+            this.options = Object.assign(this.options, data);
+        }
     },
 });
 
