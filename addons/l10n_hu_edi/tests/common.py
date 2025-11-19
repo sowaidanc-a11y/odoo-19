@@ -278,7 +278,10 @@ class L10nHuEdiTestCommon(AccountTestInvoicingCommon):
             'invoice_date': self.today,
             'delivery_date': self.today,
             'l10n_hu_payment_mode': 'TRANSFER',
-            'invoice_cash_rounding_id': self.env.ref('l10n_hu_edi.cash_rounding_1_huf').id,
+            'invoice_cash_rounding_id': self.env['account.cash.rounding'].search([
+                ('company_id', '=', self.company.id),
+                ('name', '=', 'Rounding to 1.00')
+            ], limit=1).id,
             'invoice_line_ids': [
                 Command.create({
                     'product_id': self.product_a.id,
