@@ -424,3 +424,15 @@ test("remove background image removes color filter", async () => {
     await contains("[data-action-id='toggleBgImage']").click();
     expect(":iframe section .o_we_bg_filter").not.toHaveCount();
 });
+
+test("Change the background position when multiple background layer is applied", async () => {
+    await dragAndDropBgImage();
+    await contains(":iframe section").click();
+    await contains("[data-label='Background'] .o_we_color_preview").click();
+    await contains(".o_font_color_selector .gradient-tab").click();
+    await contains(".o_colorpicker_sections .o_gradient_color_button").click();
+    await contains("[data-label='Position'] .dropdown-toggle").click();
+    await contains("[data-action-value='repeat-pattern']").click();
+    expect(":iframe section").toHaveClass("o_bg_img_opt_repeat");
+    expect("[data-action-value='repeat-pattern']").toHaveClass("active");
+});
