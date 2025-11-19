@@ -65,6 +65,7 @@ class StockWarehouseOrderpoint(models.Model):
         'uom.uom', 'Multiple',
         domain="[('id', 'in', allowed_replenishment_uom_ids)]", help="The procurement quantity will be rounded up to a multiple of this unit/packaging. If it is not set, it is not rounded.")
     replenishment_uom_id_placeholder = fields.Char(compute='_compute_replenishment_uom_id_placeholder')
+    replenishment_uom_ratio = fields.Float(compute="_compute_replenishment_uom_ratio")
     company_id = fields.Many2one(
         'res.company', 'Company', required=True, index=True,
         default=lambda self: self.env.company)
@@ -222,6 +223,12 @@ class StockWarehouseOrderpoint(models.Model):
             replenishment_alternative = orderpoint._get_replenishment_multiple_alternative(orderpoint.qty_to_order)
             orderpoint.replenishment_uom_id_placeholder = replenishment_alternative.display_name if replenishment_alternative else ''
 
+    @api.depends('replenishment_uom_id', 'allowed_replenishment_uom_ids')
+    def _compute_replenishment_uom_ratio(self):
+        for orderpoint in self:
+            replenishment_alternative = orderpoint.replenishment_uom_id or orderpoint._get_replenishment_multiple_alternative(orderpoint.qty_to_order)
+            orderpoint.replenishment_uom_ratio = (replenishment_alternative.factor / orderpoint.product_uom.factor) if replenishment_alternative else 1
+
     def _inverse_route_id(self):
         # Override this method to add custom behavior when route is set
         pass
@@ -342,7 +349,7 @@ class StockWarehouseOrderpoint(models.Model):
         now = self.env.cr.now()
         if force_to_max:
             for orderpoint in self:
-                orderpoint.qty_to_order = orderpoint._get_multiple_rounded_qty(orderpoint.product_max_qty - orderpoint.qty_forecast)
+                orderpoint.qty_to_order = orderpoint.qty_to_order_manual or orderpoint._get_multiple_rounded_qty(orderpoint.product_max_qty - orderpoint.qty_forecast)
         try:
             self._procure_orderpoint_confirm(company_id=self.env.company)
         except UserError as e:
