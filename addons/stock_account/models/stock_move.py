@@ -195,13 +195,13 @@ class StockMove(models.Model):
             credit_acc = self.product_id._get_product_accounts()['stock_valuation']
         return [{
             'account_id': credit_acc.id,
-            'name': self.reference,
+            'name': self.reference + ' - ' + self.product_id.name,
             'debit': 0,
             'credit': self.value,
             'product_id': self.product_id.id,
         }, {
             'account_id': debit_acc.id,
-            'name': self.reference,
+            'name': self.reference + ' - ' + self.product_id.name,
             'debit': self.value,
             'credit': 0,
             'product_id': self.product_id.id,

@@ -2,19 +2,47 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.exceptions import UserError
-from odoo.tests import common, Form
+from odoo.tests import common, tagged, Form
 from odoo.tools.float_utils import float_round, float_compare
+from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 
 
-class TestBomPriceCommon(common.TransactionCase):
+@tagged('-at_install', 'post_install')
+class TestBomPriceCommon(TestStockValuationCommon):
 
     @classmethod
-    def _create_product(cls, name, price):
-        return cls.Product.create({
+    def _create_product(cls, name, price, quantity=100, category=None):
+        vals = {
             'name': name,
             'is_storable': True,
             'standard_price': price,
+            'qty_available': quantity,
+        }
+        if category:
+            vals['categ_id'] = category.id
+        return cls.Product.create(vals)
+
+    @classmethod
+    def _create_mo(cls, bom, quantity, confirm=True):
+        mo = cls.env['mrp.production'].create({
+            'product_id': bom.product_id.id,
+            'bom_id': bom.id,
+            'product_qty': quantity,
         })
+        if confirm:
+            mo.action_confirm()
+        return mo
+
+    @classmethod
+    def _use_production_accounting(cls):
+        cls.account_production = cls.env['account.account'].create({
+            'name': 'Production Account',
+            'code': '100102',
+            'account_type': 'asset_current',
+        })
+        inventory_locations = cls.env['stock.location'].search([('usage', '=', 'production'), ('company_id', '=', cls.company.id)])
+        inventory_locations.valuation_account_id = cls.account_production.id
+        return cls.account_production
 
     @classmethod
     def setUpClass(cls):
@@ -27,14 +55,13 @@ class TestBomPriceCommon(common.TransactionCase):
         cls.Bom = cls.env['mrp.bom']
 
         # Products.
-        cls.dining_table = cls._create_product('Dining Table', 1000)
+        cls.dining_table = cls._create_product('Dining Table', 1000, quantity=0, category=cls.category_fifo_auto)
         cls.table_head = cls._create_product('Table Head', 300)
         cls.screw = cls._create_product('Screw', 10)
         cls.leg = cls._create_product('Leg', 25)
-        cls.glass = cls._create_product('Glass', 100)
+        cls.glass = cls._create_product('Glass', 100, category=cls.category_avco_auto)
 
         # Unit of Measure.
-        cls.unit = cls.env.ref("uom.product_uom_unit")
         cls.dozen = cls.env.ref("uom.product_uom_dozen")
 
         # Bills Of Materials.
@@ -51,7 +78,7 @@ class TestBomPriceCommon(common.TransactionCase):
         bom_form.product_id = cls.dining_table
         bom_form.product_tmpl_id = cls.dining_table.product_tmpl_id
         bom_form.product_qty = 1.0
-        bom_form.product_uom_id = cls.unit
+        bom_form.product_uom_id = cls.uom
         bom_form.type = 'normal'
         with bom_form.bom_line_ids.new() as line:
             line.product_id = cls.table_head
@@ -102,84 +129,36 @@ class TestBomPriceCommon(common.TransactionCase):
             line.product_id = cls.corner_slide
             line.product_qty = 57
         cls.bom_2 = bom_form2.save()
+        cls._use_production_accounting()
 
 
-class TestBomPrice(TestBomPriceCommon):
-    def test_00_compute_price(self):
-        """Test multi-level BoM cost"""
-        self.assertEqual(self.dining_table.standard_price, 1000, "Initial price of the Product should be 1000")
-        self.dining_table.button_bom_cost()
-        self.assertEqual(self.dining_table.standard_price, 550, "After computing price from BoM price should be 550")
+class TestBomPriceOperationCommon(TestBomPriceCommon):
+    """ Common bom setup with workorder operations"""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-    def test_01_compute_price_operation_cost(self):
-        """Test calcuation of bom cost with operations."""
-        workcenter_form1 = Form(self.env['mrp.workcenter'])
-        workcenter_form1.name = 'Workcenter'
-        workcenter_form1.time_efficiency = 80
-        workcenter_form1.oee_target = 100
-        workcenter_form1.time_start = 15
-        workcenter_form1.time_stop = 15
-        workcenter_form1.costs_hour = 100
-        workcenter_1 = workcenter_form1.save()
-
-        self.env['mrp.workcenter.capacity'].create({
-            'product_id': self.dining_table.id,
-            'workcenter_id': workcenter_1.id,
+        cls.env.user.write({'group_ids': [(4, cls.env.ref('mrp.group_mrp_routings').id)]})
+        cls.account_expense_wo = cls.env['account.account'].create({
+            'code': 'X2120',
+            'name': 'WO - Expenses',
+            'account_type': 'expense',
+        })
+        cls.workcenter = cls.env['mrp.workcenter'].create({
+            'name': 'Workcenter',
+            'time_efficiency': 80,
+            'oee_target': 100,
+            'time_start': 15,
+            'time_stop': 15,
+            'costs_hour': 100,
+            'expense_account_id': cls.account_expense.id,
+        })
+        cls.env['mrp.workcenter.capacity'].create({
+            'product_id': cls.dining_table.id,
+            'workcenter_id': cls.workcenter.id,
             'time_start': 17,
             'time_stop': 16,
         })
-
-        self.bom_1.write({
-            'operation_ids': [
-                (0, 0, {
-                    'name': 'Cutting',
-                    'workcenter_id': workcenter_1.id,
-                    'time_mode': 'manual',
-                    'time_cycle_manual': 20,
-                    'sequence': 1,
-                }),
-                (0, 0, {
-                    'name': 'Drilling',
-                    'workcenter_id': workcenter_1.id,
-                    'time_mode': 'manual',
-                    'time_cycle_manual': 25,
-                    'sequence': 2,
-                }),
-                (0, 0, {
-                    'name': 'Fitting',
-                    'workcenter_id': workcenter_1.id,
-                    'time_mode': 'manual',
-                    'time_cycle_manual': 30,
-                    'sequence': 3,
-                }),
-            ],
-        }),
-        self.bom_2.write({
-            'operation_ids': [
-                (0, 0, {
-                    'name': 'Cutting',
-                    'workcenter_id': workcenter_1.id,
-                    'time_mode': 'manual',
-                    'time_cycle_manual': 20,
-                    'sequence': 1,
-                }),
-                (0, 0, {
-                    'name': 'Drilling',
-                    'workcenter_id': workcenter_1.id,
-                    'time_mode': 'manual',
-                    'time_cycle_manual': 25,
-                    'sequence': 2,
-                }),
-                (0, 0, {
-                    'name': 'Fitting',
-                    'workcenter_id': workcenter_1.id,
-                    'time_mode': 'manual',
-                    'time_cycle_manual': 30,
-                    'sequence': 3,
-                }),
-            ],
-        }),
-
 
         # -----------------------------------------------------------------
         # Dinning Table Operation Cost(1 Unit)
@@ -205,40 +184,58 @@ class TestBomPrice(TestBomPriceCommon):
         # ----------------------------------------
         # Operation Cost 1 dozen (306.25 + 15 = 321.25 per dozen) and 25.52 for 1 Unit
         # --------------------------------------------------------------------------
-
-
-        self.assertEqual(self.dining_table.standard_price, 1000, "Initial price of the Product should be 1000")
-        self.dining_table.button_bom_cost()
-        # Total cost of Dining Table = (550) + Total cost of operations (321.25) = 871.25
-        self.assertEqual(float_round(self.dining_table.standard_price, precision_digits=2), 871.25, "After computing price from BoM price should be 871.25")
-        self.Product.browse([self.dining_table.id, self.table_head.id]).action_bom_cost()
-        # Total cost of Dining Table = (718.75) + Total cost of all operations (321.25 + 25.52) = 1065.52
-        self.assertEqual(float_compare(self.dining_table.standard_price, 1065.52, precision_digits=2), 0, "After computing price from BoM price should be 1065.52")
-
-    def test_02_compute_byproduct_price(self):
-        """Test BoM cost when byproducts with cost share"""
-        # byproduct
-        scrap_wood = self._create_product('Scrap Wood', 30)
-
-        # different byproduct line uoms => 20 total units with a total of 75% of cost share
-        self.bom_1.write({
-            'byproduct_ids': [
+        cls.bom_1.write({
+            'operation_ids': [
                 (0, 0, {
-                    'product_id': scrap_wood.id,
-                    'product_uom_id': self.unit.id,
-                    'product_qty': 8,
-                    'bom_id': self.bom_1.id,
-                    'cost_share': 25,
+                    'name': 'Cutting',
+                    'workcenter_id': cls.workcenter.id,
+                    'time_mode': 'manual',
+                    'time_cycle_manual': 20,
+                    'sequence': 1,
                 }),
                 (0, 0, {
-                    'product_id': scrap_wood.id,
-                    'product_uom_id': self.dozen.id,
-                    'product_qty': 1,
-                    'bom_id': self.bom_1.id,
-                    'cost_share': 50,
+                    'name': 'Drilling',
+                    'workcenter_id': cls.workcenter.id,
+                    'time_mode': 'manual',
+                    'time_cycle_manual': 25,
+                    'sequence': 2,
+                }),
+                (0, 0, {
+                    'name': 'Fitting',
+                    'workcenter_id': cls.workcenter.id,
+                    'time_mode': 'manual',
+                    'time_cycle_manual': 30,
+                    'sequence': 3,
                 }),
             ],
         }),
+        cls.bom_2.write({
+            'operation_ids': [
+                (0, 0, {
+                    'name': 'Cutting',
+                    'workcenter_id': cls.workcenter.id,
+                    'time_mode': 'manual',
+                    'time_cycle_manual': 20,
+                    'sequence': 1,
+                }),
+                (0, 0, {
+                    'name': 'Drilling',
+                    'workcenter_id': cls.workcenter.id,
+                    'time_mode': 'manual',
+                    'time_cycle_manual': 25,
+                    'sequence': 2,
+                }),
+                (0, 0, {
+                    'name': 'Fitting',
+                    'workcenter_id': cls.workcenter.id,
+                    'time_mode': 'manual',
+                    'time_cycle_manual': 30,
+                    'sequence': 3,
+                }),
+            ],
+        }),
+
+        # byproduct
 
         # Cost Breakdown.
         # -------------------------------------------------------------------------------
@@ -247,9 +244,25 @@ class TestBomPrice(TestBomPriceCommon):
         # Scrap Wood 1 Unit = (25 + 50) / 100 * 550 / (8 units + 12 units) = 20.625
         # -------------------------------------------------------------------------------
 
-        self.assertEqual(self.dining_table.standard_price, 1000, "Initial price of the Product should be 1000")
-        self.assertEqual(scrap_wood.standard_price, 30, "Initial price of the By-Product should be 30")
-        self.dining_table.button_bom_cost()
-        self.assertEqual(self.dining_table.standard_price, 137.5, "After computing price from BoM price should be 137.5")
-        scrap_wood.button_bom_cost()
-        self.assertEqual(scrap_wood.standard_price, 20.63, "After computing price from BoM price should be 20.63")
+        cls.scrap_wood = cls._create_product('Scrap Wood', 30)
+
+        # different byproduct line uoms => 20 total units with a total of 75% of cost share
+        cls.bom_1.write({
+            'byproduct_ids': [
+                (0, 0, {
+                    'product_id': cls.scrap_wood.id,
+                    'product_uom_id': cls.uom.id,
+                    'product_qty': 8,
+                    'bom_id': cls.bom_1.id,
+                    'cost_share': 1,
+                }),
+                (0, 0, {
+                    'product_id': cls.scrap_wood.id,
+                    'product_uom_id': cls.dozen.id,
+                    'product_qty': 1,
+                    'bom_id': cls.bom_1.id,
+                    'cost_share': 12,
+                }),
+            ],
+        }),
+
