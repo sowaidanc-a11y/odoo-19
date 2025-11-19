@@ -313,7 +313,7 @@ class Task(models.Model):
     def _ensure_company_consistency_with_partner(self):
         """ Ensures that the company of the task is valid for the partner. """
         for task in self:
-            if task.partner_id and task.partner_id.company_id and task.company_id and task.company_id != task.partner_id.company_id:
+            if task.partner_id and task.partner_id.company_id and task.company_id and task.company_id not in (task.partner_id.company_id | task.partner_id.company_id.child_ids):
                 raise ValidationError(_('The task and the associated partner must be linked to the same company.'))
 
     @api.constrains('child_ids', 'project_id')
