@@ -1,5 +1,5 @@
 "id","sequence","description","invoice_label","name","amount","amount_type","type_tax_use","tax_group_id","tax_scope","active","repartition_line_ids/repartition_type","repartition_line_ids/document_type","repartition_line_ids/tag_ids","repartition_line_ids/account_id","repartition_line_ids/factor_percent","name@fr","name@nl"
-"tax_alcohol_luxury","10","21% VAT (Alcohol, luxury)","21%","21% Alcohol / luxury","21.0","percent","sale","tax_group_tva_21","consu","","base","invoice","+03","","","21% Alcool / luxe","21% Alcohol / luxe"
+"tax_alcohol_luxury","10","Sale of alcohol and luxury goods. Invoice: Base 03 + Tax 54 Credit Note: Base 49 + Tax 64","21%","21% Alcohol / luxury","21.0","percent","sale","tax_group_tva_21","consu","","base","invoice","+03","","","Vente d'alcool et de produits de luxes. Facture: Base 03 + Taxe 54 Note de crédit: Base 49 + Taxe 64","Verkoop van alcohol en luxe goederen. Factuur: Basis 03 + BTW 54 Creditnota: Basis 49 + BTW 64"
 "","","","","","","","","","","","tax","invoice","+54","a451","","",""
 "","","","","","","","","","","","base","refund","+49","","","",""
 "","","","","","","","","","","","tax","refund","+64","a451","","",""
