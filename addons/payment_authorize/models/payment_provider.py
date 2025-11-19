@@ -43,6 +43,13 @@ class PaymentProvider(models.Model):
         help="The public client key. To generate directly from Odoo or from Authorize.Net backend.",
         copy=False,
     )
+    authorize_webhook_id = fields.Char(
+        string="Webhook ID",
+        help="The ID of the webhook created in Authorize.Net",
+        copy=False,
+        readonly=True,
+        groups='base.group_system',
+    )
 
     # === CONSTRAINT METHODS ===#
 
@@ -102,6 +109,63 @@ class PaymentProvider(models.Model):
         currency = self.env['res.currency'].search([('name', 'in', res_content.get('currencies'))])
         self.available_currency_ids = [Command.set(currency.ids)]
         self.authorize_client_key = res_content.get('publicClientKey')
+
+    def action_create_webhook(self):
+        """ Create or update a webhook in Authorize.Net for transaction notifications.
+        Note: self.ensure_one()
+
+        :return: A notification action to display the result
+        :rtype: dict
+        """
+        self.ensure_one()
+
+        if self.state == 'disabled':
+            raise UserError(_("Cannot create webhook while the provider is disabled."))
+
+        authorize_api = AuthorizeAPI(self)
+        base_url = self.get_base_url()
+        if base_url.startswith("http://"):
+            base_url = "https://" + base_url[len("http://"):]
+
+        webhook_url = f"{base_url.rstrip('/')}/payment/authorize/webhook"
+
+        # Create or update the webhook
+        if self.authorize_webhook_id:
+            res_content = authorize_api.update_webhook(
+                self.authorize_webhook_id, webhook_url, const.WEBHOOK_HANDLED_EVENTS
+            )
+            _logger.info("Webhook update response:\n%s", pprint.pformat(res_content))
+
+            if res_content.get('err_msg'):
+                # Update failed, try creating a new webhook
+                _logger.warning(
+                    "Failed to update webhook, creating new one: %s",
+                    res_content['err_msg']
+                )
+                self.authorize_webhook_id = False
+                return self.action_create_webhook()
+        else:
+            res_content = authorize_api.create_webhook(webhook_url, const.WEBHOOK_HANDLED_EVENTS)
+            _logger.info("Webhook creation response:\n%s", pprint.pformat(res_content))
+
+            if res_content.get('err_msg'):
+                raise UserError(_("Failed to create webhook:\n%s", res_content['err_msg']))
+
+            webhook_id = res_content.get('webhookId')
+            if webhook_id:
+                self.authorize_webhook_id = webhook_id
+
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _("Webhook Created"),
+                'message': _("Your Authorize.Net webhook was successfully set up!"),
+                'type': 'success',
+                'sticky': False,
+                'next': {'type': 'ir.actions.act_window_close'},
+            }
+        }
 
     # === BUSINESS METHODS ===#
 

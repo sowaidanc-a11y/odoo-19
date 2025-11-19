@@ -3,12 +3,12 @@
 import pprint
 
 from odoo import _, models
+from odoo.exceptions import ValidationError
 
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_authorize import const
 from odoo.addons.payment_authorize.models.authorize_request import AuthorizeAPI
-
 
 _logger = get_payment_logger(__name__)
 
@@ -168,63 +168,6 @@ class PaymentTransaction(models.Model):
             'currency_code': currency.name,
         }
 
-    def _apply_updates(self, payment_data):
-        """Override of `payment` to update the transaction based on the payment data."""
-        if self.provider_code != 'authorize':
-            return super()._apply_updates(payment_data)
-
-        response_content = payment_data.get('response')
-
-        # Update the provider reference.
-        self.provider_reference = response_content.get('x_trans_id')
-
-        # Update the payment method.
-        payment_method_code = response_content.get('payment_method_code', '').lower()
-        payment_method = self.env['payment.method']._get_from_code(
-            payment_method_code, mapping=const.PAYMENT_METHODS_MAPPING
-        )
-        self.payment_method_id = payment_method or self.payment_method_id
-
-        # Update the payment state.
-        status_code = response_content.get('x_response_code', '3')
-        if status_code == '1':  # Approved
-            status_type = response_content.get('x_type').lower()
-            if status_type in ('auth_capture', 'prior_auth_capture'):
-                self._set_done()
-            elif status_type == 'auth_only':
-                self._set_authorized()
-                if self.operation == 'validation':
-                    self._void()  # In last step because it processes the response.
-            elif status_type == 'void':
-                if self.operation == 'validation':  # Validation txs are authorized and then voided
-                    self._set_done()  # If the refund went through, the validation tx is confirmed
-                else:
-                    self._set_canceled(extra_allowed_states=('done',))
-            elif status_type == 'refund' and self.operation == 'refund':
-                self._set_done()
-                # Immediately post-process the transaction as the post-processing will not be
-                # triggered by a customer browsing the transaction from the portal.
-                self.env.ref('payment.cron_post_process_payment_tx')._trigger()
-        elif status_code == '2':  # Declined
-            self._set_canceled(state_message=response_content.get('x_response_reason_text'))
-        elif status_code == '4':  # Held for Review
-            self._set_pending()
-        else:  # Error / Unknown code
-            error_code = response_content.get('x_response_reason_text')
-            _logger.info(
-                "Received data with invalid status (%(status)s) and error code (%(err)s) for "
-                "transaction %(ref)s.",
-                {
-                    'status': status_code,
-                    'err': error_code,
-                    'ref': self.reference,
-                },
-            )
-            self._set_error(_(
-                "Received data with status code \"%(status)s\" and error code \"%(error)s\".",
-                status=status_code, error=error_code
-            ))
-
     def _extract_token_values(self, payment_data):
         """Override of `payment` to extract the token values from the payment data."""
         if self.provider_code != 'authorize':
@@ -249,3 +192,255 @@ class PaymentTransaction(models.Model):
             'provider_ref': cust_profile['payment_profile_id'],
             'authorize_profile': cust_profile.get('profile_id'),
         }
+
+    # ============================================================================
+    # NEW WEBHOOK METHODS - ADDITIONS FOR WEBHOOK SUPPORT
+    # ============================================================================
+
+    def _get_tx_from_notification_data(self, provider_code, notification_data):
+        """ Override of `payment` to find the transaction based on Authorize.Net data.
+
+        :param str provider_code: The code of the provider that handled the transaction.
+        :param dict notification_data: The notification data sent by the provider.
+        :return: The transaction if found.
+        :rtype: payment.transaction
+        :raise ValidationError: If the data match no transaction.
+        """
+        tx = super()._get_tx_from_notification_data(provider_code, notification_data)
+        if provider_code != 'authorize' or len(tx) == 1:
+            return tx
+
+        # For webhook notifications, extract transaction ID from payload
+        if 'payload' in notification_data:
+            payload = notification_data.get('payload', {})
+            trans_id = payload.get('id')
+
+            if not trans_id:
+                raise ValidationError(_("Authorize.Net: Missing transaction ID in webhook data."))
+
+            tx = self.search([
+                ('provider_code', '=', 'authorize'),
+                ('provider_reference', '=', trans_id)
+            ])
+
+            if not tx:
+                raise ValidationError(
+                    _("Authorize.Net: No transaction found matching reference %s.", trans_id)
+                )
+
+        return tx
+
+    def _process_notification_data(self, notification_data):
+        """ Override of `payment` to process the transaction based on Authorize.Net data.
+
+        Note: self.ensure_one()
+
+        :param dict notification_data: The notification data sent by the provider.
+        :return: None
+        """
+        super()._process_notification_data(notification_data)
+        if self.provider_code != 'authorize':
+            return
+
+        # Check if this is a webhook notification (contains eventType)
+        event_type = notification_data.get('eventType')
+        if event_type:
+            self._process_webhook_event(notification_data)
+        else:
+            # Regular flow - process response data
+            response_data = notification_data.get('response', {})
+            if response_data:
+                self._apply_updates_from_response(response_data)
+
+    def _process_webhook_event(self, notification_data):
+        """ Process webhook event from Authorize.Net.
+
+        :param dict notification_data: The webhook notification data
+        :return: None
+        """
+        event_type = notification_data.get('eventType')
+        payload = notification_data.get('payload', {})
+        trans_id = payload.get('id')
+
+        _logger.info("Processing Authorize.Net webhook event '%s' for transaction %s", event_type, self.reference)
+
+        if event_type == 'net.authorize.payment.fraud.held':
+            self._set_pending(state_message=_("Transaction held for fraud review"))
+            return
+
+        elif event_type == 'net.authorize.payment.fraud.declined':
+            self._set_canceled(state_message=_("Transaction declined after fraud review"))
+            return
+
+        elif event_type == 'net.authorize.payment.fraud.approved':
+            self._fetch_and_process_transaction_details(trans_id)
+            return
+
+        # Handle transaction events
+        elif event_type in [
+            'net.authorize.payment.authorization.created',
+            'net.authorize.payment.authcapture.created',
+            'net.authorize.payment.capture.created',
+            'net.authorize.payment.priorAuthCapture.created',
+        ]:
+            self._fetch_and_process_transaction_details(trans_id)
+
+        elif event_type in [
+            'net.authorize.payment.refund.created',
+            'net.authorize.payment.void.created',
+        ]:
+            _logger.info("Received %s event for transaction %s", event_type, self.reference)
+
+        else:
+            _logger.info("Unhandled webhook event type: %s", event_type)
+
+    def _fetch_and_process_transaction_details(self, trans_id):
+        """ Fetch transaction details from Authorize.Net and process them.
+
+        :param str trans_id: The Authorize.Net transaction ID
+        :return: None
+        """
+        authorize_api = AuthorizeAPI(self.provider_id)
+        tx_details = authorize_api.get_transaction_details(trans_id)
+
+        if tx_details.get('err_code'):
+            _logger.warning(
+                "Could not retrieve transaction details for %s: %s",
+                trans_id, tx_details.get('err_msg')
+            )
+            return
+
+        transaction_data = tx_details.get('transaction', {})
+        response_code = transaction_data.get('responseCode')
+
+        response_data = {
+            'x_response_code': response_code,
+            'x_trans_id': trans_id,
+            'x_type': self._determine_transaction_type(transaction_data),
+            'x_response_reason_text': transaction_data.get('responseReasonDescription', ''),
+            'payment_method_code': transaction_data.get('payment', {}).get('creditCard', {}).get('cardType', ''),
+        }
+
+        _logger.info(
+            "Processing transaction %s with response code: %s",
+            trans_id, response_code
+        )
+        self._apply_updates_from_response(response_data)
+
+    def _determine_transaction_type(self, transaction_data):
+        """ Determine the transaction type from transaction data.
+
+        :param dict transaction_data: The transaction data from Authorize.Net
+        :return: The transaction type
+        :rtype: str
+        """
+        transaction_type = transaction_data.get('transactionType')
+        type_mapping = {
+            'authOnlyTransaction': 'auth_only',
+            'authCaptureTransaction': 'auth_capture',
+            'priorAuthCaptureTransaction': 'prior_auth_capture',
+            'refundTransaction': 'refund',
+            'voidTransaction': 'void',
+        }
+
+        return type_mapping.get(transaction_type, 'auth_capture')
+
+    def _apply_updates_from_response(self, response_content):
+        """Process Authorize.Net response and update transaction.
+
+        :param dict response_content: The response data from Authorize.Net
+        :return: None
+        """
+        self.provider_reference = response_content.get('x_trans_id')
+        payment_method_code = response_content.get('payment_method_code', '').lower()
+        payment_method = self.env['payment.method']._get_from_code(
+            payment_method_code, mapping=const.PAYMENT_METHODS_MAPPING
+        )
+        self.payment_method_id = payment_method or self.payment_method_id
+        status_code = response_content.get('x_response_code', '3')
+        if status_code == '1':
+            status_type = response_content.get('x_type', '').lower()
+            if status_type in ('auth_capture', 'prior_auth_capture'):
+                self._set_done()
+            elif status_type == 'auth_only':
+                self._set_authorized()
+                if self.operation == 'validation':
+                    self._void()
+            elif status_type == 'void':
+                if self.operation == 'validation':
+                    self._set_done()
+                else:
+                    self._set_canceled(extra_allowed_states=('done',))
+            elif status_type == 'refund' and self.operation == 'refund':
+                self._set_done()
+                self.env.ref('payment.cron_post_process_payment_tx')._trigger()
+        elif status_code == '2':
+            self._set_canceled(state_message=response_content.get('x_response_reason_text'))
+        elif status_code == '4':
+            self._set_pending()
+        else:
+            error_code = response_content.get('x_response_reason_text')
+            _logger.info(
+                "Received data with invalid status (%(status)s) and error code (%(err)s) for "
+                "transaction %(ref)s.",
+                {
+                    'status': status_code,
+                    'err': error_code,
+                    'ref': self.reference,
+                },
+            )
+            self._set_error(_(
+                "Received data with status code \"%(status)s\" and error code \"%(error)s\".",
+                status=status_code, error=error_code
+            ))
+
+    def _process_authorize_payment(self, response_content):
+        """ Process Authorize.Net payment response immediately.
+
+        This method is called directly from the controller after payment.
+
+        :param dict response_content: The response from Authorize.Net
+        :return: None
+        """
+        self.ensure_one()
+        _logger.info(
+            "=== Processing Authorize payment for %s ===\nResponse: %s",
+            self.reference, pprint.pformat(response_content)
+        )
+        self.provider_reference = response_content.get('x_trans_id')
+        payment_method_code = response_content.get('payment_method_code', '').lower()
+        payment_method = self.env['payment.method']._get_from_code(
+            payment_method_code, mapping=const.PAYMENT_METHODS_MAPPING
+        )
+        if payment_method:
+            self.payment_method_id = payment_method
+
+        status_code = response_content.get('x_response_code', '3')
+        if status_code == '1':
+            status_type = response_content.get('x_type', '').lower()
+
+            if status_type in ('auth_capture', 'prior_auth_capture'):
+                self._set_done()
+                _logger.info("Transaction %s set to DONE (captured)", self.reference)
+            elif status_type == 'auth_only':
+                self._set_authorized()
+                _logger.info("Transaction %s set to AUTHORIZED", self.reference)
+            elif status_type == 'void':
+                self._set_canceled()
+                _logger.info("Transaction %s set to CANCELED (voided)", self.reference)
+            elif status_type == 'refund':
+                self._set_done()
+                _logger.info("Transaction %s set to DONE (refunded)", self.reference)
+            else:
+                self._set_done()
+                _logger.info("Transaction %s set to DONE (default)", self.reference)
+
+        elif status_code == '2':
+            self._set_canceled(state_message=response_content.get('x_response_reason_text'))
+            _logger.info("Transaction %s set to CANCELED (declined)", self.reference)
+        elif status_code == '4':
+            self._set_pending(state_message=response_content.get('x_response_reason_text'))
+            _logger.info("Transaction %s set to PENDING", self.reference)
+        else:
+            self._set_error(state_message=response_content.get('x_response_reason_text'))
+            _logger.info("Transaction %s set to ERROR", self.reference)

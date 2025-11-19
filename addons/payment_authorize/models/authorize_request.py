@@ -9,6 +9,7 @@ from uuid import uuid4
 import requests
 
 from odoo.addons.payment import utils as payment_utils
+from requests.auth import HTTPBasicAuth
 
 _logger = logging.getLogger(__name__)
 
@@ -356,3 +357,90 @@ class AuthorizeAPI:
         :rtype: dict
         """
         return self._make_request('authenticateTestRequest')
+
+    # Webhook management
+    def create_webhook(self, url, event_types):
+        """Create a webhook in Authorize.Net with payload shaped to API expectations."""
+        rest_url = 'https://api.authorize.net/rest/v1/webhooks' if self.state == 'enabled' else 'https://apitest.authorize.net/rest/v1/webhooks'
+
+        event_types_payload = event_types
+
+        try:
+            base = self.get_base_url()
+        except Exception as exc:  # noqa: BLE001
+            _logger.debug("get_base_url() failed, falling back to empty base: %s", exc, exc_info=True)
+            base = ''
+        webhook_data = {
+            'name': f'Odoo webhook {base}',
+            'url': url,
+            'eventTypes': event_types_payload,
+            'status': 'active',
+        }
+
+        try:
+            auth = HTTPBasicAuth(self.name, self.transaction_key)
+            _logger.info("Creating Authorize webhook: %s", pprint.pformat(webhook_data))
+            response = requests.post(rest_url, json=webhook_data, auth=auth, headers={'Content-Type': 'application/json'}, timeout=30)
+            if response.status_code >= 400:
+                _logger.error("Authorize webhook create failed (%s): %s\nRequest payload: %s", response.status_code, response.text, pprint.pformat(webhook_data))
+                return {'err_code': f'HTTP_{response.status_code}', 'err_msg': "Failed to create webhook: %s %s" % (response.status_code, response.text)}
+            result = response.json()
+            _logger.info("Webhook creation response: %s", pprint.pformat(result))
+            return result
+        except requests.RequestException as exc:
+            _logger.error("Webhook creation failed: %s", exc)
+            return {'err_code': 'NETWORK_ERROR', 'err_msg': "Failed to create webhook: %s" % exc}
+
+    def update_webhook(self, webhook_id, url, event_types):
+        """Update an existing webhook in Authorize.Net."""
+        rest_url = (f'https://api.authorize.net/rest/v1/webhooks/{webhook_id}' if self.state == 'enabled'
+                    else f'https://apitest.authorize.net/rest/v1/webhooks/{webhook_id}')
+        event_types_payload = event_types
+        try:
+            base = self.get_base_url()
+        except Exception as exc:  # noqa: BLE001
+            _logger.debug("get_base_url() failed, falling back to empty base: %s", exc, exc_info=True)
+            base = ''
+        webhook_data = {
+            'name': f'Odoo webhook {base}',
+            'url': url,
+            'eventTypes': event_types_payload,
+            'status': 'active',
+        }
+        try:
+            auth = HTTPBasicAuth(self.name, self.transaction_key)
+            _logger.info("Updating Authorize webhook %s: %s", webhook_id, pprint.pformat(webhook_data))
+            response = requests.put(rest_url, json=webhook_data, auth=auth, headers={'Content-Type': 'application/json'}, timeout=30)
+            if response.status_code >= 400:
+                _logger.error("Authorize webhook update failed (%s): %s\nRequest payload: %s", response.status_code, response.text, pprint.pformat(webhook_data))
+                return {'err_code': f'HTTP_{response.status_code}', 'err_msg': "Failed to update webhook: %s %s" % (response.status_code, response.text)}
+            result = response.json()
+            _logger.info("Webhook update response: %s", pprint.pformat(result))
+            return result
+        except requests.RequestException as exc:
+            _logger.error("Webhook update failed: %s", exc)
+            return {'err_code': 'NETWORK_ERROR', 'err_msg': "Failed to update webhook: %s" % exc}
+
+    def get_webhook(self, webhook_id):
+        """Get details of an existing webhook."""
+        if self.state == 'enabled':
+            rest_url = f'https://api.authorize.net/rest/v1/webhooks/{webhook_id}'
+        else:
+            rest_url = f'https://apitest.authorize.net/rest/v1/webhooks/{webhook_id}'
+
+        try:
+            auth = HTTPBasicAuth(self.name, self.transaction_key)
+            response = requests.get(rest_url, auth=auth, timeout=30)
+            if response.status_code >= 400:
+                _logger.error("Get webhook failed (%s): %s", response.status_code, response.text)
+                return {
+                    'err_code': f'HTTP_{response.status_code}',
+                    'err_msg': "Failed to get webhook: %s %s" % (response.status_code, response.text)
+                }
+            return response.json()
+        except requests.RequestException as exc:
+            _logger.error("Get webhook failed: %s", exc)
+            return {
+                'err_code': 'NETWORK_ERROR',
+                'err_msg': "Failed to get webhook: %s" % exc
+            }
