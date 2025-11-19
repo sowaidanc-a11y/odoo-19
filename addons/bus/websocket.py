@@ -27,7 +27,7 @@ from werkzeug.exceptions import BadRequest, HTTPException, ServiceUnavailable
 
 import odoo
 from odoo import api, modules
-from .models.bus import dispatch
+from .models.bus import dispatch, fetch_bus_notifications
 from odoo.http import root, Request, Response, SessionExpiredException, get_default_session
 from odoo.modules.registry import Registry
 from odoo.service import model as service_model
@@ -740,15 +740,18 @@ class Websocket:
             raise SessionExpiredException()
         if 'next_sid' in session:
             self._session = root.session_store.get(session['next_sid'])
-            return self._dispatch_bus_notifications()
-         # Mark the notification request as processed.
+            self._dispatch_bus_notifications()
+            return
+        # Mark the notification request as processed.
         self._waiting_for_dispatch = False
         with acquire_cursor(session.db) as cr:
-            env = self.new_env(cr, session)
-            if session.uid is not None and not check_session(session, env):
-                raise SessionExpiredException()
-            notifications = env["bus.bus"]._poll(
-                self._channels, self._last_notif_sent_id, [n[0] for n in self._notif_history]
+            if self._timeout_manager.should_check_session() and self._session.uid is not None:
+                env = self.new_env(cr, self._session)
+                if not check_session(session, env):
+                    raise SessionExpiredException()
+                self._timeout_manager.acknowledge_session_checked()
+            notifications = fetch_bus_notifications(
+                cr, self._channels, self._last_notif_sent_id, [n[0] for n in self._notif_history]
             )
         if not notifications:
             return
@@ -797,8 +800,8 @@ class Websocket:
 class TimeoutManager:
     """
     Track WebSocket activity to determine when a response has timed out,
-    when a ping should be sent, and when the connection has exceeded its
-    keep-alive duration.
+    when a ping should be sent, when the connection has exceeded its
+    keep-alive duration and when the session should be checked.
     """
     TIMEOUT = 15
     # Timeout specifying how many seconds the connection should be kept
@@ -811,6 +814,9 @@ class TimeoutManager:
     # is enough to keep the connection alive.
     CONNECTION_TIMEOUT = 60
     INACTIVITY_TIMEOUT = CONNECTION_TIMEOUT - 20
+    # Delay specifying the maximum acceptable time in seconds without any
+    # session check for outgoing messages.
+    SESSION_CHECK_INTERVAL = config["websocket_session_check_interval"]
 
     def __init__(self):
         super().__init__()
@@ -824,6 +830,7 @@ class TimeoutManager:
         )
         self._keep_alive_expiration_time = time.time() + self._keep_alive_timeout
         self._next_ping_time = time.time() + self.INACTIVITY_TIMEOUT
+        self._next_session_check_time = time.time() + self.SESSION_CHECK_INTERVAL
 
     def acknowledge_frame_receipt(self, frame):
         self._next_ping_time = time.time() + self.INACTIVITY_TIMEOUT
@@ -841,6 +848,9 @@ class TimeoutManager:
                 Opcode.PONG if frame.opcode is Opcode.PING else Opcode.CLOSE
             ] = now + self.TIMEOUT
 
+    def acknowledge_session_checked(self):
+        self._next_session_check_time = time.monotonic() + self.SESSION_CHECK_INTERVAL
+
     def has_keep_alive_timed_out(self):
         return time.time() >= self._keep_alive_expiration_time
 
@@ -851,6 +861,9 @@ class TimeoutManager:
         """
         now = time.time()
         return any(now >= expiration for expiration in self._expiration_time_by_opcode.values())
+
+    def should_check_session(self):
+        return time.monotonic() >= self._next_session_check_time
 
     def should_send_ping_frame(self):
         return (
@@ -915,6 +928,7 @@ class WebsocketRequest:
         """Process websocket events, in particular authenticate and subscribe, and delegate extra
         processing to the ir.websocket model which is extensible by applications."""
         self.env["ir.websocket"]._authenticate()
+        self.ws._timeout_manager.acknowledge_session_checked()
         if event_name == "subscribe":
             self.env["ir.websocket"]._subscribe(data)
         self.env["ir.websocket"]._serve_ir_websocket(event_name, data)
