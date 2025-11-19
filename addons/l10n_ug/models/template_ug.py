@@ -40,3 +40,22 @@ class AccountChartTemplate(models.AbstractModel):
                 'income_account_id': '1420',
             }
         }
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'ug':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': '320114',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'ug':
+            data['320114'].update({
+                'account_stock_variation_id': '2291',
+            })
+        return data

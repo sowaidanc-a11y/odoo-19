@@ -44,3 +44,23 @@ class AccountChartTemplate(models.AbstractModel):
             bank_tags = self.env.ref('l10n_at.account_tag_external_code_2300') | self.env.ref('l10n_at.account_tag_l10n_at_ABIV')
             company.account_journal_suspense_account_id.tag_ids = bank_tags
             company.transfer_account_id.tag_ids = self.env.ref('l10n_at.account_tag_external_code_2885') | self.env.ref('l10n_at.account_tag_l10n_at_ABIV')
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'at':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'chart_at_template_1600',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'at':
+            data['chart_at_template_1600'].update({
+                'account_stock_expense_id': 'chart_at_template_5010',
+                'account_stock_variation_id': 'chart_at_template_5880',
+            })
+        return data

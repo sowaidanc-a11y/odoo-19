@@ -56,3 +56,23 @@ class AccountChartTemplate(models.AbstractModel):
             ('name', '=', 'Other expenses and commissions on services supplied'),
         ], limit=1)
         return fr_account or super()._get_bank_fees_reco_account(company)
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'fr':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'pcg_31_account',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'fr':
+            data['pcg_31_account'].update({
+                'account_stock_expense_id': 'pcg_601_account',
+                'account_stock_variation_id': 'pcg_6031',
+            })
+        return data

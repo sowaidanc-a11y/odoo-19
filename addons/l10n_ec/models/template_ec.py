@@ -58,3 +58,23 @@ class AccountChartTemplate(models.AbstractModel):
         # Setup default Income/Expense Accounts on Sale/Purchase journals
         if (purchase_journal := self.ref("purchase", raise_if_not_found=False)) and (expense_account_ref := template_data.get('journal_account_expense_categ_id')):
             purchase_journal.default_account_id = self.ref(expense_account_ref, raise_if_not_found=False)
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'ec':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'ec110306',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'ec':
+            data['ec110306'].update({
+                'account_stock_expense_id': 'ec510106',
+                'account_stock_variation_id': 'ec110310',
+            })
+        return data

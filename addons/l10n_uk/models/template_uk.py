@@ -51,3 +51,22 @@ class AccountChartTemplate(models.AbstractModel):
                 self.ref(xmlid).active = True
 
         return result
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'uk':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': '100100',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'uk':
+            data['100100'].update({
+                'account_stock_variation_id': '630000',
+            })
+        return data

@@ -37,3 +37,23 @@ class AccountChartTemplate(models.AbstractModel):
                 'income_account_id': 'ch_coa_3200',
             },
         }
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'ch':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'ch_coa_1210',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'ch':
+            data['ch_coa_1210'].update({
+                'account_stock_expense_id': 'ch_coa_4000',
+                'account_stock_variation_id': 'ch_coa_4801',
+            })
+        return data

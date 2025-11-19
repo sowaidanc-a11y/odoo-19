@@ -61,3 +61,22 @@ class AccountChartTemplate(models.AbstractModel):
                 'sequence': 10,
             }
         }
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'sa':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'sa_account_131100',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'sa':
+            data['sa_account_131100'].update({
+                'account_stock_variation_id': 'sa_account_400001',
+            })
+        return data

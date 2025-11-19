@@ -45,3 +45,23 @@ class AccountChartTemplate(models.AbstractModel):
             other_operating_results_tags = self.env.ref('l10n_lt.account_account_tag_6_other_operating_results')
             company.default_cash_difference_income_account_id.tag_ids |= other_operating_results_tags
             company.default_cash_difference_expense_account_id.tag_ids |= other_operating_results_tags
+
+    @template(model='res.company')
+    def _get_res_company(self, template_code):
+        data = super()._get_res_company(template_code)
+        if template_code == 'lt':
+            data[self.env.company.id].update({
+                'account_stock_journal_id': 'inventory_valuation',
+                'account_stock_valuation_id': 'account_account_template_2010',
+            })
+        return data
+
+    @template(model='account.account')
+    def _get_account_account(self, template_code):
+        data = super()._get_account_account(template_code)
+        if template_code == 'lt':
+            data['account_account_template_2010'].update({
+                'account_stock_expense_id': 'account_account_template_6208',
+                'account_stock_variation_id': 'account_account_template_6005',
+            })
+        return data
