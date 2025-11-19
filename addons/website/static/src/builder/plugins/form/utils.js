@@ -122,6 +122,18 @@ export function renderField(field, resetId = false) {
     if (!field.id) {
         field.id = generateHTMLId();
     }
+    if (field.records && (field.type === "many2one" || field.type === "selection")) {
+        const hasDefault =
+            field.records[0]["display_name"] === "" ||
+            field.records.some((value) => value.selected);
+        if (!hasDefault) {
+            field.records.unshift({
+                id: "",
+                display_name: "",
+                selected: true,
+            });
+        }
+    }
     const params = { field: { ...field } };
     if (["url", "email", "tel"].includes(field.type)) {
         params.field.inputType = field.type;
@@ -284,6 +296,11 @@ export function setActiveProperties(fieldEl, field) {
     field.modelRequired = classList.contains("s_website_form_model_required");
     field.hidden = classList.contains("s_website_form_field_hidden");
     field.formatInfo = getFieldFormat(fieldEl);
+    // this is needed to link states to the country
+    if (field.name === "state_id") {
+        field.linkStateToCountry =
+            fieldEl.querySelector(".s_website_form_input").dataset.linkStateToCountry !== "false";
+    }
 }
 
 /**
@@ -512,11 +529,15 @@ export function getListItems(fieldEl) {
     }
     return options.map((opt) => {
         const name = selectEl ? opt : opt.nextElementSibling;
-        return {
+        const res = {
             id: isSmallInteger(opt.value) ? parseInt(opt.value) : opt.value,
             display_name: name.textContent.trim(),
             selected: selectEl ? opt.selected : opt.checked,
         };
+        if (opt.dataset.countryId) {
+            res.country_id = [parseInt(opt.dataset.countryId), ""];
+        }
+        return res;
     });
 }
 
