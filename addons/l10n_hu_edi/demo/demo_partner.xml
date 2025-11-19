@@ -12,6 +12,7 @@
         <field name="city">Debrecen</field>
         <field name="zip">4000</field>
         <field name="phone">06 1 577 9330</field>
+        <field name="state_id" ref="base.state_hu_de"/>
         <field name="country_id" ref="base.hu"/>
         <field name="email">magyar.vevo@example.com</field>
         <field name="website">https://www.odootech.hu</field>
@@ -35,6 +36,7 @@
         <field name="street">Dombóvári út 28.</field>
         <field name="city">Budapest</field>
         <field name="zip">1117</field>
+        <field name="state_id" ref="base.state_hu_bu"/>
         <field name="country_id" ref="base.hu"/>
         <field name="email">mol.nyrt@example.com</field>
         <field name="website">https://www.mol.hu</field>
@@ -58,6 +60,7 @@
         <field name="street">TVK-Ipartelep, TVK Központi Irodaház 2119/3hrsz. 136. ép.</field>
         <field name="city">Tiszaújváros</field>
         <field name="zip">3581</field>
+        <field name="state_id" ref="base.state_hu_bz"/>
         <field name="country_id" ref="base.hu"/>
         <field name="email">mol.tvk@example.com</field>
         <field name="website">https://mol.hu/hu/molrol/a-mol-petrolkemiarol</field>
