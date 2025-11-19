@@ -655,6 +655,7 @@ export class Rtc {
                     // `isRaisingHand` is turned into the Date `raisingHand`
                     this.setRemoteRaiseHand(session, info.isRaisingHand);
                     delete info.isRaisingHand;
+                    session.isOnline = true;
                     Object.assign(session, info);
                 }
                 return;
@@ -831,6 +832,7 @@ export class Rtc {
             this.handleNotification(session.id, event.data);
         };
         dataChannel.onopen = async () => {
+            session.isOnline = true;
             /**
              * FIXME? it appears that the track yielded by the peerConnection's 'ontrack' event is always enabled,
              * even when it is disabled on the sender-side.
@@ -1028,12 +1030,14 @@ export class Rtc {
     }
 
     async ping() {
+        const currentSessions = this.state.channel.rtcSessions;
+        const onlineSessions = currentSessions.filter((session) => session.isOnline);
         const { rtcSessions } = await this.rpc(
             "/discuss/channel/ping",
             {
                 channel_id: this.state.channel.id,
-                check_rtc_session_ids: this.state.channel.rtcSessions.map((session) => session.id),
-                rtc_session_id: this.state.selfSession.id,
+                check_rtc_session_ids: currentSessions.map((session) => session.id),
+                rtc_session_ids: onlineSessions.map((session) => session.id),
             },
             { silent: true }
         );
@@ -1106,6 +1110,7 @@ export class Rtc {
                 // ignore error during remove, the value will be overwritten at next usage anyway
             }
         }
+        session.isOnline = false;
         session.audioStream = undefined;
         session.connectionState = undefined;
         session.localCandidateType = undefined;

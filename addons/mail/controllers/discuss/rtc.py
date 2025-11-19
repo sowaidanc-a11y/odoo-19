@@ -114,18 +114,15 @@ class RtcController(http.Controller):
 
     @http.route("/discuss/channel/ping", methods=["POST"], type="json", auth="public")
     @add_guest_to_context
-    def channel_ping(self, channel_id, rtc_session_id=None, check_rtc_session_ids=None):
+    def channel_ping(self, channel_id, rtc_session_ids=None, check_rtc_session_ids=None):
         member = request.env["discuss.channel.member"].search([("channel_id", "=", channel_id), ("is_self", "=", True)])
         if not member:
             raise NotFound()
         # sudo: discuss.channel.rtc.session - member of current user can access related sessions
         channel_member_sudo = member.sudo()
-        if rtc_session_id:
-            domain = [
-                ("id", "=", int(rtc_session_id)),
-                ("channel_member_id", "=", member.id),
-            ]
-            channel_member_sudo.channel_id.rtc_session_ids.filtered_domain(domain).write({})  # update write_date
+        if rtc_session_ids:
+            ids = set(rtc_session_ids)
+            channel_member_sudo.channel_id.rtc_session_ids.filtered(lambda r: r.id in ids).write({})  # update write_date
         current_rtc_sessions, outdated_rtc_sessions = channel_member_sudo._rtc_sync_sessions(check_rtc_session_ids)
         return {
             "rtcSessions": [

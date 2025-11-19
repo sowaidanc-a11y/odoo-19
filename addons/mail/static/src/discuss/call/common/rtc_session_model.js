@@ -33,6 +33,8 @@ export class RtcSession extends Record {
     /** @type {boolean} */
     isDeaf;
     /** @type {boolean} */
+    isOnline;
+    /** @type {boolean} */
     isSelfMuted;
     // Client data
     /** @type {HTMLAudioElement} */
