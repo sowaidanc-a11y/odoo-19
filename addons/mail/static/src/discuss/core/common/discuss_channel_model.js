@@ -72,6 +72,9 @@ export class DiscussChannel extends Record {
             return this.otherTypingMembers.length > 0;
         },
     });
+    get hasSelfAsMember() {
+        return Boolean(this.self_member_id);
+    }
     /** @type {number} */
     id = fields.Attr(undefined, {
         onUpdate() {

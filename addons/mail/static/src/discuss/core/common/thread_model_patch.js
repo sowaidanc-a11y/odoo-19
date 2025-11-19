@@ -269,9 +269,6 @@ const threadPatch = {
     get hasMemberList() {
         return ["channel", "group"].includes(this.channel?.channel_type);
     },
-    get hasSelfAsMember() {
-        return Boolean(this.self_member_id);
-    },
     /** @override */
     get importantCounter() {
         if (this.channel?.isChatChannel && this.self_member_id?.message_unread_counter_ui) {
