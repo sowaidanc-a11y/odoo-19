@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from unittest.mock import patch
+import json
 
 from werkzeug.exceptions import Forbidden
 
@@ -523,3 +524,49 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
         test_address = adyen_utils.format_partner_address(test_partner)
         for key in ('city', 'country', 'stateOrProvince', 'street',):
             self.assertTrue(test_address.get(key))
+
+    def test_application_info_in_payment_request(self):
+        """Ensure applicationInfo is added correctly to the Adyen payment payload."""
+
+        tx = self._create_transaction(flow='direct')
+
+        with patch(
+            'odoo.addons.payment.utils.generate_access_token',
+            new=self._generate_test_access_token
+        ):
+            processing_values = tx._get_processing_values()
+
+        payload = {
+            'provider_id': tx.provider_id.id,
+            'reference': tx.reference,
+            'converted_amount': processing_values['converted_amount'],
+            'currency_id': tx.currency_id.id,
+            'partner_id': tx.partner_id.id,
+            'payment_method': {'type': 'scheme'},
+            'access_token': processing_values['access_token'],
+        }
+
+        captured_payload = {}
+
+        with patch(
+            'odoo.addons.payment_adyen.models.payment_provider.PaymentProvider._adyen_make_request',
+            autospec=True,
+        ) as mock_make_request:
+            def fake_make_request(self, endpoint, payload, **kwargs):
+                captured_payload.update(payload)
+                return {'resultCode': 'Authorised', 'pspReference': 'PSP123456789'}
+            mock_make_request.side_effect = fake_make_request
+
+            response = self.url_open(
+                '/payment/adyen/payments',
+                data=json.dumps({'params': payload}),
+                headers={'Content-Type': 'application/json'},
+            )
+            response_data = json.loads(response.text)
+
+        self.assertEqual(response_data['result']['resultCode'], 'Authorised')
+
+        app_info = captured_payload.get('applicationInfo')
+        self.assertTrue(app_info, "applicationInfo missing from Adyen payload")
+
+        self.assertIn('externalPlatform', app_info)

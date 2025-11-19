@@ -5,6 +5,7 @@ import binascii
 import hashlib
 import hmac
 import logging
+import odoo
 import pprint
 
 from werkzeug import urls
@@ -97,6 +98,13 @@ class AdyenController(http.Controller):
             'amount': {
                 'value': converted_amount,
                 'currency': request.env['res.currency'].browse(currency_id).name,  # ISO 4217
+            },
+            'applicationInfo': {
+                'externalPlatform': {
+                    'name': 'Odoo',
+                    'version': odoo.release.version,
+                    'integrator': 'Odoo SA',
+                }
             },
             'countryCode': partner_country_code,  # ISO 3166-1 alpha-2 (e.g.: 'BE')
             'reference': reference,
