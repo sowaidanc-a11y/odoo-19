@@ -1,0 +1,125 @@
+.o-CallDebriefTimeline-container {
+    width: 95%;
+    margin: 30px auto;
+    text-align: center;
+}
+.o-CallDebriefTimeline-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    color: #666;
+    font-size: 0.9rem;
+}
+.o-CallDebriefTimeline {
+    position: relative;
+    height: 31px;
+    background: #e5e7eb;
+    border-radius: 9999px;
+    overflow: visible;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.o-CallDebriefTimeline-line-segment {
+    position: absolute;
+    height: 9px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.o-CallDebriefTimeline-line-segment--video {
+    bottom: 150%;
+    background-color: rgba(168, 85, 247, 0.35);
+}
+
+.o-CallDebriefTimeline-line-segment--video:hover {
+    background-color: rgba(168, 85, 247, 0.60);
+}
+
+.o-CallDebriefTimeline-line-segment--audio {
+    bottom: 100%;
+    background-color: rgba(59, 130, 246, 0.35);
+}
+
+.o-CallDebriefTimeline-line-segment--audio:hover {
+    background-color: rgba(59, 130, 246, 0.60);
+}
+
+.o-CallDebriefTimeline-line-segment:hover {
+    height: 12px;
+    transform: translateY(-2px);
+}
+.o-CallDebriefTimeline-line-segment::after {
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: rgba(99,102,241,0.85);
+    color: white;
+    font-size: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    font-family: "FontAwesome";
+}
+
+.o-CallDebriefTimeline-line-segment--video::after {
+    content: "\f03d"; // fa-video
+}
+
+.o-CallDebriefTimeline-line-segment--audio::after {
+    content: "\f025"; // fa-headphones
+}
+
+.o-CallDebriefTimeline-line-segment:hover::after {
+    background: rgba(99,102,241,1);
+    transform: scale(1.1);
+}
+.o-CallDebriefTimeline-line-segment.playing::after {
+    content: "\f04c"; // fa-pause
+    background: rgba(99,102,241,1);
+}
+
+.o-CallDebriefTimeline-transcript-marker {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    width: 1px;
+    background: #9ca3af;
+    transition: background 0.15s ease, height 0.15s ease;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.o-CallDebriefTimeline-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--progress, 50%);
+  transform: translateX(-50%);
+  width: 50px;
+  height: 100%;
+  background: #a855f7;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  box-shadow: 0 0 6px rgba(168, 85, 247, 0.6);
+  user-select: none;
+  cursor: grab;
+}
+
+.o-CallDebriefTimeline-playhead-timestamp {
+    font-size: 0.7rem;
+    color: white;
+    white-space: nowrap;
+    text-shadow: 0 0 2px rgba(0,0,0,0.5);
+}
+
+

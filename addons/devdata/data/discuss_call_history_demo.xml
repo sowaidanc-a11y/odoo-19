@@ -1,0 +1,30 @@
+<odoo>
+    <data noupdate="1">
+        <record id="devdata.demo_call_channel" model="discuss.channel">
+            <field name="name">Demo Call Channel</field>
+            <field name="channel_type">channel</field>
+        </record>
+        <record id="devdata.demo_call_channel_member" model="discuss.channel.member">
+            <field name="partner_id" eval="ref('devdata.user_demo_dev')"/>
+            <field name="channel_id" ref="devdata.demo_call_channel"/>
+        </record>
+        <record id="devdata.demo_call_start_message" model="mail.message">
+            <field name="body">Starting a demo call</field>
+            <field name="model">discuss.channel</field>
+            <field name="res_id" ref="demo_call_channel"/>
+            <field name="author_id" eval="ref('devdata.user_demo_dev')"/>
+        </record>
+        <record id="demo_call_history" model="discuss.call.history">
+            <field name="channel_id" ref="demo_call_channel"/>
+            <field name="start_call_message_id" ref="demo_call_start_message"/>
+            <field name="start_dt" eval="DateTime.now() - timedelta(minutes=30)"/>
+            <field name="end_dt" eval="DateTime.now() - timedelta(minutes=27, seconds=19)"/>
+        </record>
+
+        <record id="demo_call_history_2" model="discuss.call.history">
+            <field name="channel_id" ref="demo_call_channel"/>
+            <field name="start_dt" eval="DateTime.now() - timedelta(minutes=25)"/>
+            <field name="end_dt" eval="DateTime.now() - timedelta(minutes=23)"/>
+        </record>
+    </data>
+</odoo>

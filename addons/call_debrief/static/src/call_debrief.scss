@@ -1,0 +1,60 @@
+/*
+    Odoo's form renderer wraps field widgets in a container that uses
+    `display: inline-block`, which causes the container to shrink to the width
+    of its content. This is problematic when the video is absent.
+    This is allowing our component to expand correctly.
+*/
+.o_field_widget:has(> .o-CallDebrief) {
+    width: 100%;
+    display: block;
+}
+
+.o-CallDebrief {
+    display: flex;
+    flex-direction: column;
+    height: 65vh;
+}
+
+.o-CallDebrief-artifacts-container {
+    display: flex;
+    gap: 1rem;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.o-CallDebrief-transcript {
+    overflow-y: auto;
+    flex: 1 1 40%; /* Grow and shrink, aiming for a 40% width basis */
+    min-width: 300px; /* Ensure it doesn't become too narrow */
+    padding-right: 1rem;
+}
+.o-CallDebrief-video{
+    flex: 1 1 60%; /* Grow and shrink, aiming for a 60% width basis */
+    min-width: 0; /* Allow it to shrink properly */
+}
+
+.o-CallDebrief-transcript p {
+    display: flex;
+    align-items: baseline;
+    margin: 0;
+    cursor: pointer;
+}
+
+.o-CallDebrief-transcript-timestamp {
+    font-size: 0.8em;
+    min-width: 50px;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+}
+
+.o-CallDebrief-transcript-text {
+    font-size: 1.1em;
+    flex-grow: 1;
+}
+
+.o-CallDebrief-transcript-highlight {
+    border-radius: 4px;
+    box-shadow: inset 0 -20px 3px rgba(0, 253, 255, 0.1);
+    transition: box-shadow 0.3s ease;
+    font-weight: bold;
+}

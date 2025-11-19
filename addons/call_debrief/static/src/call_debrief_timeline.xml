@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.CallDebriefTimeline">
+        <div class="o-CallDebriefTimeline-container">
+            <div class="o-CallDebriefTimeline" t-ref="timeline" t-on-mousedown="onDragStart">
+                <!-- Recording / Video segments -->
+                <t t-foreach="props.artifacts" t-as="artifact" t-key="artifact.id">
+                    <div t-if="artifact.artifact_type === 'video' and artifact.duration"
+                         class="o-CallDebriefTimeline-line-segment o-CallDebriefTimeline-line-segment--video"
+                         t-on-click="(ev) => this.onSegmentClick(ev, artifact)"
+                         t-att-style="'left: ' + (artifact.timestamp / props.totalDuration * 100) + '%; width: ' + (artifact.duration / props.totalDuration * 100) + '%;'"/>
+                    <div t-if="artifact.artifact_type === 'audio' and artifact.duration"
+                         class="o-CallDebriefTimeline-line-segment o-CallDebriefTimeline-line-segment--audio"
+                         t-on-click="(ev) => this.onSegmentClick(ev, artifact)"
+                         t-att-style="'left: ' + (artifact.timestamp / props.totalDuration * 100) + '%; width: ' + (artifact.duration / props.totalDuration * 100) + '%;'"/>
+                </t>
+
+                <!-- Transcript vertical bars -->
+                <t t-foreach="props.parsedTranscript" t-as="line" t-key="line.startTime">
+                    <!-- TODO rename to transcript bar maybe? -->
+                    <div class="o-CallDebriefTimeline-transcript-marker"
+                         t-att-style="'left: ' + (line.startTime / props.totalDuration * 100) + '%;'"/>
+                </t>
+                <div t-if="props.currentTime !== undefined" class="o-CallDebriefTimeline-playhead" t-ref="playhead"
+                     t-att-style="'left: ' + (props.currentTime / props.totalDuration * 100) + '%;'">
+                    <span class="o-CallDebriefTimeline-playhead-timestamp" t-esc="this.formatTimestamp(props.currentTime)"/>
+                </div>
+            </div>
+            <div class="o-CallDebriefTimeline-labels">
+                <span>00:00</span>
+                <span t-esc="formattedTotalDuration"/>
+            </div>
+        </div>
+    </t>
+</templates>
