@@ -32,5 +32,8 @@ const discussChannelPatch = {
             inverse: "activeLivechats",
         });
     },
+    get showImStatus() {
+        return (this.channel_type === "livechat" && this.correspondent) || super.showImStatus;
+    },
 };
 patch(DiscussChannel.prototype, discussChannelPatch);

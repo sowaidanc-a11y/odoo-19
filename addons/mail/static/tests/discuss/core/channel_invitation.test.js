@@ -107,6 +107,9 @@ test("Invitation form should display channel group restriction", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await contains(
+        `.o-mail-DiscussSidebar-item:contains('TestChannel') .fa-lock[title='Access restricted to group "testGroup"']`
+    );
     await click(".o-mail-DiscussContent-header button[title='Invite People']");
     await contains(".o-discuss-ChannelInvitation div", {
         text: 'Access restricted to group "testGroup"',

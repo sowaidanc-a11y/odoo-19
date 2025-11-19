@@ -101,6 +101,12 @@ export class DiscussChannel extends Record {
             return this.typingMembers.filter((member) => !member.persona?.eq(this.store.self));
         },
     });
+    get showImStatus() {
+        return (
+            (this.channel_type === "chat" && this.correspondent) ||
+            (this.channel_type === "group" && this.hasOtherMembersTyping)
+        );
+    }
     thread = fields.One("mail.thread", {
         compute() {
             return { id: this.id, model: "discuss.channel" };
