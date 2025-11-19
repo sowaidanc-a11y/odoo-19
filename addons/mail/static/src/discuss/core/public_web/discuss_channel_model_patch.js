@@ -10,6 +10,19 @@ const discussChannelPatch = {
         this.discuss_category_id = fields.One("discuss.category", {
             inverse: "channel_ids",
         });
+        this.displayToSelf = fields.Attr(false, {
+            compute() {
+                return (
+                    this.self_member_id?.is_pinned ||
+                    (["channel", "group"].includes(this.channel_type) &&
+                        this.hasSelfAsMember &&
+                        !this.parent_channel_id)
+                );
+            },
+            onUpdate() {
+                this.onPinStateUpdated();
+            },
+        });
     },
     delete() {
         this.store.env.services.bus_service.deleteChannel(this.busChannel);
@@ -54,6 +67,26 @@ const discussChannelPatch = {
                 }
             }
             this.store.env.services["mail.out_of_focus"].notify(message, this.thread);
+        }
+    },
+    onPinStateUpdated() {
+        super.onPinStateUpdated();
+        if (this.self_member_id?.is_pinned) {
+            this.isLocallyPinned = false;
+        }
+        if (this.isLocallyPinned) {
+            if (!this.isBusSubscribed) {
+                this.store.env.services["bus_service"].addChannel(this.busChannel);
+                this.isBusSubscribed = true;
+            }
+        } else {
+            if (this.isBusSubscribed) {
+                this.store.env.services["bus_service"].deleteChannel(this.busChannel);
+                this.isBusSubscribed = false;
+            }
+        }
+        if (!this.self_member_id?.is_pinned && !this.isLocallyPinned) {
+            this.sub_channel_ids.forEach((c) => (c.isLocallyPinned = false));
         }
     },
     /** @override */
