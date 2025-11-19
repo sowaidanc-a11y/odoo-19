@@ -1,0 +1,12 @@
+/* Hide scrollbar but allow scrolling */
+.o_highlight_picker_grid {
+    scrollbar-width: none;  /* Firefox */
+    overflow: auto;
+    & .hb-row:nth-child(2).hb-row-sublevel-1 > .hb-row-label::after {
+        top: 10px;
+    }
+
+    &::-webkit-scrollbar {
+        display: none;      /* Chrome, Safari */
+    }
+}
