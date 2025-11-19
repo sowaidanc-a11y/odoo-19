@@ -1,12 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import math
 import pytz
 import logging
 
 from odoo import api, fields, models, _
 from odoo.fields import Domain
+from odoo.tools import float_round
 
-from .lunch_supplier import float_to_time
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from textwrap import dedent
 
 from odoo.addons.base.models.res_partner import _tz_get
@@ -14,6 +15,16 @@ from odoo.addons.base.models.res_partner import _tz_get
 _logger = logging.getLogger(__name__)
 WEEKDAY_TO_NAME = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 CRON_DEPENDS = {'name', 'active', 'mode', 'until', 'notification_time', 'notification_moment', 'tz'}
+
+
+def float_to_time(hours, moment='am'):
+    """ Convert a number of hours into a time object. """
+    if hours == 12.0 and moment == 'pm':
+        return time.max
+    fractional, integral = math.modf(hours)
+    if moment == 'pm':
+        integral += 12
+    return time(int(integral), int(float_round(60 * fractional, precision_digits=0)), 0)
 
 
 class LunchAlert(models.Model):

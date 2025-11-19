@@ -1,31 +1,21 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import math
 import pytz
 
 from collections import defaultdict
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 from textwrap import dedent
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import float_round, date_utils
+from odoo.tools.date_utils import float_to_time
 
 from odoo.addons.base.models.res_partner import _tz_get
 
 
 WEEKDAY_TO_NAME = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 CRON_DEPENDS = {'name', 'active', 'send_by', 'automatic_email_time', 'tz'}
-
-def float_to_time(hours, moment='am'):
-    """ Convert a number of hours into a time object. """
-    if hours == 12.0 and moment == 'pm':
-        return time.max
-    fractional, integral = math.modf(hours)
-    if moment == 'pm':
-        integral += 12
-    return time(int(integral), int(float_round(60 * fractional, precision_digits=0)), 0)
 
 
 class LunchSupplier(models.Model):
@@ -124,7 +114,7 @@ class LunchSupplier(models.Model):
 
             sendat_tz = pytz.timezone(supplier.tz).localize(datetime.combine(
                 fields.Date.context_today(supplier),
-                date_utils.float_to_time(supplier.automatic_email_time)))
+                float_to_time(supplier.automatic_email_time)))
             cron = supplier.cron_id.sudo()
             lc = cron.lastcall
             if ((
