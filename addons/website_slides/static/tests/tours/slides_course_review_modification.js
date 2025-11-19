@@ -1,5 +1,4 @@
 import { registry } from "@web/core/registry";
-import { inputFiles } from "@web/../tests/utils";
 
 registry.category("web_tour.tours").add("course_review_modification", {
     url: "/slides",
@@ -143,11 +142,15 @@ registry.category("web_tour.tours").add("course_review_modification", {
         },
         {
             trigger: "#chatterRoot:shadow .dropdown-item:contains('Attach Files')",
-            async run() {
-                const text = new File(["test"], "test.txt", { type: "text/plain" });
-                await inputFiles(".o-mail-Message .o_input_file", [text], {
-                    target: document.querySelector("#chatterRoot").shadowRoot,
-                });
+            async run({ queryFirst }) {
+                const file = new File(["test"], "test.txt", { type: "text/plain" });
+                const dataTransfer = new window.DataTransfer();
+                dataTransfer.items.add(file);
+                // :shadow avoid to use setInputFiles
+                // cannot call `setInputFiles()`: no file input has been interacted with
+                const el = queryFirst("#chatterRoot:shadow .o-mail-Composer .o_input_file");
+                el.files = dataTransfer.files;
+                el.dispatchEvent(new Event("change"));
             },
         },
         {

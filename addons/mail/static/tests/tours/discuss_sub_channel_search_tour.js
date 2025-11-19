@@ -6,9 +6,9 @@ import { registry } from "@web/core/registry";
 import { Deferred } from "@web/core/utils/concurrency";
 import { patch } from "@web/core/utils/patch";
 import { effect } from "@web/core/utils/reactive";
-import { contains, dragenterFiles, dropFiles, scroll } from "@web/../tests/utils";
 
 let waitForLoadMoreToDisappearDef;
+const timeout = 500;
 registry.category("web_tour.tours").add("test_discuss_sub_channel_search", {
     steps: () => [
         {
@@ -41,8 +41,8 @@ registry.category("web_tour.tours").add("test_discuss_sub_channel_search", {
             async run({ waitFor }) {
                 // 30 newest sub channels are loaded initially.
                 for (let i = 99; i > 69; i--) {
-                    await contains(".o-mail-SubChannelPreview", {
-                        text: `Sub Channel ${i}`,
+                    await waitFor(`.o-mail-SubChannelPreview:contains(/^Sub Channel ${i}$/)`, {
+                        timeout,
                     });
                     // If any sub channel was added or removed during the previous await, this fails.
                     await waitFor(".o-mail-SubChannelPreview:count(30)");
@@ -72,55 +72,64 @@ registry.category("web_tour.tours").add("test_discuss_sub_channel_search", {
         {
             trigger:
                 ".o-mail-SubChannelList .o-mail-SubChannelPreview:count(31):contains(Sub Channel 99)",
-            async run() {
+            async run({ waitFor }) {
                 // Already fetched sub channels are shown in addition to the one
                 // that was fetched during the search.
                 for (let i = 99; i > 69; i--) {
-                    await contains(".o-mail-SubChannelPreview", {
-                        text: `Sub Channel ${i}`,
+                    await waitFor(`.o-mail-SubChannelPreview:contains(/^Sub Channel ${i}$/)`, {
+                        timeout,
                     });
                 }
-                await contains(".o-mail-SubChannelPreview", { text: `Sub Channel 10` });
+                await waitFor(".o-mail-SubChannelPreview:contains(/^Sub Channel 10$/)");
                 // Ensure lazy loading is still working after a search.
                 await waitForLoadMoreToDisappearDef;
                 waitForLoadMoreToDisappearDef = new Deferred();
-                await scroll(".o-mail-ActionPanel:has(.o-mail-SubChannelList)", "bottom");
             },
+        },
+        {
+            trigger: ".o-mail-ActionPanel:has(.o-mail-SubChannelList)",
+            run: "scroll bottom",
         },
         {
             trigger:
                 ".o-mail-SubChannelList .o-mail-SubChannelPreview:count(61):contains(Sub Channel 40)",
-            async run() {
+            async run({ waitFor }) {
                 for (let i = 99; i > 39; i--) {
-                    await contains(".o-mail-SubChannelPreview", {
-                        text: `Sub Channel ${i}`,
+                    await waitFor(`.o-mail-SubChannelPreview:contains(/^Sub Channel ${i}$/)`, {
+                        timeout,
                     });
                 }
                 await waitForLoadMoreToDisappearDef;
                 waitForLoadMoreToDisappearDef = new Deferred();
-                await scroll(".o-mail-ActionPanel:has(.o-mail-SubChannelList)", "bottom");
             },
+        },
+        {
+            trigger: ".o-mail-ActionPanel:has(.o-mail-SubChannelList)",
+            run: "scroll bottom",
         },
         {
             trigger:
                 ".o-mail-SubChannelList .o-mail-SubChannelPreview:count(90):contains(Sub Channel 11)",
-            async run() {
+            async run({ waitFor }) {
                 for (let i = 99; i > 9; i--) {
-                    await contains(".o-mail-SubChannelPreview", {
-                        text: `Sub Channel ${i}`,
+                    await waitFor(`.o-mail-SubChannelPreview:contains(/^Sub Channel ${i}$/)`, {
+                        timeout,
                     });
                 }
                 await waitForLoadMoreToDisappearDef;
-                await scroll(".o-mail-ActionPanel:has(.o-mail-SubChannelList)", "bottom");
             },
+        },
+        {
+            trigger: ".o-mail-ActionPanel:has(.o-mail-SubChannelList)",
+            run: "scroll bottom",
         },
         {
             trigger:
                 ".o-mail-SubChannelList .o-mail-SubChannelPreview:count(100):contains(Sub Channel 0)",
-            async run() {
+            async run({ waitFor }) {
                 for (let i = 99; i >= 0; i--) {
-                    await contains(".o-mail-SubChannelPreview", {
-                        text: `Sub Channel ${i}`,
+                    await waitFor(`.o-mail-SubChannelPreview:contains(/^Sub Channel ${i}$/)`, {
+                        timeout,
                     });
                 }
             },
@@ -138,10 +147,10 @@ registry.category("web_tour.tours").add("create_thread_for_attachment_without_bo
         {
             content: "Drop a file",
             trigger: ".o-mail-DiscussContent-main",
-            async run() {
+            async run({ dragFiles }) {
                 const files = [new File(["hi there"], "file2.txt", { type: "text/plain" })];
-                await dragenterFiles(".o-mail-DiscussContent-main", files);
-                await dropFiles(".o-Dropzone", files);
+                const dropFiles = await dragFiles(files);
+                await dropFiles(".o-Dropzone");
             },
         },
         {
