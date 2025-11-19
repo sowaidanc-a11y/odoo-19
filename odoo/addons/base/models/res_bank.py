@@ -88,7 +88,7 @@ class ResPartnerBank(models.Model):
     acc_number = fields.Char('Account Number', required=True, search='_search_acc_number')
     clearing_number = fields.Char('Clearing Number')
     sanitized_acc_number = fields.Char(compute='_compute_sanitized_acc_number', string='Sanitized Account Number', readonly=True, store=True)
-    acc_holder_name = fields.Char(string='Account Holder Name', help="Account holder name, in case it is different than the name of the Account Holder", compute='_compute_account_holder_name', readonly=False, store=True)
+    acc_holder_name = fields.Char(string='Account Holder Name', help="Account holder name, in case it is different than the name of the Account Holder", readonly=False, store=True)
     partner_id = fields.Many2one('res.partner', 'Account Holder', ondelete='cascade', index=True, domain=['|', ('is_company', '=', True), ('parent_id', '=', False)], required=True)
     allow_out_payment = fields.Boolean('Send Money', help='This account can be used for outgoing payments', default=False, copy=False, readonly=False)
     bank_id = fields.Many2one('res.bank', string='Bank')
@@ -123,11 +123,6 @@ class ResPartnerBank(models.Model):
         for bank in self:
             bank.acc_type = self.retrieve_acc_type(bank.acc_number)
 
-    @api.depends('partner_id.name')
-    def _compute_account_holder_name(self):
-        for bank in self:
-            bank.acc_holder_name = bank.partner_id.name
-
     @api.model
     def retrieve_acc_type(self, acc_number):
         """ To be overridden by subclasses in order to support other account_types.
@@ -153,6 +148,12 @@ class ResPartnerBank(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if not vals.get("acc_holder_name") and vals.get("partner_id"):
+                vals["acc_holder_name"] = (
+                    self.env["res.partner"]
+                    .search([("id", "=", vals["partner_id"])], limit=1)
+                    .name
+                )
             self._sanitize_vals(vals)
         return super().create(vals_list)
 

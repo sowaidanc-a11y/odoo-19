@@ -865,6 +865,11 @@ class ResPartner(models.Model):
             vals['website'] = self._clean_website(vals['website'])
         if vals.get('parent_id'):
             vals['company_name'] = False
+        if vals.get('name'):
+            for record in self:
+                for bank in record.bank_ids:
+                    if bank.acc_holder_name == record.name:
+                        bank.acc_holder_name = vals['name']
 
         # filter to keep only really updated values -> field synchronize goes through
         # partner tree and we should avoid infinite loops in case same value is
