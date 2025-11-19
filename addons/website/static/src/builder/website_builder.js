@@ -153,15 +153,25 @@ export class WebsiteBuilder extends Component {
         return true;
     }
 
-    async save() {
-        this.editor.shared.operation.next(this._save.bind(this), { withLoadingEffect: false });
+    /**
+     * Saves the website builder changes and closes the builder.
+     *
+     * @param {Object} [options]
+     * @param {boolean} [options.reloadIframe=true] - If `true`, the iframe will
+     *   be reloaded after the save operation; if `false`, the iframe remains as
+     *   is.
+     */
+    async save({ reloadIframe = true }) {
+        this.editor.shared.operation.next(this._save.bind(this, { reloadIframe }), {
+            withLoadingEffect: false,
+        });
     }
 
-    async _save() {
+    async _save({ reloadIframe }) {
         this.isSaving = true;
         // TODO: handle the urgent save and the fail of the save operation
         await this.editor.shared.savePlugin.save({ alwaysSkipAfterSaveHandlers: false });
-        this.props.builderProps.closeEditor();
+        this.props.builderProps.closeEditor(reloadIframe);
         this.isSaving = false;
     }
 
@@ -229,7 +239,16 @@ export class WebsiteBuilder extends Component {
         builderProps.getCustomizeTranslationTab = () => CustomizeTranslationTab;
         const installSnippetModule = builderProps.installSnippetModule;
         builderProps.installSnippetModule = (snippet) =>
-            installSnippetModule(snippet, this.save.bind(this));
+            installSnippetModule(
+                snippet,
+                this.save.bind(this, {
+                    // Prevent iframe reload as reloading the iframe hides the
+                    // website loader prematurely. Also, after installing the
+                    // module we are reloading the client anyway, so iframe
+                    // reload is unnecessary.
+                    reloadIframe: false,
+                })
+            );
         return builderProps;
     }
 }

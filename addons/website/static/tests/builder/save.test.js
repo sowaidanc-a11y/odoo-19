@@ -94,7 +94,7 @@ test("discard modified elements", async () => {
 
 test("discard without any modifications", async () => {
     patchWithCleanup(WebsiteBuilderClientAction.prototype, {
-        async reloadIframeAndCloseEditor() {
+        async closeEditor() {
             this.websiteContent.el.contentDocument.body.innerHTML = wrapExample;
         },
     });
@@ -403,7 +403,7 @@ function setupSaveAndReloadIframe() {
         return true;
     });
     patchWithCleanup(WebsiteBuilderClientAction.prototype, {
-        async reloadIframeAndCloseEditor() {
+        async closeEditor() {
             this.websiteContent.el.contentDocument.body.innerHTML =
                 resultSave.at(-1) || wrapExample;
         },
