@@ -998,6 +998,7 @@ class TestMailAPIPerformance(BaseMailPerformance):
         new_partner = self.env['res.partner'].search([('email_normalized', '=', 'only.email.1@test.example.com')])
         self.assertEqual(len(new_partner), 1)
         self.assertDictEqual(recipients[0], {
+            'display_name': 'only.email.1@test.example.com',
             'email': 'only.email.1@test.example.com',
             'name': 'only.email.1@test.example.com',
             'partner_id': new_partner.id,
@@ -1606,11 +1607,13 @@ class TestMessageToStorePerformance(BaseMailPerformance):
                                     ),
                                 },
                                 {
+                                    "display_name": "Ignasse Inbox",
                                     "email": self.user_emp_inbox.partner_id.email,
                                     "id": self.user_emp_inbox.partner_id.id,
                                     "name": "Ignasse Inbox",
                                 },
                                 {
+                                    "display_name": "Isabelle Follower Inbox",
                                     "email": self.user_follower_emp_inbox.partner_id.email,
                                     "id": self.user_follower_emp_inbox.partner_id.id,
                                     "name": "Isabelle Follower Inbox",
@@ -1721,11 +1724,13 @@ class TestMessageToStorePerformance(BaseMailPerformance):
                                     ),
                                 },
                                 {
+                                    "display_name": "Ignasse Inbox",
                                     "email": self.user_emp_inbox.partner_id.email,
                                     "id": self.user_emp_inbox.partner_id.id,
                                     "name": "Ignasse Inbox",
                                 },
                                 {
+                                    "display_name": "Isabelle Follower Inbox",
                                     "email": self.user_follower_emp_inbox.partner_id.email,
                                     "id": self.user_follower_emp_inbox.partner_id.id,
                                     "name": "Isabelle Follower Inbox",

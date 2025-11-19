@@ -101,16 +101,19 @@ class TestCalendarMail(CalendarMailCommon):
         self.assertListEqual(suggested, [
             {
                 'create_values': {},
+                'display_name': self.customers[0].display_name,
                 'email': self.customers[0].email_normalized,
                 'name': self.customers[0].name,
                 'partner_id': self.customers[0].id,
             }, {  # wrong email suggested, can be corrected ?
                 'create_values': {},
+                'display_name': self.customers[1].display_name,
                 'email': self.customers[1].email_normalized,
                 'name': self.customers[1].name,
                 'partner_id': self.customers[1].id,
             }, {
                 'create_values': {},
+                'display_name': self.user_employee_2.partner_id.display_name,
                 'email': self.user_employee_2.partner_id.email_normalized,
                 'name': self.user_employee_2.partner_id.name,
                 'partner_id': self.user_employee_2.partner_id.id,
