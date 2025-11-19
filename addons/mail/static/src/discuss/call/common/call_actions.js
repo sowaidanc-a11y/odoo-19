@@ -174,6 +174,22 @@ registerCallAction("auto-focus", {
     sequence: 50,
     sequenceGroup: 200,
 });
+registerCallAction("record-call", {
+    condition: ({ channel, store }) => channel?.eq(store.rtc?.channel),
+    name: ({ store }) => (store.rtc.isRecording ? _t("Stop recording") : _t("Start recording")),
+    disabledCondition: ({ store }) => !store.rtc?.canRecord,
+    isActive: ({ store }) => store.rtc?.isRecording,
+    icon: ({ action }) => (action.isActive ? "fa fa-dot-circle-o" : "fa fa-circle text-danger"),
+    onSelected: ({ store }) => {
+        if (store.rtc.isRecording) {
+            store.rtc.stopRecording();
+        } else {
+            store.rtc.startRecording();
+        }
+    },
+    sequence: 50,
+    sequenceGroup: 200,
+});
 registerCallAction("fullscreen", {
     btnClass: ({ owner, channel }) =>
         attClassObjectToString({

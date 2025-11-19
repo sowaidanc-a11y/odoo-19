@@ -480,6 +480,7 @@ class DiscussChannelMember(models.Model):
             response = requests.get(
                 sfu_server_url + "/v1/channel",
                 headers={"Authorization": "jwt " + json_web_token},
+                params={"recordingAddress": "{root_url}/discuss/recording/{channel_id}/{token}"},  # TODO add a real destination or change the API, shoundnt be provided if no cloud storage
                 timeout=3,
             )
             response.raise_for_status()
@@ -502,9 +503,11 @@ class DiscussChannelMember(models.Model):
             return None
         if not key:
             key = self.env["ir.config_parameter"].sudo().get_str("mail.sfu_local_key")
+        is_partner = bool(rtc_session.partner_id)
         claims = {
             "session_id": rtc_session.id,
             "ice_servers": ice_servers,
+            "permissions": {"recording": is_partner, "transcription": is_partner}
         }
         json_web_token = jwt.sign(claims, key=key, ttl=60 * 60 * 8, algorithm=jwt.Algorithm.HS256)  # 8 hours
         return {"url": sfu_server_url, "channelUUID": sfu_channel_uuid, "jsonWebToken": json_web_token}

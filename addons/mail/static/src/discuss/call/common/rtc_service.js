@@ -307,6 +307,9 @@ export class Rtc extends Record {
     fallbackMode = false;
     isPipMode = false;
     isFullscreen = false;
+    canRecord = false;
+    isRecording = false;
+    isTranscribing = false;
     /** @type {RtcLog} */
     logs = {};
     notifications = reactive(new Map());
@@ -857,6 +860,22 @@ export class Rtc extends Record {
         this.soundEffectsService.play("earphone-on");
     }
 
+    async startRecording() {
+        this.isRecording = Boolean(await this.sfuClient?.startRecording());
+    }
+
+    async stopRecording() {
+        this.isRecording = Boolean(await this.sfuClient?.stopRecording());
+    }
+
+    async startTranscribing() {
+        // TODO sfuClient code start/stop transcription
+    }
+
+    async stopTranscribing() {
+        return true;
+    }
+
     /** @param {"microphone" | "camera"} media */
     showMediaPermissionDialog(media) {
         this.closeCallPermissionDialog = this.dialog.add(
@@ -1291,6 +1310,10 @@ export class Rtc extends Record {
             case "info_change":
                 this.updateSessionInfo(payload);
                 return;
+            case "channel_info_change":
+                this.isRecording = Boolean(payload.isRecording);
+                this.isTranscribing = Boolean(payload.isTranscribing);
+                return;
             case "track":
                 {
                     const { sessionId, type, track, active, sequence } = payload;
@@ -1360,12 +1383,16 @@ export class Rtc extends Record {
                 this.sfuClient.updateUpload("audio", this.audioTrack);
                 this.sfuClient.updateUpload("camera", this.cameraTrack);
                 this.sfuClient.updateUpload("screen", this.screenTrack);
+                this.canRecord = this.sfuClient.availableFeatures.recording;
+                this.isRecording = this.sfuClient.isRecording;
+                this.isTranscribing = this.sfuClient.isTranscribing;
                 return;
             case this.SFU_CLIENT_STATE.CLOSED:
                 {
                     if (!this.localChannel) {
                         return;
                     }
+                    this.canRecord = false;
                     let text;
                     if (cause === "full") {
                         text = _t("Channel full");
@@ -1712,6 +1739,9 @@ export class Rtc extends Record {
         browser.clearTimeout(this.sfuTimeout);
         this.sfuClient = undefined;
         this.network = undefined;
+        this.canRecord = false;
+        this.isRecording = false;
+        this.isTranscribing = false;
         this.audioContext?.close();
         this.audioContext = undefined;
         this._p2pRecoveryCount = 0;
