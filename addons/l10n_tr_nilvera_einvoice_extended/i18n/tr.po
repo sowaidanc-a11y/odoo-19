@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server saas~18.4+e\n"
+"Project-Id-Version: Odoo Server 19.1a1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-10 06:42+0000\n"
-"PO-Revision-Date: 2025-10-10 06:42+0000\n"
+"POT-Creation-Date: 2025-11-07 13:00+0000\n"
+"PO-Revision-Date: 2025-11-07 13:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -57,8 +57,8 @@ msgid ""
 "<span class=\"fw-bold\">Warning:</span> Changing the Export Alias will cause"
 " issues for export invoice scenario."
 msgstr ""
-"<span class=\"fw-bold\">Uyarı:</span> İhracat Takma Adını değiştirmek, ihracat"
-"faturası senaryosu için sorunlara neden olabilir"
+"<span class=\"fw-bold\">Uyarı:</span> İhracat Takma Adını değiştirmek, "
+"ihracatfaturası senaryosu için sorunlara neden olabilir"
 
 #. module: l10n_tr_nilvera_einvoice_extended
 #: model_terms:ir.ui.view,arch_db:l10n_tr_nilvera_einvoice_extended.account_move_form_view_l10n_tr_nilvera_extended
@@ -147,7 +147,7 @@ msgstr "Ticari Reklam Hizmetleri"
 
 #. module: l10n_tr_nilvera_einvoice_extended
 #: model:ir.model,name:l10n_tr_nilvera_einvoice_extended.model_res_company
-msgid "Companies"
+msgid "Company"
 msgstr "Şirketler"
 
 #. module: l10n_tr_nilvera_einvoice_extended
@@ -624,6 +624,12 @@ msgstr "Aşağıdaki TR Şirket(ler) Vergi Dairesi Alanı eksik."
 #: code:addons/l10n_tr_nilvera_einvoice_extended/models/account_move_send.py:0
 msgid "The Tax Office is not set on the following TR Partner(s)."
 msgstr "Aşağıdaki TR Ortak(lar) Vergi Dairesi Alanı eksik."
+
+#. module: l10n_tr_nilvera_einvoice_extended
+#. odoo-python
+#: code:addons/l10n_tr_nilvera_einvoice_extended/models/res_partner.py:0
+msgid "The Turkish Tax Office field must be filled"
+msgstr "Vergi dairesi alanı doldurulmalı"
 
 #. module: l10n_tr_nilvera_einvoice_extended
 #: model:ir.model.fields,help:l10n_tr_nilvera_einvoice_extended.field_account_bank_statement_line__l10n_tr_exemption_code_id
