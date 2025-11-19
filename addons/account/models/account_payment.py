@@ -983,7 +983,7 @@ class AccountPayment(models.Model):
         ''' draft -> posted '''
         # Do not allow to post if the account is required but not trusted
         for payment in self:
-            if payment.require_partner_bank_account and not payment.partner_bank_id.allow_out_payment:
+            if payment.require_partner_bank_account and not payment.partner_bank_id.allow_out_payment and not payment.move_id.expense_sheet_id:
                 raise UserError(_('To record payments with %s, the recipient bank account must be manually validated. You should go on the partner bank account in order to validate it.', payment.partner_id.display_name))
 
         self.move_id._post(soft=False)

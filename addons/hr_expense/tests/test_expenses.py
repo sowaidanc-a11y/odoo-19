@@ -1297,3 +1297,40 @@ class TestExpenses(TestExpenseCommon):
             expense_sheet.employee_journal_id,
             "The journal_id should be set back to the employee journal when using the 'Own Account' payment method",
         )
+
+    def test_company_expense_sepa_ct_trust_bypass(self):
+        """
+        Ensure company-paid expenses using SEPA CT post without requiring a trusted recipient bank account.
+        This validates the bypass in account.payment.action_post for expense-originated payments.
+        """
+        bank_journal = self.company_data['default_journal_bank']
+        bank = self.env['res.bank'].create({
+            'name': 'BNP Paribas',
+            'bic': 'GEBABEBB',
+        })
+        bank_journal.write({
+            'bank_id': bank.id,
+            'bank_acc_number': 'BE48363523682327',
+            'currency_id': self.env.ref('base.EUR').id,
+        })
+        sepa_ct_line = bank_journal.outbound_payment_method_line_ids.filtered(lambda l: l.code == 'sepa_ct')
+        if not sepa_ct_line:
+            self.skipTest("SEPA Credit Transfer method not available on the bank journal.")
+
+        sheet = self.env['hr.expense.sheet'].create({
+            'name': 'Company SEPA Expense',
+            'employee_id': self.expense_employee.id,
+            'payment_method_line_id': sepa_ct_line.id,
+            'expense_line_ids': [Command.create({
+                'name': 'Hotel',
+                'employee_id': self.expense_employee.id,
+                'product_id': self.product_c.id,
+                'payment_mode': 'company_account',
+                'total_amount': 100.00,
+            })],
+        })
+
+        sheet.action_submit_sheet()
+        sheet.action_approve_expense_sheets()
+        # Should not raise trust validation error despite missing recipient partner bank
+        sheet.action_sheet_move_create()
