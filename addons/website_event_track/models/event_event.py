@@ -10,10 +10,10 @@ class EventEvent(models.Model):
     track_ids = fields.One2many('event.track', 'event_id', 'Tracks')
     track_count = fields.Integer('Track Count', compute='_compute_track_count')
     website_track = fields.Boolean(
-        'Tracks on Website', compute='_compute_website_track',
+        'Tracks Agenda', compute='_compute_website_track',
         readonly=False, store=True)
     website_track_proposal = fields.Boolean(
-        'Proposals on Website', compute='_compute_website_track_proposal',
+        'Tracks Proposals', compute='_compute_website_track_proposal',
         readonly=False, store=True)
     track_menu_ids = fields.One2many('website.event.menu', 'event_id', string='Event Tracks Menus', domain=[('menu_type', '=', 'track')])
     track_proposal_menu_ids = fields.One2many('website.event.menu', 'event_id', string='Event Proposals Menus', domain=[('menu_type', '=', 'track_proposal')])

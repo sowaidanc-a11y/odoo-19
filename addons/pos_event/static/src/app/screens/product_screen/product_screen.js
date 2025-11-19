@@ -41,7 +41,9 @@ patch(ProductScreen.prototype, {
         let slotResult = {};
         let slotSelected;
         let slotTicketAvailabilities = {};
-        if (event.is_multi_slots) {
+        console.log("pass before has slots in ProductScreen");
+        if (event.has_slots) {
+            console.log("pass after has slots in ProductScreen");
             // Updating data in case of event change
             await this.pos.data.read(
                 "event.event",

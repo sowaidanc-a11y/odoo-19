@@ -60,3 +60,23 @@ class EventType(models.Model):
         for template in self:
             if not template.has_seats_limitation:
                 template.seats_max = 0
+
+    def action_create_event(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'event.event',
+            'view_mode': 'form',
+            'context': {
+                'default_name': self.name,
+                'default_note': self.note,
+                'default_event_type_ticket_ids': self.event_type_ticket_ids.ids,
+                'default_tag_ids': self.tag_ids.ids,
+                'default_seats_limited': self.has_seats_limitation,
+                'default_seats_max': self.seats_max,
+                'default_default_timezone': self.default_timezone,
+                'default_event_type_mail_ids': self.event_type_mail_ids.ids,
+                'default_ticket_instructions': self.ticket_instructions,
+                'default_question_ids': self.question_ids.ids,
+            },
+        }
