@@ -13,6 +13,7 @@
             formatSelection="props.formatSelection"
             formatDropdownLabel="props.formatDropdownLabel"
             formatDropdownHeading="props.formatDropdownHeading"
+            fullRowDropdown="props.fullRowDropdown"
         />
     </BuilderComponent>
 </t>

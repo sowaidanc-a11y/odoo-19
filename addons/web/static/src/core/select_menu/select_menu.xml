@@ -38,6 +38,7 @@
                 onStateChanged.bind="onStateChanged"
                 navigationOptions="navigationOptions"
                 state="dropdownState"
+                targetSelector="this.props.targetSelector"
                 >
                 <t t-if="displayInputInToggler">
                     <t t-set="inputClass" t-value="'o_select_menu_toggler ' + (!displayInputInDropdown ? 'o_select_menu_input ' : '') + props.togglerClass"/>

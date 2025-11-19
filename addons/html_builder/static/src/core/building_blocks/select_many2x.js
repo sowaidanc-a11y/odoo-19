@@ -43,6 +43,7 @@ export class SelectMany2X extends Component {
         nullText: { type: String, optional: true },
         formatHeading: { type: Function, optional: true },
         formatLabel: { type: Function, optional: true },
+        fullRowDropdown: { type: Boolean, optional: true },
     };
     static defaultProps = {
         fields: [],
@@ -55,6 +56,9 @@ export class SelectMany2X extends Component {
     static components = { SelectMenu, SelectMany2XCreate };
 
     setup() {
+        if (this.props.fullRowDropdown) {
+            this.targetSelector = ".hb-row";
+        }
         this.orm = useService("orm");
         this.cachedModel = useCachedModel();
         this.state = useState({

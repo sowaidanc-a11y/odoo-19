@@ -16,6 +16,7 @@
         class="'o-hb-selectMany2X-wrapper min-w-0'"
         menuClass="'o-hb-select-dropdown o-hb-selectMany2X-dropdown'"
         togglerClass="'o-hb-selectMany2X-toggle btn-secondary'"
+        targetSelector="targetSelector"
     >
         <t t-out="props.message"/>
         <t t-set-slot="bottomArea" t-slot-scope="select">

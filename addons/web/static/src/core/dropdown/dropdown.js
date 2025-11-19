@@ -21,19 +21,22 @@ import { effect } from "@web/core/utils/reactive";
 import { utils } from "@web/core/ui/ui_service";
 import { hasTouch } from "@web/core/browser/feature_detection";
 
-function getFirstElementOfNode(node) {
+function getFirstElementOfNode(node, targetSelector) {
     if (!node) {
         return null;
     }
     if (node.el) {
-        return node.el.nodeType === Node.ELEMENT_NODE ? node.el : null;
+        if (node.el.nodeType != Node.ELEMENT_NODE) {
+            return null;
+        }
+        return targetSelector ? node.el.closest(targetSelector) : node.el;
     }
     if (node.bdom || node.child) {
-        return getFirstElementOfNode(node.bdom || node.child);
+        return getFirstElementOfNode(node.bdom || node.child, targetSelector);
     }
     if (node.children) {
         for (const child of node.children) {
-            const el = getFirstElementOfNode(child);
+            const el = getFirstElementOfNode(child, targetSelector);
             if (el) {
                 return el;
             }
@@ -109,6 +112,12 @@ export class Dropdown extends Component {
          */
         navigationOptions: { type: Object, optional: true },
         bottomSheet: { type: Boolean, optional: true },
+
+        /**
+         * When set, allows to specify a parent node to use as a target.
+         * Used e.g. to have the dropdown spawn the whole row in website editor.
+         */
+        targetSelector: { type: String, optional: true },
     };
     static defaultProps = {
         disabled: false,
@@ -210,7 +219,7 @@ export class Dropdown extends Component {
 
     /** @type {HTMLElement|null} */
     get target() {
-        const target = getFirstElementOfNode(this.__owl__.bdom);
+        const target = getFirstElementOfNode(this.__owl__.bdom, this.props.targetSelector);
         if (!target) {
             throw new Error(
                 "Could not find a valid dropdown toggler, prefer a single html element and put any dynamic content inside of it."
