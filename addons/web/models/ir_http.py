@@ -43,7 +43,7 @@ class IrHttp(models.AbstractModel):
             cookies['cids'] = '-'.join(cids.split(','))
 
     @classmethod
-    def _handle_debug(cls):
+    def _handle_debug_and_translate(cls):
         debug = request.httprequest.args.get('debug')
         if debug is not None:
             request.session.debug = ','.join(
@@ -52,11 +52,14 @@ class IrHttp(models.AbstractModel):
                 else ''
                 for mode in (debug or '').split(',')
             )
+        translate = request.httprequest.args.get('translate')
+        if translate is not None:
+            request.session.translate = translate if str2bool(translate, translate) else ''
 
     @classmethod
     def _pre_dispatch(cls, rule, args):
         super()._pre_dispatch(rule, args)
-        cls._handle_debug()
+        cls._handle_debug_and_translate()
 
     @classmethod
     def _post_logout(cls):
@@ -67,6 +70,7 @@ class IrHttp(models.AbstractModel):
         return {
             'color_scheme': self.color_scheme(),
             'session_info': self.session_info(),
+            'translate': request.session.translate,
         }
 
     def color_scheme(self):

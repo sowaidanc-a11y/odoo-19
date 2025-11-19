@@ -239,6 +239,7 @@ def get_default_session():
         'create_time': time.time(),
         'db': None,
         'debug': '',
+        'translate': '',
         'login': None,
         'uid': None,
         'session_token': None,
@@ -1023,6 +1024,14 @@ class Session(collections.abc.MutableMapping):
     def session_token(self, session_token):
         self['session_token'] = session_token
 
+    @property
+    def translate(self):
+        return self.get('translate')
+
+    @translate.setter
+    def translate(self, translate):
+        self['translate'] = translate
+
     #
     # Session methods
     #
@@ -1090,8 +1099,9 @@ class Session(collections.abc.MutableMapping):
     def logout(self, keep_db=False):
         db = self.db if keep_db else get_default_session()['db']  # None
         debug = self.debug
+        translate = self.translate
         self.clear()
-        self.update(get_default_session(), db=db, debug=debug)
+        self.update(get_default_session(), db=db, debug=debug, translate=translate)
         self.context['lang'] = request.default_lang() if request else DEFAULT_LANG
         self.should_rotate = True
 

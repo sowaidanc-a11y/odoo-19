@@ -341,7 +341,7 @@ class IrHttp(models.AbstractModel):
 
         # minimal setup to serve frontend pages
         cls._frontend_pre_dispatch()
-        cls._handle_debug()
+        cls._handle_debug_and_translate()
 
         website_page = cls._serve_page()
         if website_page:

@@ -401,6 +401,69 @@ xml_translate.term_adapter = xml_term_adapter
 FIELD_TRANSLATE['html_translate'] = html_translate
 FIELD_TRANSLATE['xml_translate'] = xml_translate
 
+class ContextualizedString(str):
+    _context: str
+    _text: str
+
+    def __new__(cls, text, context):
+        return super().__new__(cls, text)
+
+    def __init__(self, text: str, context: str):
+        if isinstance(text, ContextualizedString):
+            self._text = text._text
+            if not context:
+                context = text._context
+        else:
+            self._text = text
+        self._context = context
+        _logger.log(logging.WARNING, f"ContextualizedString={str(self)}")
+
+    def __str__(self):
+        return self._context + ":" + self._text
+
+    def __add__(self, other):
+        str_other = other._text if isinstance(other, ContextualizedString) else str(other)
+        return ContextualizedString(self._text + str_other, self._context)
+
+    def __radd__(self, other):
+        if isinstance(other, ContextualizedString):
+            str_context = other._context
+            str_other = other._text
+        else:
+            str_context = self._context
+            str_other = str(other)
+        return ContextualizedString(str_other, self._text, str_context)
+
+    def __eq__(self, other):
+        return self._text.__eq__(other)
+
+    def __hash__(self):
+        raise self._text.__hash__()
+
+    def __lt__(self, other):
+        raise self._text.__lt__(other)
+
+    def __getitem__(self, key):
+        return self._text.__getitem__(key)
+
+    def __mod__(self, other):
+        return self._text.__mod__(other)
+
+    def __rmod__(self, other):
+        return self._text.__rmod__(other)
+
+    def __contains__(self, key):
+        return self._text.__contains__(key)
+
+    def __getattr__(self, name):
+        return self._text.__getattr__(name)
+
+    def __len__(self):
+        return self._text.__len__()
+
+    def __iter__(self):
+        return self._text.__iter__()
+
 
 def get_translation(module: str, lang: str, source: str, args: tuple | dict) -> str:
     """Translate and format using a module, language, source text and args."""
@@ -413,7 +476,7 @@ def get_translation(module: str, lang: str, source: str, args: tuple | dict) -> 
         translation = code_translations.get_python_translations(module, lang).get(source, source)
     # skip formatting if we have no args
     if not args:
-        return translation
+        return ContextualizedString(translation, module)
     # we need to check the args for markup values and for lazy translations
     args_is_dict = isinstance(args, dict)
     if any(isinstance(a, Markup) for a in (args.values() if args_is_dict else args)):
@@ -433,13 +496,13 @@ def get_translation(module: str, lang: str, source: str, args: tuple | dict) -> 
             args = tuple(process_translation_arg(v) for v in args)
     # format
     try:
-        return translation % args
+        return ContextualizedString(translation % args, module)
     except (TypeError, ValueError, KeyError):
         bad = translation
         # fallback: apply to source before logging exception (in case source fails)
         translation = source % args
         _logger.exception('Bad translation %r for string %r', bad, source)
-    return translation
+    return ContextualizedString(translation, module)
 
 
 def get_translated_module(arg: str | int | typing.Any) -> str:  # frame not represented as hint
