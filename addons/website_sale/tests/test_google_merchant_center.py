@@ -321,13 +321,11 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
     def _setup_6l_water_pack(self):
         self.env.user.group_ids |= self.env.ref('uom.group_uom')
         uom_litre = self.env.ref('uom.product_uom_pack_6')
-        base_unit_litre = self.env['website.base.unit'].create({'name': 'L'})
         six_pack = self.env['product.product'].create([{
             'name': 'Water Pack 6L',
             'list_price': 12.0,
             'uom_id': uom_litre.id,
             'base_unit_count': 6.0,
-            'base_unit_id': base_unit_litre.id,
             'is_published': True,
         }])
         self.products |= six_pack
@@ -346,7 +344,6 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
 
     def test_gmc_items_dont_send_unsupported_unit(self):
         six_pack = self._setup_6l_water_pack()
-        six_pack.base_unit_id = False  # remove `L` alias -> falls back to `Pack of 6`
 
         self.update_items()
 

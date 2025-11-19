@@ -565,6 +565,9 @@ export class ProductPage extends Interaction {
             }
         }
 
+        this._handlePackagingInfo(parent, combination);
+
+        // handle GMC tracking
         if ('product_tracking_info' in combination) {
             const product = document.querySelector('#product_detail');
             // Trigger an event to track variant changes in Google Analytics.
@@ -631,6 +634,21 @@ export class ProductPage extends Interaction {
         productIdInput.dispatchEvent(new Event('change', { bubbles: true }));
 
         this.handleCustomValues(ev.target);
+    }
+
+    /**
+     * Update the packaging prices.
+     * @private
+     * @param {Element} parent
+     * @param {Object} combination
+     * */
+    _handlePackagingInfo(parent, combination) {
+        Object.entries(combination.packaging_prices).forEach(([uomId, price]) => {
+            const el = parent.querySelector(`input.o_packaging_input#uom-${uomId}`);
+            if (!el) return;
+
+            el.dataset.packagingPrice = this._priceToStr(price, combination.currency_precision);
+        });
     }
 
     /**

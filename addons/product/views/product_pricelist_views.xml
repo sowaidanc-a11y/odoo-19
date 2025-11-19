@@ -77,6 +77,7 @@
                                     <field name="name" string="Apply on"/>
                                     <field name="price" string="Price"/>
                                     <field name="min_quantity"/>
+                                    <field name="uom_ids" widget="many2many_tags" colspan="4"/>
                                     <field name="date_start"/>
                                     <field name="date_end"/>
                                     <field name="base" column_invisible="True"/>

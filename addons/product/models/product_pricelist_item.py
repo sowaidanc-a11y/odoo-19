@@ -69,6 +69,7 @@ class ProductPricelistItem(models.Model):
         required=True,
         help="Pricelist Item applicable on selected option")
 
+    # ==================== product related fields ===================== #
     categ_id = fields.Many2one(
         comodel_name='product.category',
         string="Category",
@@ -87,7 +88,14 @@ class ProductPricelistItem(models.Model):
         help="Specify a product if this rule only applies to one product. Keep empty otherwise.")
     product_uom_name = fields.Char(related='product_tmpl_id.uom_name')
     product_variant_count = fields.Integer(related='product_tmpl_id.product_variant_count')
+    uom_ids = fields.Many2many(
+        'uom.uom',
+        string="Packagings",
+        domain="[('id', 'in', allowed_uom_ids)]",
+    )
+    allowed_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_uom_ids')
 
+    # ==================== price related fields ===================== #
     base = fields.Selection(
         selection=[
             ('list_price', 'Sales Price'),
@@ -303,6 +311,11 @@ class ProductPricelistItem(models.Model):
             return _("markup"), self._get_integer(item.price_markup)
         return _("discount"), self._get_integer(item.price_discount)
 
+    @api.depends('product_tmpl_id', 'product_tmpl_id.uom_id', 'product_tmpl_id.uom_ids')
+    def _compute_allowed_uom_ids(self):
+        for item in self:
+            item.allowed_uom_ids = item.product_tmpl_id.uom_id | item.product_tmpl_id.uom_ids
+
     #=== CONSTRAINT METHODS ===#
 
     @api.constrains('base_pricelist_id', 'base')
@@ -500,13 +513,14 @@ class ProductPricelistItem(models.Model):
 
     #=== BUSINESS METHODS ===#
 
-    def _is_applicable_for(self, product, qty_in_product_uom):
+    def _is_applicable_for(self, product, quantity, uom=None):
         """Check whether the current rule is valid for the given product & qty.
 
         Note: self.ensure_one()
 
         :param product: product record (product.product/product.template)
-        :param float qty_in_product_uom: quantity, expressed in product UoM
+        :param float quantity: quantity of products requested (in given uom)
+        :param uom: Selected unit of measure (uom.uom record)
         :returns: Whether rules is valid or not
         :rtype: bool
         """
@@ -515,7 +529,18 @@ class ProductPricelistItem(models.Model):
         res = True
 
         is_product_template = product._name == 'product.template'
-        if self.min_quantity and qty_in_product_uom < self.min_quantity:
+        effective_uom = uom or product.uom_id
+
+        if not self.uom_ids and uom != product.uom_id:  # no packaging specified then convert quantity to base uom
+            effective_quantity = effective_uom._compute_quantity(quantity, product.uom_id)
+        else:
+            effective_quantity = quantity
+
+        if (
+            self.min_quantity and effective_quantity < self.min_quantity
+        ) or (
+                self.uom_ids and effective_uom not in self.uom_ids
+        ):
             res = False
 
         elif self.applied_on == "2_product_category":

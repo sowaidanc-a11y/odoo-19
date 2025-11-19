@@ -20,28 +20,6 @@ class ProductProduct(models.Model):
         inverse_name='product_variant_id',
     )
 
-    base_unit_count = fields.Float(
-        string="Base Unit Count",
-        help="Display base unit price on your eCommerce pages. Set to 0 to hide it for this"
-             " product.",
-        required=True,
-        default=1,
-    )
-    base_unit_id = fields.Many2one(
-        string="Custom Unit of Measure",
-        help="Define a custom unit to display in the price per unit of measure field.",
-        comodel_name='website.base.unit',
-    )
-    base_unit_price = fields.Monetary(
-        string="Price Per Unit",
-        compute='_compute_base_unit_price',
-    )
-    base_unit_name = fields.Char(
-        help="Displays the custom unit for the products if defined or the selected unit of measure"
-            " otherwise.",
-        compute='_compute_base_unit_name',
-    )
-
     website_url = fields.Char(
         string="Website URL",
         help="The full URL to access the document through the website.",
@@ -62,10 +40,10 @@ class ProductProduct(models.Model):
             else:
                 product.base_unit_price = product._get_base_unit_price(product.lst_price)
 
-    @api.depends('uom_name', 'base_unit_id')
+    @api.depends('uom_name')
     def _compute_base_unit_name(self):
         for product in self:
-            product.base_unit_name = product.base_unit_id.name or product.uom_name
+            product.base_unit_name = product.product_tmpl_id.base_uom_id.name or product.uom_name
 
     @api.depends_context('lang')
     @api.depends('product_tmpl_id.website_url', 'product_template_attribute_value_ids')

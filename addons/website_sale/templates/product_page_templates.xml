@@ -126,14 +126,18 @@
                                         class="o_wsale_product_details_content_section o_wsale_product_details_content_section_price mb-4"
                                     >
                                         <t t-call="website_sale.product_price"/>
-                                        <small t-if="combination_info.get('base_unit_price')"
-                                            class="ms-1 text-muted o_base_unit_price_wrapper d-none">
-                                            <t t-call="website_sale.base_unit_price">
-                                                <t
-                                                    t-set="base_unit_price"
-                                                    t-value="combination_info['base_unit_price']"
-                                                />
-                                            </t>
+                                        <small
+                                            t-if="combination_info.get('base_unit_price')"
+                                            class="ms-1 text-muted o_base_unit_price_wrapper d-block d-none"
+                                        >
+                                            (
+                                                <t t-call="website_sale.base_unit_price">
+                                                    <t
+                                                        t-set="base_unit_price"
+                                                        t-value="combination_info['base_unit_price']"
+                                                    />
+                                                </t>
+                                            )
                                         </small>
                                     </div>
 
@@ -503,15 +507,20 @@
                     <t t-set="product_uoms" t-value="product._get_available_uoms()"/>
                     <t t-foreach="product_uoms" t-as="uom">
                         <t t-set="is_main_uom" t-value="uom.id == product.uom_id.id"/>
-                        <li t-attf-class="o_variant_pills border btn m-0 cursor-pointer #{'active border-primary text-primary-emphasis bg-primary-subtle' if is_main_uom else ''}">
+                        <li
+                            t-attf-class="o_variant_pills border btn m-0 cursor-pointer #{'active border-primary text-primary-emphasis bg-primary-subtle' if is_main_uom else ''}"
+                            style="height: 60px;"
+                        >
                             <input
-                                class="position-absolute opacity-0 cursor-pointer"
+                                class="position-absolute opacity-0 cursor-pointer o_packaging_input"
                                 type="radio"
                                 t-att-checked="is_main_uom"
                                 name="uom_id"
                                 t-att-value="uom.id"
                                 t-attf-id="uom-{{uom.id}}"
-                                t-att-autocomplete="off"/>
+                                t-att-autocomplete="off"
+                                t-att-data-packaging-price="combination_info['packaging_prices'][uom.id]"
+                            />
                             <label class="radio_input_value cursor-pointer" t-attf-for="uom-{{uom.id}}">
                                 <span t-field="uom.name"/>
                             </label>

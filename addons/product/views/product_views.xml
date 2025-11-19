@@ -179,6 +179,7 @@
                                     <field name="name" string="Applied On" column_invisible="parent.product_variant_count &lt; 2"/>
                                     <field name="price"/>
                                     <field name="min_quantity"/>
+                                    <field name="uom_ids" widget="many2many_tags"/>
                                     <field name="date_start" optional="hide"/>
                                     <field name="date_end" optional="hide"/>
                                     <field name="company_id" groups="base.group_multi_company" optional="hide"/>

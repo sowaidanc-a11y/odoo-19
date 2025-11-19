@@ -99,6 +99,7 @@
                     required="1"
                 />
                 <field name="min_quantity" colspan="4"/>
+                <field name="uom_ids" widget="many2many_tags"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="date_start" optional="show"/>
                 <field name="date_end" optional="show"/>
@@ -137,6 +138,14 @@
                                 options="{'no_create': 1}"
                                 invisible="product_variant_count &lt; 2"
                                 placeholder="All variants"/>
+                            <field
+                                name="uom_ids"
+                                groups="uom.group_uom"
+                                invisible="display_applied_on != '1_product'"
+                                widget="many2many_uom_tags"
+                                context="{'product_id': product_id}"
+                                options="{'no_create_edit': 1, 'no_create': 1}"
+                            />
                             <field name="compute_price"
                                 string="Price Type"
                                 widget="radio"
@@ -162,12 +171,15 @@
                                 </t>
                             </div>
                         </group>
+                        <!-- NOTE: xpath in sale must be updated along with this -->
                         <group name="pricelist_rule_limits">
                             <field name="min_quantity" string="Min Qty"/>
-                            <field name="date_start"
+                            <field
+                                name="date_start"
                                 string="Validity Period"
                                 widget="daterange"
-                                options="{'end_date_field': 'date_end'}"/>
+                                options="{'end_date_field': 'date_end'}"
+                            />
                             <field name="date_end" invisible="1"/>
                         </group>
                     </group>

@@ -131,19 +131,13 @@ class ProductTemplate(models.Model):
     base_unit_count = fields.Float(
         string="Base Unit Count",
         help="Display base unit price on your eCommerce pages. Set to 0 to hide it for this product.",
-        compute='_compute_base_unit_count',
-        inverse='_set_base_unit_count',
-        store=True,
         required=True,
         default=0,
     )
-    base_unit_id = fields.Many2one(
+    base_uom_id = fields.Many2one(
         string="Custom Unit of Measure",
         help="Define a custom unit to display in the price per unit of measure field.",
-        comodel_name='website.base.unit',
-        compute='_compute_base_unit_id',
-        inverse='_set_base_unit_id',
-        store=True,
+        comodel_name='uom.uom',
     )
     base_unit_price = fields.Monetary(string="Price Per Unit", compute="_compute_base_unit_price")
     base_unit_name = fields.Char(
@@ -206,28 +200,6 @@ class ProductTemplate(models.Model):
         """Set `publish_date` to the moment of (re-)publishing."""
         self.filtered('is_published').publish_date = fields.Datetime.now()
 
-    @api.depends('product_variant_ids', 'product_variant_ids.base_unit_count')
-    def _compute_base_unit_count(self):
-        self.base_unit_count = 0
-        for template in self.filtered(lambda template: len(template.product_variant_ids) == 1):
-            template.base_unit_count = template.product_variant_ids.base_unit_count
-
-    def _set_base_unit_count(self):
-        for template in self:
-            if len(template.product_variant_ids) == 1:
-                template.product_variant_ids.base_unit_count = template.base_unit_count
-
-    @api.depends('product_variant_ids', 'product_variant_ids.base_unit_count')
-    def _compute_base_unit_id(self):
-        self.base_unit_id = self.env['website.base.unit']
-        for template in self.filtered(lambda template: len(template.product_variant_ids) == 1):
-            template.base_unit_id = template.product_variant_ids.base_unit_id
-
-    def _set_base_unit_id(self):
-        for template in self:
-            if len(template.product_variant_ids) == 1:
-                template.product_variant_ids.base_unit_id = template.base_unit_id
-
     def _get_base_unit_price(self, price):
         self.ensure_one()
         return self.base_unit_count and price / self.base_unit_count
@@ -237,10 +209,10 @@ class ProductTemplate(models.Model):
         for template in self:
             template.base_unit_price = template._get_base_unit_price(template.list_price)
 
-    @api.depends('uom_name', 'base_unit_id.name')
+    @api.depends('uom_name', 'base_uom_id.name')
     def _compute_base_unit_name(self):
         for template in self:
-            template.base_unit_name = template.base_unit_id.name or template.uom_name
+            template.base_unit_name = template.base_uom_id.name or template.uom_name
 
     def _compute_website_url(self):
         super()._compute_website_url()
@@ -670,6 +642,21 @@ class ProductTemplate(models.Model):
             # If price is zero and prevent_zero_price_sale is enabled we don't want to send any
             # price information regarding the product
             combination_info['compare_list_price'] = 0
+
+        # for packaging pricings
+        combination_info['packaging_prices'] = {}
+        for product_uom in set(product_or_template.uom_ids + product_or_template.uom_id):
+            uom_price = pricelist._get_product_price(  # unit price in packaging UOM
+                product=product_or_template,
+                quantity=quantity,
+                uom=product_uom,
+            )
+            base_uom_price = product_uom._compute_price(  # convert packaging prices to base UOM
+                price=uom_price,
+                to_unit=product_or_template.uom_id,
+            )
+
+            combination_info['packaging_prices'][product_uom.id] = base_uom_price
 
         return combination_info
 
