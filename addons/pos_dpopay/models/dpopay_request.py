@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
+import json
 import requests
 
 from json.decoder import JSONDecodeError
@@ -12,6 +13,8 @@ from requests.exceptions import (
 )
 from odoo import _
 from odoo.exceptions import UserError
+
+from .log_xml import log_xml
 
 _logger = logging.getLogger(__name__)
 
@@ -57,6 +60,11 @@ def _generate_dpopay_token(payment_method):
     response.raise_for_status()
     access_token = response_json.get('access_token')
 
+    log_xml(payment_method,
+        "API Request Successful:\nURL: %s \nMethod: %s \nResponse: %s" % (url, "GET", json.dumps(response_json)),
+        "_generate_dpopay_token",
+    )
+
     if not access_token:
         raise UserError(_('Unable to retrieve DPO Pay bearer token: check Client ID and Client Secret.'))
 
@@ -81,17 +89,33 @@ def execute_dpopay_api_request(payment_method, payload, endpoint):
 
         # Refresh Token and Retry the request if the token is expired (999912) or invalid (999913)
         if response.status_code == 401 and response.json().get('error_code') in ('999912', '999913'):
+            log_xml(payment_method,
+                "API Request Failed due to expired token:\nURL: %s \nMethod: %s\nPayload: %s \nResponse: %s" % (url, "POST", json.dumps(payload), json.dumps(response.json())),
+                "execute_dpopay_api_request",
+            )
             _logger.info('Token expired or invalid — regenerating token...')
             response = _send_request(token_expired=True)
 
         response.raise_for_status()
+        log_xml(payment_method,
+            "API Request Successful:\nURL: %s \nMethod: %s\nPayload: %s \nResponse: %s" % (url, "POST", json.dumps(payload), json.dumps(response.json())),
+            "execute_dpopay_api_request",
+        )
         return response.json()
 
     except HTTPError as error:
         _logger.warning('HTTPError: %s', error)
         error_json = error.response.json()
+        log_xml(payment_method,
+            "HTTPError Error:\nURL: %s \nMethod: %s\nPayload: %s \nResponse: %s" % (url, "POST", json.dumps(payload), json.dumps(response.json())),
+            "execute_dpopay_api_request",
+        )
         return {'errorMessage': error_json.get('errorMessage') or error_json.get('error_description') or error_json.get('resultDescription') or str(error_json)}
 
     except (ConnectionError, RequestException, Timeout, JSONDecodeError) as error:
         _logger.warning('%s: %s', error.__class__.__name__, error)
+        log_xml(payment_method,
+            "%s Error:\nURL: %s \nMethod: %s\nPayload: %s \nResponse: %s" % (error.__class__.__name__, url, "POST", json.dums(payload), str(error)),
+            "execute_dpopay_api_request",
+        )
         return {'errorMessage': str(error)}
