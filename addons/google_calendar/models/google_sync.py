@@ -83,13 +83,13 @@ class GoogleSync(models.AbstractModel):
     def create(self, vals_list):
         if any(vals.get('google_id') for vals in vals_list):
             self.env.registry.clear_cache()  # _event_ids_from_google_ids
-        if self.env.user.google_synchronization_stopped:
-            for vals in vals_list:
-                vals.update({'need_sync': False})
         records = super().create(vals_list)
         self._handle_allday_recurrences_edge_case(records, vals_list)
 
         google_service = GoogleCalendarService(self.env['google.service'])
+        for record in records:
+            if record._get_event_user().google_synchronization_stopped:
+                record.need_sync = False
         if self.env.user._get_google_sync_status() != "sync_paused":
             for record in records:
                 if record.need_sync and record.active:
