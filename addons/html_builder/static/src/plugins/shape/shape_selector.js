@@ -9,7 +9,6 @@ import { useAutofocus } from "@web/core/utils/hooks";
 export class ShapeSelector extends BaseOptionComponent {
     static template = "html_builder.shapeSelector";
     static props = {
-        onClose: Function,
         selectorTitle: String,
         shapeGroups: Object,
         shapeActionId: String,
@@ -60,5 +59,20 @@ export class ShapeSelector extends BaseOptionComponent {
                 this.state.activeGroup = groupId;
             }
         }
+    }
+
+    onClose() {
+        this.rootRef.el.parentElement
+            .querySelector(".hb-sliding-panel-header div[role='button']")
+            .click();
+    }
+
+    onFocusIn(ev) {
+        // Dispatch event to preview shape on focus
+        ev.target.dispatchEvent(new Event("pointerenter"));
+    }
+
+    onFocusOut(ev) {
+        ev.target.dispatchEvent(new Event("pointerleave"));
     }
 }

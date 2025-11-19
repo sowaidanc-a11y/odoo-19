@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="html_builder.BuilderSlidingPanel">
+    <button type="button" t-ref="openButton" class="o-hb-btn btn" t-att-class="props.class + (props.textContent ? '' : ' fa ' + props.icon)" t-on-click="showSlidingPanel" t-out="props.textContent"></button>
+
+    <div class="hb-sliding-panel mb-1 h-100 d-none" t-att-class="{'h-100': props.fullHeight, 'hb-sliding-panel-dark': props.darkVersion}" t-ref="slidingPanel" t-on-click="onBackdropClick">
+        <div class="hb-sliding-panel-content d-flex flex-column" t-att-class="props.fullHeight ? 'h-100' : 'pb-3'">
+            <div class="hb-sliding-panel-header d-flex align-items-center justify-content-between">
+                <div class="hb-sliding-panel-label d-flex flex-grow-1 align-items-center p-2">
+                    <div class="btn p-1" t-on-click="hideSlidingPanel" t-on-keyup="onKeyUp" role="button" tabindex="0" >
+                        <i class="oi oi-chevron-left me-1" role="presentation"/>
+                        <t style="font-weight: bold;" t-out="state.optionContainerName + ' / ' + props.label"/>
+                    </div>
+                </div>
+            </div>
+            <t t-slot="default"/>
+        </div>
+    </div>
+</t>
+
+</templates>

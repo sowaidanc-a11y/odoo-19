@@ -23,7 +23,6 @@ export class BackgroundShapeOptionPlugin extends Plugin {
     resources = {
         builder_actions: {
             SetBackgroundShapeAction,
-            ToggleBgShapeAction,
             ShowOnMobileAction,
             FlipShapeAction,
             SetBgAnimationSpeedAction,
@@ -38,7 +37,7 @@ export class BackgroundShapeOptionPlugin extends Plugin {
     static shared = [
         "getShapeStyleUrl",
         "getShapeData",
-        "showBackgroundShapes",
+        "getBackgroundShapeGroups",
         "getBackgroundShapes",
         "getImplicitColors",
         "applyShape",
@@ -110,8 +109,19 @@ export class BackgroundShapeOptionPlugin extends Plugin {
 
         shapeContainerEl.classList.toggle("o_we_animated", animated === "true");
 
+        // We need to check if the colors are the default ones because since we
+        // do not apply a shape by default anymore, "getDefaultColors" might
+        // return an empty object if its the first time a shape is added.
+        const defaultColors = getDefaultColors(editingElement);
+        const areColorsCustom =
+            Boolean(colors) &&
+            !Object.entries(colors).every(
+                ([colorName, colorValue]) =>
+                    colorValue.toLowerCase() === defaultColors[colorName]?.toLowerCase()
+            );
+
         const shouldCustomize =
-            Boolean(colors) || flip.length > 0 || parseFloat(shapeAnimationSpeed) !== 0;
+            areColorsCustom || flip.length > 0 || parseFloat(shapeAnimationSpeed) !== 0;
 
         if (shouldCustomize) {
             // Apply custom image, flip, speed
@@ -333,7 +343,6 @@ class BaseAnimationAction extends BuilderAction {
         this.getImplicitColors = this.dependencies.backgroundShapeOption.getImplicitColors;
         this.getBackgroundShapes = this.dependencies.backgroundShapeOption.getBackgroundShapes;
         this.createShapeContainer = this.dependencies.backgroundShapeOption.createShapeContainer;
-        this.showBackgroundShapes = this.dependencies.backgroundShapeOption.showBackgroundShapes;
     }
 }
 class SetBackgroundShapeAction extends BaseAnimationAction {
@@ -353,44 +362,6 @@ class SetBackgroundShapeAction extends BaseAnimationAction {
     isApplied({ editingElement, value }) {
         const currentShapeApplied = this.getShapeData(editingElement).shape;
         return currentShapeApplied === value;
-    }
-}
-class ToggleBgShapeAction extends BaseAnimationAction {
-    static id = "toggleBgShape";
-    apply({ editingElement }) {
-        const previousSibling = editingElement.previousElementSibling;
-        let shapeToSelect;
-        const allPossiblesShapesUrl = Object.keys(this.getBackgroundShapes());
-        if (previousSibling) {
-            const previousShape = this.getShapeData(previousSibling).shape;
-            shapeToSelect = allPossiblesShapesUrl.find(
-                (shape, i) => allPossiblesShapesUrl[i - 1] === previousShape
-            );
-        }
-        // If there is no previous sibling, if the previous sibling
-        // had the last shape selected or if the previous shape
-        // could not be found in the possible shapes, default to the
-        // first shape.
-        if (!shapeToSelect) {
-            shapeToSelect = allPossiblesShapesUrl[0];
-        }
-        // Only show on mobile by default if toggled from mobile
-        // view.
-        const showOnMobile = this.config.isMobileView(editingElement);
-        this.createShapeContainer(editingElement, shapeToSelect);
-        const applyShapeParams = {
-            shape: shapeToSelect,
-            colors: this.getImplicitColors(editingElement, shapeToSelect),
-            showOnMobile,
-        };
-        this.applyShape(editingElement, () => applyShapeParams);
-        this.showBackgroundShapes([editingElement]);
-    }
-    clean({ editingElement }) {
-        this.applyShape(editingElement, () => ({ shape: "" }));
-    }
-    isApplied({ editingElement }) {
-        return !!this.getShapeData(editingElement).shape;
     }
 }
 class ShowOnMobileAction extends BaseAnimationAction {
