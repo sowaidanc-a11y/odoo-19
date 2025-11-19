@@ -24,7 +24,7 @@
                     invisible="mailing_mail_count == 0 or not is_mailing_campaign_activated"
                     groups="mass_mailing.group_mass_mailing_user">
                     <field name="mailing_mail_ids" nolabel="1">
-                        <list>
+                        <list create="false" no_open="1">
                             <field name="calendar_date" string="Date"/>
                             <field name="subject" readonly="state in ('sending', 'done')"/>
                             <field name="mailing_model_id" string="Recipients" optional="hide"/>
@@ -40,6 +40,7 @@
                             <field name="replied_ratio" string="Replied (%)" avg="Average of Replied"/>
                             <field name="state" decoration-info="state in ('draft', 'in_queue')" decoration-success="state in ('sending', 'done')" widget="badge"/>
                             <button name="action_duplicate" type="object" string="Duplicate"/>
+                            <button name="action_open_mailing" type="object" string="Open" icon="fa-external-link"/>
                         </list>
                     </field>
                 </page>

@@ -628,6 +628,15 @@ class MailingMailing(models.Model):
             }
         return False
 
+    def action_open_mailing(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mailing.mailing',
+            'res_id': self.id,
+        }
+
     def action_test(self):
         self.ensure_one()
         ctx = dict(self.env.context, default_mass_mailing_id=self.id, dialog_size='medium')
