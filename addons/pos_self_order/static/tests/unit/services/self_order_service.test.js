@@ -205,6 +205,48 @@ test("sendDraftOrderToServer", async () => {
     expect(store.models["pos.order"].length).toBe(1);
 });
 
+test("sendDraftOrderToServer updateLastOrderChange", async () => {
+    const store = await setupSelfPosEnv();
+    const order = await getFilledSelfOrder(store);
+
+    // --- SCENARIO 1: No payment methods ---
+    store.hasPaymentMethod = () => false;
+    const product1 = store.models["product.template"].get(8);
+    await store.addToCart(product1, 1, "");
+    await store.sendDraftOrderToServer();
+    expect(Object.keys(order.last_order_preparation_change.lines)).toHaveLength(3);
+
+    // --- SCENARIO 2: With valid payment methods (should NOT trigger) ---
+    store.hasPaymentMethod = () => true;
+    const product2 = store.models["product.template"].get(9);
+    await store.addToCart(product2, 1, "");
+    await store.sendDraftOrderToServer();
+    expect(Object.keys(order.last_order_preparation_change.lines)).toHaveLength(3); // no change
+
+    // --- SCENARIO 3: Pay after meal (with payment methods) ---
+    store.config.self_ordering_pay_after = "meal";
+    store.hasPaymentMethod = () => true;
+    const product3 = store.models["product.template"].get(10);
+    await store.addToCart(product3, 1, "");
+    await store.sendDraftOrderToServer();
+    expect(Object.keys(order.last_order_preparation_change.lines)).toHaveLength(5);
+
+    // --- SCENARIO 4: Pay after meal (without payment methods) ---
+    store.hasPaymentMethod = () => false;
+    const product4 = store.models["product.template"].get(11);
+    await store.addToCart(product4, 1, "");
+    await store.sendDraftOrderToServer();
+    expect(Object.keys(order.last_order_preparation_change.lines)).toHaveLength(6);
+
+    // --- SCENARIO 5: Pay after each ---
+    store.config.self_ordering_pay_after = "each";
+    store.hasPaymentMethod = () => true;
+    const product5 = store.models["product.template"].get(12);
+    await store.addToCart(product5, 1, "");
+    await store.sendDraftOrderToServer();
+    expect(Object.keys(order.last_order_preparation_change.lines)).toHaveLength(6); // no change
+});
+
 describe("cancelOrder", () => {
     test("Normal cancel order", async () => {
         const store = await setupSelfPosEnv();

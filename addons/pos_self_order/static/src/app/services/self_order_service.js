@@ -634,6 +634,10 @@ export class SelfOrder extends Reactive {
             const tableIdentifier = this.router.getTableIdentifier([]);
             let uuid = this.selectedOrderUuid;
             this.currentOrder.recomputeOrderData();
+            // Update last order change when payment method is not available or Pay After Meal is selected
+            if (!this.hasPaymentMethod() || this.config.self_ordering_pay_after === "meal") {
+                this.currentOrder.updateLastOrderChange();
+            }
             const data = await rpc(
                 `/pos-self-order/process-order/${this.config.self_ordering_mode}`,
                 {
