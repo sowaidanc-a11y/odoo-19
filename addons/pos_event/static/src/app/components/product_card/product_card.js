@@ -14,7 +14,9 @@ patch(ProductCard.prototype, {
     get totalFutureSlots() {
         return (
             this.props.product.event_id?.event_slot_ids?.filter(
-                (slot) => slot.start_datetime > DateTime.now()
+                (slot) =>
+                    slot.start_datetime > DateTime.now() &&
+                    (!slot.event_id.seats_limited || slot.seats_available)
             )?.length || 0
         );
     },
