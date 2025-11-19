@@ -40,7 +40,14 @@
                                         class="alert alert-info text-center p-3"
                                         t-if="this.hoursToday != '00:00'"
                                         role="status">
-                                        <t t-if="attendance.check_out">
+                                        <!--
+                                            We have a 20-second buffer to display the message below, as the API request may be slow.
+                                            wasn't able to differentiate which attendance is the first of the day and which is not.
+                                        -->
+                                        <t t-if="this.isEmployeeSingleCheckIn and !attendance.check_out and this.diffLastCheckInToCurrTime > 20">
+                                            You’ve already checked in for the day.
+                                        </t>
+                                        <t t-elif="attendance.check_out">
                                             Hours Today: <strong><t t-esc="this.hoursToday"/></strong>
                                         </t>
                                         <t t-else="">
