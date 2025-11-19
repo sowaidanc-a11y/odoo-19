@@ -1,0 +1,22 @@
+// Edit mode
+// =========
+
+.s_references_carousel.snippet-selected {
+    .s_references_carousel_slider {
+        height: fit-content;
+    }
+
+    .s_references_carousel_list {
+        display: flex;
+        flex-wrap: wrap;
+        min-width: unset;
+        gap: 2rem;
+    }
+
+    .s_references_carousel_item {
+        animation-play-state: paused;
+        // Position items in a flex layout to prevent overlapping
+        position: relative;
+        left: unset !important;
+    }
+}
