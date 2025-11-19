@@ -103,6 +103,12 @@ class PurchaseOrder(models.Model):
                         to_log[order_line] = (order_line.product_qty, pre_order_line_qty[order_line])
                 if to_log:
                     order._log_decrease_ordered_quantity(to_log)
+        # Sync priority star state to linked pickings when updating an existing PO
+        if vals.get('priority'):
+            new_priority = vals['priority']
+            pickings_to_update = self.mapped('picking_ids').filtered(lambda p: p.priority != new_priority)
+            if pickings_to_update:
+                pickings_to_update.write({'priority': new_priority})
         return res
 
     # --------------------------------------------------
@@ -170,6 +176,17 @@ class PurchaseOrder(models.Model):
     def button_approve(self, force=False):
         result = super(PurchaseOrder, self).button_approve(force=force)
         self._create_picking()
+        return result
+
+    def button_confirm(self):
+        result = super().button_confirm()
+        # Sync priority state to linked pickings when confirming existing POs
+        for order in self:
+            if order.priority == "1":
+                new_priority = order.priority
+                pickings_to_update = order.picking_ids.filtered(lambda p: p.priority != new_priority)
+                if pickings_to_update:
+                    pickings_to_update.write({'priority': new_priority})
         return result
 
     def _prepare_grouped_data(self, rfq):

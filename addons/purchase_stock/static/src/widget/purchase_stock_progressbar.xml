@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="purchase_stock.PurchaseOnTimeRateProgressBar" t-inherit="web.ProgressBarField" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_progressbar_value')]//span[normalize-space(text())='%']" position="replace">
+            <span>% on time</span>
+        </xpath>
+    </t>
+</templates>
