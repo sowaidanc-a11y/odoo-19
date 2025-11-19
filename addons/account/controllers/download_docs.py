@@ -54,6 +54,9 @@ class AccountDocumentDownloadController(http.Controller):
             if filetype == 'all' and (doc_data := invoice._get_invoice_legal_documents_all(allow_fallback=allow_fallback)):
                 docs_data += doc_data
             elif doc_data := invoice._get_invoice_legal_documents(filetype, allow_fallback=allow_fallback):
+                if isinstance(doc_data, list):
+                    docs_data.extend(doc_data)
+                    continue
                 if (errors := doc_data.get('errors')) and len(invoices) == 1:
                     raise UserError(_("Error while creating XML:\n- %s", '\n- '.join(errors)))
                 docs_data.append(doc_data)
