@@ -6,7 +6,7 @@ import { BaseOptionComponent } from "@html_builder/core/utils";
 export class BlogPostPageOption extends BaseOptionComponent {
     static template = "website_blog.blogPostPageOption";
     static selector = "main:has(#o_wblog_index_content)";
-    static title = _t("Blogs Page");
+    static title = _t("Blogs Design");
     static groups = ["website.group_website_designer"];
     static editableOnly = false;
 }
