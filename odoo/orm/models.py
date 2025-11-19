@@ -1856,8 +1856,9 @@ class BaseModel(metaclass=MetaModel):
 
         return result
 
+    @typing.final
     @api.model
-    def _read_group(
+    def read_group(
         self,
         domain: DomainType,
         groupby: Sequence[str] = (),
@@ -1898,6 +1899,26 @@ class BaseModel(metaclass=MetaModel):
 
         :raise AccessError: if user is not allowed to access requested information
         """
+        return self._read_group(domain, groupby, aggregates, having=having, offset=offset, limit=limit, order=order, make_models=False)
+
+    @api.model
+    def _read_group(
+        self,
+        domain: DomainType,
+        groupby: Sequence[str] = (),
+        aggregates: Sequence[str] = (),
+        having: DomainType = (),
+        offset: int = 0,
+        limit: int | None = None,
+        order: str | None = None,
+        *,
+        make_models: bool = True,
+    ) -> list[tuple]:
+        """ Get fields aggregations specified by ``aggregates`` grouped by the given ``groupby``
+        fields where record are filtered by the ``domain``.
+
+        See parameters in :meth:`~.read_group`.
+        """
         self.browse().check_access('read')
 
         query = self._search(domain)
@@ -1905,7 +1926,7 @@ class BaseModel(metaclass=MetaModel):
             if not groupby:
                 # when there is no group, postgresql always return a row
                 return [tuple(
-                    self._read_group_empty_value(spec)
+                    self._read_group_empty_value(spec, make_models=make_models)
                     for spec in itertools.chain(groupby, aggregates)
                 )]
             return []
@@ -1939,10 +1960,10 @@ class BaseModel(metaclass=MetaModel):
         # column_result: [(a1, a2, ...), (b1, b2, ...), (c1, c2, ...)]
         column_result = []
         for spec in groupby:
-            column = self._read_group_postprocess_groupby(spec, next(column_iterator))
+            column = self._read_group_postprocess_groupby(spec, next(column_iterator), make_models)
             column_result.append(column)
         for spec in aggregates:
-            column = self._read_group_postprocess_aggregate(spec, next(column_iterator))
+            column = self._read_group_postprocess_aggregate(spec, next(column_iterator), make_models)
             column_result.append(column)
         assert next(column_iterator, None) is None
 
@@ -2197,7 +2218,7 @@ class BaseModel(metaclass=MetaModel):
         return SQL(", ").join(orderby_terms)
 
     @api.model
-    def _read_group_empty_value(self, spec):
+    def _read_group_empty_value(self, spec: str, make_models: bool):
         """ Return the empty value corresponding to the given groupby spec or aggregate spec. """
         if spec == '__count':
             return 0
@@ -2207,7 +2228,7 @@ class BaseModel(metaclass=MetaModel):
         if func in ('array_agg', 'array_agg_distinct'):
             return []
         field = self._fields[fname]
-        if (not func or func == 'recordset') and (field.relational or fname == 'id'):
+        if make_models and (not func or func == 'recordset') and (field.relational or fname == 'id'):
             if chain_fnames and field.type == 'many2one':
                 groupby_seq = f"{chain_fnames}:{func}" if func else chain_fnames
                 model = self.env[field.comodel_name]
@@ -2215,7 +2236,7 @@ class BaseModel(metaclass=MetaModel):
             return self.env[field.comodel_name] if field.relational else self.env[self._name]
         return False
 
-    def _read_group_postprocess_groupby(self, groupby_spec, raw_values):
+    def _read_group_postprocess_groupby(self, groupby_spec, raw_values, make_models: bool):
         """ Convert the given values of ``groupby_spec``
         from PostgreSQL to the format returned by method ``_read_group()``.
 
@@ -2223,16 +2244,16 @@ class BaseModel(metaclass=MetaModel):
         - groupby values of relational fields are converted to recordsets with a correct prefetch set;
         - NULL values are converted to empty values corresponding to the given aggregate.
         """
-        empty_value = self._read_group_empty_value(groupby_spec)
+        empty_value = self._read_group_empty_value(groupby_spec, make_models)
 
         fname, chain_fnames, granularity = parse_read_group_spec(groupby_spec)
         field = self._fields[fname]
 
-        if field.relational or fname == 'id':
+        if make_models and (field.relational or fname == 'id'):
             if chain_fnames and field.relational:
                 groupby_seq = f"{chain_fnames}:{granularity}" if granularity else chain_fnames
                 model = self.env[field.comodel_name]
-                return model._read_group_postprocess_groupby(groupby_seq, raw_values)
+                return model._read_group_postprocess_groupby(groupby_seq, raw_values, make_models)
 
             Model = self.pool[field.comodel_name] if field.relational else self.pool[self._name]
             prefetch_ids = tuple(raw_value for raw_value in raw_values if raw_value)
@@ -2244,7 +2265,7 @@ class BaseModel(metaclass=MetaModel):
 
         return ((value if value is not None else empty_value) for value in raw_values)
 
-    def _read_group_postprocess_aggregate(self, aggregate_spec, raw_values):
+    def _read_group_postprocess_aggregate(self, aggregate_spec, raw_values, make_models: bool):
         """ Convert the given values of ``aggregate_spec``
         from PostgreSQL to the format returned by method ``_read_group()``.
 
@@ -2252,13 +2273,13 @@ class BaseModel(metaclass=MetaModel):
         - 'recordset' aggregates are turned into recordsets with a correct prefetch set;
         - NULL values are converted to empty values corresponding to the given aggregate.
         """
-        empty_value = self._read_group_empty_value(aggregate_spec)
+        empty_value = self._read_group_empty_value(aggregate_spec, make_models)
 
         if aggregate_spec == '__count':
             return ((value if value is not None else empty_value) for value in raw_values)
 
         fname, __, func = parse_read_group_spec(aggregate_spec)
-        if func == 'recordset':
+        if func == 'recordset' and make_models:
             field = self._fields[fname]
             Model = self.pool[field.comodel_name] if field.relational else self.pool[self._name]
             prefetch_ids = tuple(unique(
