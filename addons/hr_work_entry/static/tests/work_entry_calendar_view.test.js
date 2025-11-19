@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
 import { animationFrame, mockDate } from "@odoo/hoot-mock";
-import { findComponent, makeMockServer, mountView } from "@web/../tests/web_test_helpers";
+import { findComponent, makeMockServer, mountView, onRpc } from "@web/../tests/web_test_helpers";
 import { defineHrWorkEntryModels } from "@hr_work_entry/../tests/hr_work_entry_test_helpers";
 import { WorkEntryCalendarController } from "@hr_work_entry/views/work_entry_calendar/work_entry_calendar_controller";
 const { DateTime } = luxon;
@@ -53,4 +53,21 @@ test("Test work entry calendar without work entry type", async () => {
     expect(".fc-event").toHaveCount(2, {
         message: "2 work entries should be displayed in the calendar view",
     });
+});
+
+test("resetWorkEntries should use default_employee_id from context", async () => {
+    const defaultEmployeeId = 100;
+    onRpc("hr.work.entry.regeneration.wizard", "regenerate_work_entries", ({ args }) => {
+        const cellsFormattedData = args[1];
+        expect(cellsFormattedData).toEqual([
+            { date: "2025-01-02", employee_id: defaultEmployeeId },
+        ]);
+    });
+    const calendar = await mountView({
+        type: "calendar",
+        resModel: "hr.work.entry",
+        context: { default_employee_id: defaultEmployeeId },
+    });
+    const controller = getCalendarController(calendar);
+    await controller.model.resetWorkEntries(["2025-01-02"], []);
 });
