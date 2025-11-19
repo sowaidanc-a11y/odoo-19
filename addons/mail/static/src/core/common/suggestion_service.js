@@ -28,7 +28,10 @@ export class SuggestionService {
      * @param {import('models').Thread} thread
      * @returns {Array<[string, number, number]>}
      */
-    getSupportedDelimiters(thread) {
+    getSupportedDelimiters(thread, env) {
+        if (env?.inFrontendPortalChatter) {
+            return [["::"]];
+        }
         return [["@"], ["#"], ["::"], [":", undefined, 2]];
     }
 
