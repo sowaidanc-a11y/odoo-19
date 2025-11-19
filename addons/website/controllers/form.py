@@ -9,12 +9,12 @@ from psycopg2 import IntegrityError
 import re
 from werkzeug.exceptions import BadRequest
 
-from odoo import http, SUPERUSER_ID
+from odoo import Command, http, SUPERUSER_ID
 from odoo.addons.base.models.ir_qweb_fields import nl2br, nl2br_enclose
 from odoo.http import request
 from odoo.tools import plaintext2html
 from odoo.exceptions import AccessDenied, ValidationError, UserError
-from odoo.tools.misc import hmac, consteq
+from odoo.tools.misc import consteq, get_lang, hmac
 from odoo.tools.translate import _, LazyTranslate
 
 _lt = LazyTranslate(__name__)
@@ -65,6 +65,8 @@ class WebsiteForm(http.Controller):
             return json.dumps({
                 'error': _("The form's specified model does not exist")
             })
+        visitor_email = kwargs.pop('_send_copy_mail_address', False)
+        visitor_name = kwargs.get('partner_name') or kwargs.get('contact_name') or kwargs.get('name')
 
         try:
             data = self.extract_data(model_record, kwargs)
@@ -73,10 +75,16 @@ class WebsiteForm(http.Controller):
             # I couldn't find a cleaner way to pass data to an exception
             return json.dumps({'error_fields': e.args[0]})
 
+        template_sudo_copy = None
         try:
             id_record = self.insert_record(request, model_record, data['record'], data['custom'], data.get('meta'))
+
+            if visitor_email and data['send_copy_fields']:
+                template = self.env.ref('website.send_a_copy_mail_template', raise_if_not_found=False)
+                template_sudo_copy = template.sudo().copy() if template else None
+
             if id_record:
-                self.insert_attachment(model_record, id_record, data['attachments'])
+                self.insert_attachment(model_record, id_record, data['attachments'], template_sudo_copy)
                 # in case of an email, we want to send it immediately instead of waiting
                 # for the email queue to process
 
@@ -92,11 +100,27 @@ class WebsiteForm(http.Controller):
                             raise AccessDenied(self.env._('invalid website_form_signature'))
                     request.env[model_name].sudo().browse(id_record).send()
 
+                if template_sudo_copy:
+                    admin_user = self.env.ref('base.user_admin')
+                    lang = get_lang(request.env).code
+                    template_sudo_copy.with_context(
+                        lang=lang,
+                        filled_values=data['send_copy_fields'],
+                        visitor_name=visitor_name,
+                        visitor_email=visitor_email,
+                    ).send_mail(
+                        admin_user.id,
+                        force_send=True,
+                    )
+
         # Some fields have additional SQL constraints that we can't check generically
         # Ex: crm.lead.probability which is a float between 0 and 1
         # TODO: How to get the name of the erroneous field ?
         except IntegrityError:
             return json.dumps(False)
+        finally:
+            if template_sudo_copy:
+                template_sudo_copy.unlink()
 
         request.session['form_builder_model_model'] = model_record.model
         request.session['form_builder_model'] = model_record.name
@@ -171,11 +195,16 @@ class WebsiteForm(http.Controller):
             'attachments': [],  # Attached files
             'custom': '',        # Custom fields values
             'meta': '',         # Add metadata if enabled
+            'send_copy_fields': {},  # Add form fields for copy email if enabled.
         }
 
         authorized_fields = model_sudo.with_user(SUPERUSER_ID)._get_form_writable_fields(values)
         error_fields = []
         custom_fields = []
+
+        send_copy_fields = values.pop('_send_copy_fields', False)
+        if send_copy_fields:
+            data['send_copy_fields'] = json.loads(send_copy_fields)
 
         for field_name, field_value in values.items():
             # First decode the field_name encoded at the client side.
@@ -296,7 +325,7 @@ class WebsiteForm(http.Controller):
         return record.id
 
     # Link all files attached on the form
-    def insert_attachment(self, model_sudo, id_record, files):
+    def insert_attachment(self, model_sudo, id_record, files, template_sudo_copy=None):
         if not model_sudo.env.su:
             raise ValueError("model_sudo should get passed with sudo")
         model_name = model_sudo.model
@@ -334,3 +363,16 @@ class WebsiteForm(http.Controller):
             # attach the custom binary field files on the attachment_ids field.
             for attachment_id_id in orphan_attachment_ids:
                 record.attachment_ids = [(4, attachment_id_id)]
+
+        if template_sudo_copy and orphan_attachment_ids:
+            for attachment_id_id in orphan_attachment_ids:
+                template_sudo_copy.attachment_ids = [Command.link(attachment_id_id)]
+
+            attachments = request.env['ir.attachment'].sudo().browse(orphan_attachment_ids)
+            # Reassign attachments to the main record because linking to
+            # `mail.template` changes res_model/res_id of attachments, which
+            # would delete them if the template is unlinked.
+            attachments.write({
+                'res_model': model_name,
+                'res_id': record.id,
+            })
