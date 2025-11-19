@@ -24,6 +24,9 @@ export class EatingLocationPage extends Component {
     }
 
     get presets() {
-        return this.selfOrder.models["pos.preset"].getAll();
+        const all = this.selfOrder.models["pos.preset"].getAll();
+        return this.router.getTableIdentifier() != null || this.selfOrder.kioskMode
+            ? all
+            : all.filter((item) => item.identification !== "none");
     }
 }
