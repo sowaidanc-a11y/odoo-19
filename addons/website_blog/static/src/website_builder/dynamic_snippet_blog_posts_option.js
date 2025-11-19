@@ -8,13 +8,17 @@ export class DynamicSnippetBlogPostsOption extends BaseOptionComponent {
     static selector = ".s_dynamic_snippet_blog_posts";
     setup() {
         super.setup();
-        const { fetchBlogs, getModelNameFilter } = this.dependencies.dynamicSnippetBlogPostsOption;
+        const { fetchBlogs, fetchTags, fetchAuthors, getModelNameFilter } = this.dependencies.dynamicSnippetBlogPostsOption;
         this.dynamicOptionParams = useDynamicSnippetOption(getModelNameFilter());
         this.blogState = useState({
             blogs: [],
+            tags: [],
+            authors: [],
         });
         onWillStart(async () => {
             this.blogState.blogs.push(...(await fetchBlogs()));
+            this.blogState.tags.push(...(await fetchTags()));
+            this.blogState.authors.push(...(await fetchAuthors()));
         });
         this.templateKeyState = useDomState((el) => ({
             templateKey: el.dataset.templateKey,

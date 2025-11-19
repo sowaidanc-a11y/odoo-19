@@ -1,4 +1,4 @@
-import { Component, useState, xml } from "@odoo/owl";
+import { Component, onMounted, useState, xml } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
@@ -29,6 +29,7 @@ export class NewContentSystrayItem extends Component {
         this.orm = useService("orm");
         this.dialogs = useService("dialog");
         this.website = useService("website");
+        this.websiteContext = useState(this.website.context);
         this.action = useService("action");
 
         this.isDesigner = this.website.isDesigner;
@@ -106,6 +107,8 @@ export class NewContentSystrayItem extends Component {
         useHotkey("escape", () => this.dropdown.close(), {
             isAvailable: () => this.dropdown.isOpen,
         });
+
+        onMounted(() => this._handlePostInstallContent());
     }
 
     get newPageAttrs() {
@@ -211,7 +214,7 @@ export class NewContentSystrayItem extends Component {
             .filter((el) => ("isDisplayed" in el ? el.isDisplayed : user.isSystem));
     }
 
-    async installModule(id, redirectUrl) {
+    async installModule(id, redirectUrl, moduleXmlId) {
         await this.orm.silent.call("ir.module.module", "button_immediate_install", [id]);
         if (redirectUrl) {
             this.website.prepareOutLoader();
@@ -229,7 +232,9 @@ export class NewContentSystrayItem extends Component {
             // the feature with patches from the installed module.
             this.website.prepareOutLoader();
             const encodedPath = encodeURIComponent(url.toString());
-            redirect(`/odoo/action-website.website_preview?website_id=${id}&path=${encodedPath}`);
+            const data = { id: moduleXmlId, type: "moduleId" };
+            const encodedData = encodeURIComponent(JSON.stringify(data));
+            redirect(`/odoo/action-website.website_preview?website_id=${id}&path=${encodedPath}&module_installed=${encodedData}`);
         }
     }
 
@@ -254,7 +259,7 @@ export class NewContentSystrayItem extends Component {
                 });
                 this.website.showLoader({ title: _t("Building your %s", name) });
                 try {
-                    await this.installModule(id, element.redirectUrl);
+                    await this.installModule(id, element.redirectUrl, element.moduleXmlId);
                 } catch (error) {
                     this.website.hideLoader();
                     // Update the NewContentElement with failure icon and text.
@@ -300,5 +305,32 @@ export class NewContentSystrayItem extends Component {
                 },
             },
         });
+    }
+
+    async _handlePostInstallContent() {
+        if (!this.websiteContext?.newInstalledModule) return;
+
+        let data;
+        try {
+            data = JSON.parse(decodeURIComponent(this.websiteContext.newInstalledModule));
+        } catch {
+            console.warn("Invalid newInstalledModule format:", this.websiteContext.newInstalledModule);
+            this.websiteContext.newInstalledModule = null;
+            return;
+        }
+
+        if (data?.type !== "moduleId" || !data?.id) return;
+        this.websiteContext.newInstalledModule = null;
+
+        const newContentElement = this.state?.newContentElements?.find(
+            el => el.moduleXmlId === data.id
+        );
+        if (!newContentElement) return;
+
+        await this.toggleDropdown();
+        this.onClickNewContent(newContentElement);
+        // Close the dropdown after opening the dialog
+        // To avoid having focus on the dropdown, but in the dialog.
+        await this.toggleDropdown();
     }
 }
