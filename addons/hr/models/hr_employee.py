@@ -638,11 +638,11 @@ class HrEmployee(models.Model):
         Return the version that should be used for the given date.
         If no valid version is found, we return the very first version of the employee.
         """
-        version = self.env['hr.version'].search([
-            ('employee_id', '=', self.id),
-            ('date_version', '<=', date)],
-            order='date_version desc', limit=1)
-        return version or self.version_ids[0]
+        self.ensure_one()
+        if isinstance(date, str):
+            date = fields.Date.to_date(date)
+        versions = self.version_ids.filtered(lambda v: v.date_version <= date).sorted('date_version')
+        return versions[-1] if versions else self.version_ids[0]
 
     def create_version(self, values):
         self.ensure_one()
