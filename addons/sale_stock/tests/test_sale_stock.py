@@ -2233,6 +2233,64 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         so.action_confirm()
         self.assertEqual(so.picking_ids.move_ids.description_picking, 'No variant: extra\nDeliver with care')
 
+    def test_move_description_with_custom_attribute(self):
+        """
+        Test that the move description is correct when using free text attribute
+        """
+        # product with all description items: delivery description, attribute variant value, attribute no variant value
+        attribute = self.env['product.attribute'].create({
+            'name': 'product_attribute',
+            'display_type': 'radio',
+            'create_variant': 'always'
+        })
+
+        attribute_value = self.env['product.attribute.value'].create({
+            'name': 'product_attribute_value',
+            'is_custom': True,
+            'attribute_id': attribute.id
+        })
+
+        product_template = self.env['product.template'].create({
+            'name': 'custom_product',
+            'attribute_line_ids': [
+                Command.create({
+                    'attribute_id': attribute.id,
+                    'value_ids': [Command.set(attribute_value.ids)],
+                }),
+            ],
+        })
+        template_attribute = self.env['product.template.attribute.value'].search([
+            ('attribute_line_id', '=', product_template.attribute_line_ids.id),
+            ('product_attribute_value_id', '=', attribute_value.id)
+        ])
+
+        attribute_custom_value = self.env['product.attribute.custom.value'].create({
+            'name': 'custom value',
+            'custom_product_template_attribute_value_id': template_attribute.id,
+            'custom_value': 'Hello',
+        })
+
+        # create and confirm SO
+        sale_order = self._get_new_sale_order(
+            product=product_template.product_variant_ids[0],
+            amount=1,
+            sol_vals={
+                'product_custom_attribute_value_ids': attribute_custom_value.ids
+            }
+        )
+        sale_order.action_confirm()
+        self.assertEqual(sale_order.picking_ids.move_ids.description_picking, 'product_attribute: product_attribute_value: Hello')
+        product_template.description_pickingout = "Handle with care"
+        sale_order = self._get_new_sale_order(
+            product=product_template.product_variant_ids[0],
+            amount=1,
+            sol_vals={
+                'product_custom_attribute_value_ids': attribute_custom_value.ids
+            }
+        )
+        sale_order.action_confirm()
+        self.assertEqual(sale_order.picking_ids.move_ids.description_picking, 'product_attribute: product_attribute_value: Hello\nHandle with care')
+
     def test_multicompany_transit_with_one_company_for_user(self):
         """ Check that the inter-company transit location is created when
         user has only one allowed company. """
