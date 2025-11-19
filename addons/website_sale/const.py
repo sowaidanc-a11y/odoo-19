@@ -392,7 +392,7 @@ SNIPPET_DEFAULTS = {
     'website_sale.s_dynamic_snippet_category_list': {
         'filter_xmlid': 'website_sale.dynamic_filter_category_list',
         'template_key': (
-            'website_sale.dynamic_filter_template_product_public_category_clickable_items'
+            'website_sale.dynamic_filter_template_product_public_category_default'
         ),
         'data_attributes': {
             'snippet': 's_dynamic_snippet_category_list',

@@ -163,6 +163,7 @@
             'website_sale/static/src/js/website_sale_form_editor.js',
             'website_sale/static/src/website_builder/**/*',
             'website_sale/static/src/js/website_sale_utils.js',
+            'website_sale/static/src/snippets/s_dynamic_snippet_categories/dynamic_snippet_category.js',
             ('remove', 'website_sale/static/src/**/*.edit.*'),
         ],
         'website.assets_wysiwyg': [

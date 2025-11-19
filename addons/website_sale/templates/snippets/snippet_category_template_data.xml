@@ -39,41 +39,4 @@
         </t>
     </template>
 
-    <template
-        id="website_sale.dynamic_filter_template_product_public_category_clickable_items"
-        inherit_id="website_sale.dynamic_filter_template_product_public_category_default"
-        primary="True"
-    >
-        <div name="category_item" position="attributes">
-            <attribute name="class" add="opacity-trigger-hover" separator=" "/>
-        </div>
-        <div name="category_overlay" position="attributes">
-            <attribute name="t-attf-class" add="z-0" separator=" "/>
-        </div>
-        <h3 class="h4" position="before">
-            <span
-                class="o_category_filter position-absolute start-0 top-0 end-0 bottom-0 bg-black-25 transition-base z-n1"
-                aria-hidden="true"
-            />
-        </h3>
-        <h3 class="h4" position="attributes">
-            <attribute name="class" add="mb-0" separator=" "/>
-        </h3>
-        <img name="category_image" position="attributes">
-            <attribute name="class" add="transition-base" separator=" "/>
-        </img>
-        <a name="category_button" position="attributes">
-            <attribute
-                name="class"
-                add="stretched-link h-0 p-0 opacity-0 o_not_editable o_not-animable"
-                separator=" "
-            />
-        </a>
-        <a name="category_button" position="after">
-            <p class="s_dynamic_category_arrow position-absolute end-0 bottom-0 mb-3 me-3">
-                <i class="oi oi-arrow-right fa-lg"/>
-            </p>
-        </a>
-    </template>
-
 </odoo>
