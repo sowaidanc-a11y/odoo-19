@@ -3,7 +3,7 @@
 
 <t t-name="website.CountdownOption">
     <BuilderRow label.translate="Due Date">
-        <BuilderDateTimePicker dataAttributeAction="'endTime'" acceptEmptyDate="false"/>
+        <BuilderDateTimePicker dataAttributeAction="'endTime'" acceptEmptyDate="false" showClearButton="false"/>
     </BuilderRow>
     <BuilderRow label.translate="At The End">
         <BuilderSelect preview="false" action="'setEndAction'">

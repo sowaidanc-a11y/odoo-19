@@ -2,6 +2,7 @@ import { useDateTimePicker } from "@web/core/datetime/datetime_picker_hook";
 import { Component, useState } from "@odoo/owl";
 import { effect } from "@web/core/utils/reactive";
 import { ConversionError, formatDate, formatDateTime, parseDateTime } from "@web/core/l10n/dates";
+import { localization } from "@web/core/l10n/localization";
 import { pick } from "@web/core/utils/objects";
 import {
     basicContainerBuilderComponentProps,
@@ -21,10 +22,14 @@ export class BuilderDateTimePicker extends Component {
         type: { type: [{ value: "date" }, { value: "datetime" }], optional: true },
         format: { type: String, optional: true },
         acceptEmptyDate: { type: Boolean, optional: true },
+        showClearButton: { type: Boolean, optional: true },
+        showApplyButton: { type: Boolean, optional: true },
     };
     static defaultProps = {
         type: "datetime",
         acceptEmptyDate: true,
+        showClearButton: true,
+        showApplyButton: false,
     };
     static components = {
         BuilderComponent,
@@ -68,10 +73,16 @@ export class BuilderDateTimePicker extends Component {
             minDate,
             maxDate,
             value: this.getCurrentValueDateTime(),
-            rounding: 0,
+            rounding: 1,
+            showApplyButton: this.props.showApplyButton,
+            showClearButton: this.props.showClearButton,
         });
 
-        this.formatDateTime = this.props.type === "date" ? formatDate : formatDateTime;
+        const isDateOnly = this.props.type === "date";
+        this.formatDateTime = isDateOnly ? formatDate : formatDateTime;
+        this.format = isDateOnly
+            ? localization.dateFormat
+            : localization.dateTimeFormat.replace(":ss", "").replace(".ss", "");
 
         this.dateTimePicker = useDateTimePicker({
             target: "root",
@@ -79,12 +90,9 @@ export class BuilderDateTimePicker extends Component {
             get pickerProps() {
                 return getPickerProps();
             },
-            onApply: (value) => {
-                this.commit(this.formatDateTime(value));
-            },
             onChange: (value) => {
                 const dateString = this.formatDateTime(value);
-                this.preview(dateString);
+                this.commit(dateString);
                 this.state.value = this.parseDisplayValue(dateString);
             },
         });
@@ -102,7 +110,9 @@ export class BuilderDateTimePicker extends Component {
      * @returns {String} a formatted date string
      */
     formatRawValue(rawValue) {
-        return rawValue ? this.formatDateTime(DateTime.fromSeconds(parseInt(rawValue))) : "";
+        return rawValue
+            ? this.formatDateTime(DateTime.fromSeconds(parseInt(rawValue)), { format: this.format })
+            : "";
     }
 
     /**
@@ -116,7 +126,7 @@ export class BuilderDateTimePicker extends Component {
         try {
             const parsedDateTime = parseDateTime(displayValue);
             if (parsedDateTime) {
-                return parsedDateTime.toUnixInteger().toString();
+                return parsedDateTime.set({ second: 0, millisecond: 0 }).toUnixInteger().toString();
             }
         } catch (e) {
             // A ConversionError means displayValue is an invalid date: fall
