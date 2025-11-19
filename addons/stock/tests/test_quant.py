@@ -789,13 +789,8 @@ class TestStockQuant(TestStockCommon):
         picking.button_validate()
 
         package.unpack()
-
         quant = self.env['stock.quant'].search([('product_id', '=', self.productA.id), ('on_hand', '=', True)])
         self.assertEqual(len(quant), 1)
-        # The quants merging is processed thanks to a SQL query (see StockQuant._merge_quants).
-        # At that point, the ORM is not aware of the new value. So we need to invalidate the
-        # cache to ensure that the value will be the newest
-        quant.invalidate_recordset(['quantity'])
         self.assertEqual(quant.quantity, 11)
 
     def test_quant_display_name(self):
