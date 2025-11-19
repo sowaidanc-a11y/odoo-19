@@ -547,3 +547,16 @@ class TestProjectFlow(TestProjectCommon, MailCommon):
         # Tag name_search should not raise Error if project_id is False
         task.tag_ids.with_context(project_id=task.project_id.id).name_search(
             args=["!", ["id", "in", []]])
+
+    def test_portal_customer_can_access_public_project(self):
+        """Test that a portal user set as customer can see a public (portal) project."""
+        project = self.env['project.project'].create({
+            'name': 'Portal Access Project',
+            'privacy_visibility': 'portal',
+            'partner_id': self.user_portal.partner_id.id,
+        })
+
+        self.assertIn(
+            self.user_portal.partner_id, project.message_partner_ids,
+            "Portal customer was not auto-subscribed; they will not see the project on the portal."
+        )
