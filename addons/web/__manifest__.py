@@ -104,6 +104,7 @@ This module provides the core of the Odoo Web Client.
             'web/static/src/views/**/*',
             ('remove', 'web/static/src/views/graph/**'),
             ('remove', 'web/static/src/views/pivot/**'),
+            'web/static/src/views/pivot/pivot_arch_parser.js',
 
             'web/static/src/webclient/**/*',
             ('remove', 'web/static/src/webclient/clickbot/clickbot.js'), # lazy loaded
