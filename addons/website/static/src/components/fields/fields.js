@@ -5,6 +5,7 @@ import {standardFieldProps} from '@web/views/fields/standard_field_props';
 import { UrlField, urlField } from "@web/views/fields/url/url_field";
 import {registry} from '@web/core/registry';
 import { _t } from '@web/core/l10n/translation';
+import { debounce } from "@web/core/utils/timing";
 import { Component, useEffect, useRef } from "@odoo/owl";
 
 /**
@@ -31,9 +32,15 @@ class PageUrlField extends UrlField {
         useEffect(
             (inputEl) => {
                 if (inputEl) {
-                    const fireChangeEvent = () => {
-                        inputEl.dispatchEvent(new Event("change"));
-                    };
+                    const originalValue = inputEl.value;
+                    let previousValueChanged = false;
+                    const fireChangeEvent = debounce(() => {
+                        const valueChanged = inputEl.value !== originalValue;
+                        if (valueChanged !== previousValueChanged) {
+                            inputEl.dispatchEvent(new Event("change"));
+                            previousValueChanged = valueChanged;
+                        }
+                    }, 300);
 
                     inputEl.addEventListener("input", fireChangeEvent);
                     return () => {
