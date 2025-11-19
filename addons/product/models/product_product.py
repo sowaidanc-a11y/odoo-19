@@ -53,6 +53,7 @@ class ProductProduct(models.Model):
     product_template_attribute_value_ids = fields.Many2many('product.template.attribute.value', relation='product_variant_combination', string="Attribute Values", ondelete='restrict')
     product_template_variant_value_ids = fields.Many2many('product.template.attribute.value', relation='product_variant_combination',
                                                           domain=[('attribute_line_id.value_count', '>', 1)], string="Variant Values", ondelete='restrict')
+    import_attribute_values = fields.Char(compute='_export_attribute_values')
     combination_indices = fields.Char(compute='_compute_combination_indices', store=True, index=True)
     is_product_variant = fields.Boolean(compute='_compute_is_product_variant')
 
@@ -427,8 +428,13 @@ class ProductProduct(models.Model):
             }
         }
 
+    @api.depends('product_template_attribute_value_ids')
     def _export_attribute_values(self):
-        raise ValueError('This field can only be used to import products.')
+        for p in self:
+            p.import_attribute_values = ','.join(
+                f'{v.attribute_line_id.attribute_id.name}:{v.product_attribute_value_id.name}'
+                for v in self.product_template_attribute_value_ids
+            )
 
     def _load_records_write(self, values):
         import_attribute_values = values.pop('import_attribute_values', '')
@@ -436,19 +442,18 @@ class ProductProduct(models.Model):
             return super()._load_records_write(values)
 
         attribute_values = import_attribute_values.split(',')
-        existing_values = set((v.attribute_line_id.attribute_id.name, v.product_attribute_value_id.name) for v in self.product_template_attribute_value_ids)
-        wrong = len(existing_values) != len(attribute_values)
+        existing_values = self.import_attribute_values.split(',')
+        wrong = len(attribute_values) != len(existing_values)
         if not wrong:
             for value in attribute_values:
                 *_, attribute_name, value_name = f':{value}'.rsplit(':')
                 if attribute_name:
-                    wrong = (attribute_name, value_name) not in existing_values
+                    wrong = f'{attribute_name}:{value_name}' not in existing_values
                 else:
-                    wrong = all(v != value_name for a, v in existing_values)
+                    wrong = all(v.endswith(f':{value_name}') for v in existing_values)
         if wrong:
-            str_existing = ','.join(sorted([f'{a}:{v}' for a, v in existing_values]))
             raise ValueError('Unable to update the attribute value of a product.'
-                f'{import_attribute_values!r} is not equivalent to {str_existing!r} for {self.get_external_id()[self.id]!r}, {self.id}')
+                f'{import_attribute_values!r} is not equivalent to {",".join(existing_values)!r} for {self.get_external_id()[self.id]!r}, {self.id}')
 
         if import_attribute_values:
             for key in list(values):
@@ -635,6 +640,11 @@ class ProductProduct(models.Model):
         products = super()._load_records_create(data_list)
         products_to_remove.unlink()
         return products
+
+    def _load_records(self, data_list, update=False):
+        if not self.env.context.get('from_template_import'):
+            return super()._load_records(data_list, update)
+        return super()._load_records(data_list, update)
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -136,7 +136,6 @@ class ProductTemplate(models.Model):
 
     import_attribute_values = fields.Char(
         store=False,
-        compute='_export_attribute_values',
         inverse='_import_attribute_values',
         string='Import attribute values ("Name" is the product set/group)',
         help='''The variant are a comma separated list, and the double dot can be used to define the attribute name.
@@ -512,22 +511,16 @@ class ProductTemplate(models.Model):
         """ Return a list of fields present on template and variants models and that are related"""
         return ['barcode', 'default_code', 'standard_price', 'volume', 'weight', 'product_properties']
 
-    def _export_attribute_values(self):
-        for p in self:
-            p.import_attribute_values = ','.join(
-                f'{v.attribute_line_id.attribute_id.name}:{v.product_attribute_value_id.name}'
-                for v in self.product_template_attribute_value_ids
-            )
-
     def _import_attribute_values(self):
         raise ValueError('This field can only be used to import products.')
 
     def _load_records(self, data_list, update=False):
+        PT = self.with_context(from_template_import=True)
         data_list_products = [data for data in data_list if data['values'].get('import_attribute_values')]
         data_list_templates = [data for data in data_list if not data['values'].get('import_attribute_values') and not data['values'].pop('import_attribute_values', None)]
-        templates = super()._load_records(data_list_templates, update)
+        templates = super(ProductTemplate, PT)._load_records(data_list_templates, update)
         if data_list_products:
-            return templates + self.env['product.product']._load_records(data_list_products, update).product_tmpl_id
+            return templates + PT.env['product.product']._load_records(data_list_products, update).product_tmpl_id
         return templates
 
     @api.model_create_multi
