@@ -1227,6 +1227,7 @@ class DiscussChannel(models.Model):
             Store.Attr("avatar_cache_key", predicate=is_channel_or_group),
             "channel_type",
             "create_uid",
+            "create_date",
             Store.Many(
                 "channel_member_ids",
                 only_data=True,
