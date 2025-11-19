@@ -759,9 +759,9 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         initial_product = sale_order.order_line.product_id
         picking.picking_type_id.show_operations = True  # Could be false without demo data, as the lot group is disabled
         picking_form = Form(picking)
-        with picking_form.move_ids.edit(0) as move:
+        with picking_form.non_scrapped_move_ids.edit(0) as move:
             move.quantity = 5
-        with picking_form.move_ids.new() as new_move:
+        with picking_form.non_scrapped_move_ids.new() as new_move:
             new_move.product_id = product_inv_on_order
             new_move.quantity = 5
         picking = picking_form.save()
@@ -800,9 +800,9 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         picking = sale_order.picking_ids
 
         picking_form = Form(picking)
-        with picking_form.move_ids.edit(0) as move:
+        with picking_form.non_scrapped_move_ids.edit(0) as move:
             move.quantity = 5
-        with picking_form.move_ids.new() as new_move:
+        with picking_form.non_scrapped_move_ids.new() as new_move:
             new_move.product_id = product_inv_on_delivered
             new_move.quantity = 5
         picking = picking_form.save()
@@ -849,7 +849,7 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         pick = sale_order.picking_ids.filtered(lambda p: p.picking_type_code == 'internal')
         pick.picking_type_id.show_operations = True  # Could be false without demo data, as the lot group is disabled
         picking_form = Form(pick)
-        with picking_form.move_ids.edit(0) as move:
+        with picking_form.non_scrapped_move_ids.edit(0) as move:
             move.quantity = 10
         pick = picking_form.save()
         pick.move_ids.picked = True
@@ -858,7 +858,7 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         delivery = sale_order.picking_ids.filtered(lambda p: p.picking_type_code == 'outgoing')
         delivery.picking_type_id.show_operations = True  # Could be false without demo data, as the lot group is disabled
         picking_form = Form(delivery)
-        with picking_form.move_ids.edit(0) as move:
+        with picking_form.non_scrapped_move_ids.edit(0) as move:
             move.quantity = 10
         delivery = picking_form.save()
         delivery.move_ids.picked = True
@@ -880,9 +880,9 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         pick = sale_order.picking_ids.filtered(lambda p: p.picking_type_code == 'internal')
 
         picking_form = Form(pick)
-        with picking_form.move_ids.edit(0) as move:
+        with picking_form.non_scrapped_move_ids.edit(0) as move:
             move.quantity = 10
-        with picking_form.move_ids.new() as new_move:
+        with picking_form.non_scrapped_move_ids.new() as new_move:
             new_move.product_id = product_inv_on_order
             new_move.quantity = 10
         pick = picking_form.save()
@@ -891,9 +891,9 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
 
         delivery = sale_order.picking_ids.filtered(lambda p: p.picking_type_code == 'outgoing')
         picking_form = Form(delivery)
-        with picking_form.move_ids.edit(0) as move:
+        with picking_form.non_scrapped_move_ids.edit(0) as move:
             move.quantity = 10
-        with picking_form.move_ids.edit(1) as new_move:
+        with picking_form.non_scrapped_move_ids.edit(1) as new_move:
             new_move.quantity = 10
         delivery = picking_form.save()
         delivery.move_ids.picked = True
