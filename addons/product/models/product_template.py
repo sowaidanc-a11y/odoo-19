@@ -513,7 +513,11 @@ class ProductTemplate(models.Model):
         return ['barcode', 'default_code', 'standard_price', 'volume', 'weight', 'product_properties']
 
     def _export_attribute_values(self):
-        raise ValueError('This field can only be used on "product.product" to import and export.')
+        for p in self:
+            p.import_attribute_values = ','.join(
+                f'{v.attribute_line_id.attribute_id.name}:{v.product_attribute_value_id.name}'
+                for v in self.product_template_attribute_value_ids
+            )
 
     def _import_attribute_values(self):
         raise ValueError('This field can only be used to import products.')
