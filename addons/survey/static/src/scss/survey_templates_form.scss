@@ -417,11 +417,36 @@ _::-webkit-full-page-media, _:future, :root .o_survey_wrap {
     }
 }
 
+@keyframes vertical-marquee {
+    0% {
+        transform: translateY(0);
+    }
+    35% { // Spend more time on top positions
+        transform: translateY(0);
+    }
+    98% {  // Scroll back up so viewers are not lost
+        transform: translateY(var(--surveyLeaderboardTranslateY));  // defined in JS
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
 .o_survey_session_leaderboard {
     font-size: 1.4rem;
 
     .o_survey_session_leaderboard_container {
         height: calc(2.8rem * 15);
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        &::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+        .o_survey_leaderboard_scores {
+            animation: vertical-marquee 10s ease-in-out infinite;  // duration adjusted in JS
+        }
     }
 
     .o_survey_session_leaderboard_item {

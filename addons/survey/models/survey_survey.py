@@ -5,6 +5,7 @@ import uuid
 from collections import defaultdict
 
 import werkzeug
+from dateutil.relativedelta import relativedelta
 
 from odoo import api, exceptions, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -914,6 +915,17 @@ class SurveySurvey(models.Model):
             self.sudo().write({'session_state': 'in_progress'})
             self.sudo().flush_recordset(['session_state'])
 
+    def _session_switch_question(self, go_back=False):
+        self.ensure_one()
+        if next_question := self._get_session_next_question(go_back):
+            self.write({
+                "session_question_can_answer": True,
+                "session_question_id": next_question.id,
+                "session_question_start_time": fields.Datetime.now() + relativedelta(seconds=1),
+            })
+            return next_question
+        return None
+
     def _get_session_next_question(self, go_back):
         self.ensure_one()
 
@@ -984,7 +996,7 @@ class SurveySurvey(models.Model):
             'id',
             'nickname',
             'scoring_total',
-        ], limit=15, order="scoring_total desc")
+        ], limit=30, order="scoring_total desc")
 
         if leaderboard and self.session_state == 'in_progress' and \
            any(answer.answer_score for answer in self.session_question_id.suggested_answer_ids):

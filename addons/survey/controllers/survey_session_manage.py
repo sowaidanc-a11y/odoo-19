@@ -100,18 +100,10 @@ class UserInputSession(http.Controller):
         if survey.session_state == 'ready':
             survey._session_open()
 
-        next_question = survey._get_session_next_question(go_back)
-
-        # using datetime.datetime because we want the millis portion
-        if next_question:
-            now = datetime.datetime.now()
-            survey.write({
-                'session_question_can_answer': True,
-                'session_question_id': next_question.id,
-                'session_question_start_time': fields.Datetime.now() + relativedelta(seconds=1)
-            })
+        if survey._session_switch_question(go_back):
+            # using datetime.datetime because we want the millis portion
             request.env['bus.bus']._sendone(survey.access_token, 'next_question', {
-                'question_start': now.timestamp()
+                'question_start': datetime.datetime.now().timestamp()
             })
 
             template_values = self._prepare_manage_session_values(survey)
@@ -121,8 +113,7 @@ class UserInputSession(http.Controller):
                 'background_image_url': survey.session_question_id.background_image_url,
                 'question_html': request.env['ir.qweb']._render('survey.user_input_session_manage_content', template_values)
             }
-        else:
-            return {}
+        return {}
 
     @http.route('/survey/session/results/<string:survey_token>', type='jsonrpc', auth='user', website=True)
     def survey_session_results(self, survey_token, **kwargs):

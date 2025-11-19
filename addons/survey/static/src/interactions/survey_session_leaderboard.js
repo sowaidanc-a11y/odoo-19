@@ -75,15 +75,10 @@ export class SurveySessionLeaderboard extends Interaction {
         this.waitFor(Promise.all([fadeOutPromise, leaderboardPromise])).then(
             this.protectSyncAfterAsync((results) => {
                 const leaderboardResults = results[1];
-                const renderedTemplate = document.createElement("div");
                 const parser = new DOMParser();
                 const parsedResults = parser.parseFromString(leaderboardResults, "text/html").body
                     .firstChild;
-                if (parsedResults) {
-                    // In case of scored survey with no participants, parsedResults
-                    // would be null and it would break the insert below
-                    this.insert(parsedResults, renderedTemplate);
-                }
+                const renderedTemplate = parsedResults || document.createElement("div");
                 this.insert(
                     renderedTemplate,
                     this.el.querySelector(".o_survey_session_leaderboard_container")
@@ -102,6 +97,7 @@ export class SurveySessionLeaderboard extends Interaction {
                 fadeIn(this.el, this.fadeInOutTime, async () => {
                     if (ev.detail.isScoredQuestion) {
                         await this.waitFor(this.showQuestionScores());
+                        this.updateAutoScrollStyle();
                         await this.waitFor(this.sumScores());
                         await this.waitFor(this.reorderScores());
                         this.leaderboardAnimationPhase = null;
@@ -197,6 +193,23 @@ export class SurveySessionLeaderboard extends Interaction {
             });
         }, 1800);
         return animationPromise;
+    }
+
+    /**
+     * Update auto-scroll animation parameters
+     */
+    updateAutoScrollStyle() {
+        const content = this.el.querySelector('.o_survey_leaderboard_scores');
+        const container = this.el.querySelector('.o_survey_session_leaderboard_container');
+        const contentHeight = content.scrollHeight;
+        const containerHeight = container.clientHeight;
+        if (contentHeight <= containerHeight) {
+            return;
+        }
+        const translateYValue = `${-(contentHeight - containerHeight)}px`;
+        const duration = (contentHeight / containerHeight) * 12;
+        document.documentElement.style.setProperty('--surveyLeaderboardTranslateY', translateYValue);
+        content.style.animationDuration = `${duration}s`;
     }
 
     /**
