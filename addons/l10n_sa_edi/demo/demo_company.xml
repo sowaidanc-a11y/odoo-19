@@ -3,7 +3,7 @@
 
     <record id="base.partner_demo_company_sa" model="res.partner">
         <field name="vat">399999999900003</field>
-        <field name="state_id" ref="base.state_sa_70"/>
+        <field name="state_id" ref="base.state_sa_001"/>
         <field name="street2">Somewhere close to Mecca</field>
         <field name="l10n_sa_edi_building_number">1234</field>
         <field name="l10n_sa_edi_plot_identification">1234</field>
@@ -16,7 +16,7 @@
         <field name="street">Al Amir Mohammed Bin Abdul Aziz Street</field>
         <field name="city">المدينة المنورة</field>
         <field name="country_id" ref="base.sa"/>
-        <field name="state_id" ref="base.state_sa_70"/>
+        <field name="state_id" ref="base.state_sa_001"/>
         <field name="zip">42318</field>
         <field name="phone">+966 55 777 8888</field>
         <field name="email">info@company.saexample.com</field>
@@ -30,7 +30,7 @@
         <field name="street2">Ammi Saysi</field>
         <field name="city">المدينة المنورة</field>
         <field name="country_id" ref="base.sa"/>
-        <field name="state_id" ref="base.state_sa_70"/>
+        <field name="state_id" ref="base.state_sa_001"/>
         <field name="zip">42317</field>
         <field name="vat">311112111111113</field>
         <field name="company_type">company</field>
