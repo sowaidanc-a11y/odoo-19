@@ -403,7 +403,7 @@ export class FormOptionPlugin extends Plugin {
     }
     async fetchAuthorizedFields(formEl) {
         // Combine model and fields into cache key.
-        const model = formEl.dataset.model_name;
+        const model = getModelName(formEl);
         const propertyOrigins = {};
         const parts = [model];
         for (const hiddenInputEl of [...formEl.querySelectorAll("input[type=hidden]")].sort(
@@ -749,6 +749,12 @@ export class FormOptionPlugin extends Plugin {
      * @param {HTMLElement} params.snippetEl - The dropped snippet element.
      */
     async onSnippetDropped({ snippetEl }) {
+        if (snippetEl.dataset.snippet?.includes("form") && snippetEl.closest("form")) {
+            this.services.notification.add(_t("You cannot drop a form inside another form."), {
+                type: "warning",
+            });
+            return true;
+        }
         // Re-render the fields to ensure each field gets a unique ID.
         await this.rerenderFieldsInElement(snippetEl);
     }
