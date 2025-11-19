@@ -11,7 +11,11 @@
                      role="alert"
                      invisible="code != 'ogone'">
                     This provider is deprecated.
-                    Consider disabling it and moving to <strong>Stripe</strong>.
+                    Please install
+                    <a type="object" name="action_open_worldline_provider">
+                        Worldline
+                    </a>
+                    provider from apps and it will migrate your data to <strong>Worldline</strong>
                 </div>
             </xpath>
             <group name="provider_credentials" position="inside">
