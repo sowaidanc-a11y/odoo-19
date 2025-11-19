@@ -2,6 +2,8 @@
 
 import re
 
+from collections import defaultdict
+
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
@@ -51,6 +53,7 @@ class ProductProduct(models.Model):
     product_template_attribute_value_ids = fields.Many2many('product.template.attribute.value', relation='product_variant_combination', string="Attribute Values", ondelete='restrict')
     product_template_variant_value_ids = fields.Many2many('product.template.attribute.value', relation='product_variant_combination',
                                                           domain=[('attribute_line_id.value_count', '>', 1)], string="Variant Values", ondelete='restrict')
+    import_attribute_values = fields.Char(compute='_export_attribute_values')
     combination_indices = fields.Char(compute='_compute_combination_indices', store=True, index=True)
     is_product_variant = fields.Boolean(compute='_compute_is_product_variant')
 
@@ -424,6 +427,224 @@ class ProductProduct(models.Model):
                 'message': message,
             }
         }
+
+    @api.depends('product_template_attribute_value_ids')
+    def _export_attribute_values(self):
+        for p in self:
+            p.import_attribute_values = ','.join(
+                f'{v.attribute_line_id.attribute_id.name}:{v.product_attribute_value_id.name}'
+                for v in self.product_template_attribute_value_ids
+            )
+
+    def _load_records_write(self, values):
+        import_attribute_values = values.pop('import_attribute_values', '')
+        if not import_attribute_values:
+            return super()._load_records_write(values)
+
+        attribute_values = import_attribute_values.split(',')
+        existing_values = self.import_attribute_values.split(',')
+        wrong = len(attribute_values) != len(existing_values)
+        if not wrong:
+            for value in attribute_values:
+                *_, attribute_name, value_name = f':{value}'.rsplit(':')
+                if attribute_name:
+                    wrong = f'{attribute_name}:{value_name}' not in existing_values
+                else:
+                    wrong = all(v.endswith(f':{value_name}') for v in existing_values)
+        if wrong:
+            raise ValueError('Unable to update the attribute value of a product.'
+                f'{import_attribute_values!r} is not equivalent to {",".join(existing_values)!r} for {self.get_external_id()[self.id]!r}, {self.id}')
+
+        if import_attribute_values:
+            for key in list(values):
+                if not values[key]:
+                    values.pop(key)
+
+        return super()._load_records_write(values)
+
+    def _load_records_create(self, data_list):
+        with_import_values = [vals for vals in data_list if vals.get('import_attribute_values')]
+        if not with_import_values:
+            return super()._load_records_create(data_list)
+
+        for vals in with_import_values:
+            vals['name'] = (vals.get('name') or '').strip()
+
+        if any(not vals['name'] and not vals.get('product_tmpl_id') for vals in with_import_values):
+            raise ValueError('Unable to import products with attribute values but without name of product set')
+
+        PT = self.env['product.template'].with_context(create_product_product=False, update_product_template_attribute_values=True).sudo()
+        PA = PT.env['product.attribute']
+        PAV = PT.env['product.attribute.value']
+        PTAL = PT.env['product.template.attribute.line']
+
+        ###############################################
+        # Search product.attribute.value or create it #
+        ###############################################
+
+        attribute_to_values = defaultdict(set)  # attribute_name => list[value_name]
+        attribute_to_values[''] = set()
+        for vals in with_import_values:
+            for value in vals['import_attribute_values'].split(','):
+                *_, attribute_name, value_name = f':{value}'.rsplit(':')
+                attribute_to_values[attribute_name.strip()].add(value_name.strip())
+
+        pa_pav_records = {}  # (attribute_name, value_name) => Record<'product.attribute.value'>
+        pa_records = {}  # attribute_name => Record<'product.attribute'>
+        values_to_create = []
+        for attribute_name in reversed(attribute_to_values):  # search for and create the value without attributes last
+            value_names = attribute_to_values[attribute_name]
+            # search attribute values
+            domain = Domain('name', 'in', value_names)
+            if attribute_name:
+                domain &= Domain('attribute_id.name', '=', attribute_name)
+            for pav in PAV.search(domain):
+                if not attribute_name and len([v for (a, v) in pa_pav_records if a and v == pav.name]) > 1:
+                    raise ValueError(f'Unable to import products with attribute values that are not unique: {pav.name!r}')
+                pa_pav_records[(attribute_name, pav.name)] = pav
+                pa_pav_records[('', pav.name)] = pav
+                pa_records[attribute_name] = pav.attribute_id
+            # create missing attribute values
+            if attribute_name and attribute_name not in pa_records:
+                pa_records[attribute_name] = PA.create({
+                    'name': attribute_name,
+                    'create_variant': 'no_variant',
+                    'display_type': 'radio',
+                })
+
+            # prepare to create missing attribute values
+            if attribute_name:
+                missings = {key for value_name in value_names if (key := (attribute_name, value_name)) not in pa_pav_records}
+            else:
+                missings = {(attribute_name, value_name) for value_name in value_names if all(v != value_name for (a, v) in pa_pav_records)}
+            if missings and not attribute_name:
+                raise ValueError(f'Unable to create a product without his attribute name (defined as: attribute:value): {missings!r}')
+            values_to_create.extend(missings)
+            pa_pav_records.update({key: None for key in missings})
+
+        if values_to_create:
+            # create missing attribute values
+            pav = PAV.create([
+                { 'name': value_name, 'attribute_id': pa_records[attribute_name].id }
+                for attribute_name, value_name in values_to_create
+            ])
+            pa_pav_records.update(dict(zip(
+                [
+                    (attribute_name, value_name)
+                    for attribute_name, value_name in values_to_create
+                ],
+                pav
+            )))
+            pa_pav_records.update(dict(zip(
+                [
+                    ('', value_name)
+                    for _, value_name in values_to_create
+                ],
+                pav
+            )))
+
+        ########################################
+        # Search product.template or create it #
+        ########################################
+
+        product_templates = PT.search(
+            Domain('name', 'in', [vals['name'] for vals in data_list]) |
+            Domain('id', 'in', [vals.get('product_tmpl_id') for vals in data_list]))
+        pt_records = {  # template_name => Record<'product.template'>
+            p[k]: p
+            for p in product_templates
+            for k in ('id', 'name')
+        }
+        pt_values = {}
+        for vals in with_import_values:
+            if vals['name'] and vals['name'] not in pt_records and vals['name'] not in pt_values:
+                pt_values[vals['name']] = {key: value for key, value in vals.items() if key != 'import_attribute_values'}
+
+        templates = PT.create(list(pt_values.values()))
+        products_to_remove = templates.product_variant_ids
+        pt_records.update(dict(zip([name for name in pt_values], templates)))
+
+        ############################################################################
+        # Create product.template.attribute.line if not exists or update value_ids #
+        ############################################################################
+
+        pt_to_attribute_to_values = defaultdict(list)  # (template_id, attribute_id) => list(Record<'product.attribute.value'>)
+        for vals in with_import_values:
+            for value in vals['import_attribute_values'].split(','):
+                *_, attribute_name, value_name = f':{value}'.rsplit(':')
+                pt = pt_records.get(vals['name']) or pt_records[vals.get('product_tmpl_id')]
+                pav = pa_pav_records[(attribute_name.strip(), value_name.strip())]
+                pt_to_attribute_to_values[(pt.id, pav.attribute_id.id)].append(pav)
+        domain = Domain(False)
+        for template_id, attribute_id in pt_to_attribute_to_values:
+            domain |= (Domain('product_tmpl_id', '=', template_id) &
+                        Domain('attribute_id', '=', attribute_id))
+        template_attribute_to_ptal = {  # (template_id, attribute_id) => ptal
+            (ptal.product_tmpl_id.id, ptal.attribute_id.id): ptal
+            for ptal in PTAL.search(domain)
+        }
+        ptal_to_create = []
+        for (template_id, attribute_id), pavs in pt_to_attribute_to_values.items():
+            ptal = template_attribute_to_ptal.get((template_id, attribute_id))
+            if ptal:
+                # add the new value ids
+                ptal.value_ids = ptal.value_ids.union(*pavs)
+            else:
+                ptal_to_create.append({
+                    'product_tmpl_id': template_id,
+                    'attribute_id': attribute_id,
+                    'value_ids': [value.id for value in pavs],
+                })
+        if ptal_to_create:
+            ptal = PTAL.create(ptal_to_create)
+            template_attribute_to_ptal.update(dict(zip(
+                [(val['product_tmpl_id'], val['attribute_id']) for val in ptal_to_create],
+                ptal
+            )))
+
+        ############################################
+        # Get the product.template.attribute.value #
+        ############################################
+
+        template_value_to_ptav = {  # (template_id, value_id) => Record<'product.template.attribute.value'>
+            (template_id, pav.id):
+                template_attribute_to_ptal[(template_id, attribute_id)]
+                    .product_template_value_ids.filtered(lambda v: v.product_attribute_value_id.id == pav.id)
+            for (template_id, attribute_id), pavs in pt_to_attribute_to_values.items()
+            for pav in pavs
+        }
+
+        ##################################################
+        # Update data to import without constraint error #
+        ##################################################
+
+        template_info_added = set()
+        for vals in with_import_values:
+            name = vals.pop('name')
+            if not vals.get('product_tmpl_id'):
+                vals['product_tmpl_id'] = pt_records[name].id
+
+            vals['product_template_attribute_value_ids'] = [
+                template_value_to_ptav[(vals['product_tmpl_id'], pav.id)].id
+                for value in vals.pop('import_attribute_values').split(',')
+                if ((p := f':{value}'.rsplit(':')) and
+                    (pav := pa_pav_records[(p[-2].strip(), p[-1].strip())]))
+            ]
+            template_info_added.add(vals['product_tmpl_id'])
+
+        for vals in data_list:
+            for key in list(vals):
+                if vals[key] is False and self._fields[key].type != 'boolean':
+                    vals.pop(key)
+
+        products = super()._load_records_create(data_list)
+        products_to_remove.unlink()
+        return products
+
+    def _load_records(self, data_list, update=False):
+        if not self.env.context.get('from_template_import'):
+            return super()._load_records(data_list, update)
+        return super()._load_records(data_list, update)
 
     @api.model_create_multi
     def create(self, vals_list):
