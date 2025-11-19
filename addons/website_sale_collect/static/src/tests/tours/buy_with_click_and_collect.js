@@ -73,7 +73,7 @@ registry.category('web_tour.tours').add(
             },
             tourUtils.confirmOrder(),
             {
-                content: "Select `Pay on site`  payment method",
+                content: "Select `Pay on Site`  payment method",
                 trigger: 'input[name="o_payment_radio"][data-payment-method-code="pay_on_site"]',
                 run: 'click',
             },

@@ -2,13 +2,23 @@
 
 import json
 
-from odoo import models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.http import request
 
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
+
+    pending_on_site_transaction_id = fields.Many2one(
+        comodel_name='payment.transaction',
+        compute='_compute_pending_on_site_transaction_id',
+        compute_sudo=True,
+    )
+    pending_on_site_amount = fields.Float(
+        compute='_compute_pending_on_site_amount',
+        compute_sudo=True,
+    )
 
     def _compute_warehouse_id(self):
         """Override of `website_sale_stock` to avoid recomputations for in_store orders
@@ -34,6 +44,25 @@ class SaleOrder(models.Model):
                 order.partner_id, delivery=order.warehouse_id.partner_id
             )
         super(SaleOrder, self - in_store_orders)._compute_fiscal_position_id()
+
+    @api.depends('transaction_ids')
+    def _compute_pending_on_site_transaction_id(self):
+        for order in self:
+            order.pending_on_site_transaction_id = next((
+                tx for tx in order.transaction_ids
+                if tx.provider_id.custom_mode == 'on_site' and tx.state == 'pending'
+            ), False)
+
+    @api.depends('pending_on_site_transaction_id')
+    def _compute_pending_on_site_amount(self):
+        for order in self:
+            order.pending_on_site_amount = order.pending_on_site_transaction_id.amount
+
+    def action_collect_on_site_payment(self):
+        self.pending_on_site_transaction_id._set_done(
+            state_message=self.env._("On site payment collected."),
+        )
+        self.pending_on_site_transaction_id._post_process()
 
     def _set_delivery_method(self, delivery_method, rate=None):
         """Override of `website_sale` to recompute warehouse and fiscal position when a new

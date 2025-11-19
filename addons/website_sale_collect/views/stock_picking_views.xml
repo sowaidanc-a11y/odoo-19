@@ -5,6 +5,42 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
         <field name="arch" type="xml">
+            <sheet position="before">
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    invisible="not order_pending_on_site_transaction_id"
+                >
+                    Payment to collect:
+                    <field
+                        name="order_pending_on_site_amount"
+                        widget="monetary"
+                        options="{'currency_field': 'order_currency_id'}"
+                    />
+                </div>
+            </sheet>
+            <button name="button_validate" position="attributes">
+                <attribute
+                    name="invisible" add="order_pending_on_site_transaction_id" separator=" or "
+                />
+            </button>
+            <button name="button_validate" position="before">
+                <button
+                    string="Collect Payment"
+                    name="action_collect_on_site_payment"
+                    type="object"
+                    class="oe_highlight"
+                    invisible="not order_pending_on_site_transaction_id"
+                />
+                <button
+                    string="Validate"
+                    name="button_validate"
+                    type="object"
+                    invisible="state in ('draft', 'confirmed', 'done', 'cancel')"
+                    groups="stock.group_stock_user"
+                    data-hotkey="v"
+                />
+            </button>
             <button name="send_to_shipper" position="attributes">
                 <attribute name="invisible" add="delivery_type == 'in_store'" separator=" or "/>
             </button>

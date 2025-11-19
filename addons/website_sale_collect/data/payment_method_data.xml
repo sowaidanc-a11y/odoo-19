@@ -2,7 +2,7 @@
 <odoo>
 
     <record id="payment_method_pay_on_site" model="payment.method">
-        <field name="name">Pay on site</field>
+        <field name="name">Pay on Site</field>
         <field name="code">pay_on_site</field>
         <field name="sequence">1000</field>
         <field name="image" type="base64" file="website_sale_collect/static/img/pay_on_site.png"/>

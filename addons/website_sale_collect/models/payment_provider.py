@@ -9,7 +9,7 @@ from odoo.addons.website_sale_collect import const
 class PaymentProvider(models.Model):
     _inherit = 'payment.provider'
 
-    custom_mode = fields.Selection(selection_add=[('on_site', "Pay on site")])
+    custom_mode = fields.Selection(selection_add=[('on_site', "Pay on Site")])
 
     # === CRUD METHODS === #
 
@@ -63,3 +63,8 @@ class PaymentProvider(models.Model):
             )
 
         return compatible_providers
+
+    def _get_provider_payment_method(self, code):
+        if not (self.code == code == 'custom' and self.custom_mode == 'on_site'):
+            return super()._get_provider_payment_method(code)
+        return self.env.ref('website_sale_collect.account_payment_method_on_site_in')
