@@ -323,10 +323,10 @@ export class SuggestionService {
             if (!isPublicChannel1 && isPublicChannel2) {
                 return 1;
             }
-            if (c1.hasSelfAsMember && !c2.hasSelfAsMember) {
+            if (c1.channel.hasSelfAsMember && !c2.channel.hasSelfAsMember) {
                 return -1;
             }
-            if (!c1.hasSelfAsMember && c2.hasSelfAsMember) {
+            if (!c1.channel.hasSelfAsMember && c2.channel.hasSelfAsMember) {
                 return 1;
             }
             const cleanedDisplayName1 = cleanTerm(c1.displayName);
