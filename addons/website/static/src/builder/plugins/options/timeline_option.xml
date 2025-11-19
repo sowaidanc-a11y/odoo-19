@@ -1,18 +1,91 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
+<t t-name="website.s_timeline_row_single_side">
+    <div t-att-class="'s_timeline_row position-relative d-flex gap-md-5 pb-4' + (isRightSided ? ' flex-column flex-md-row' : '')" data-name="Milestone">
+        <div class="o_dot_line position-absolute top-0 bottom-0 w-0 mb-1 border-start pe-none"/>
+        <span
+            class="o_dot o_not_editable position-absolute translate-middle-x rounded-circle pe-none"/>
+        <div t-if="isRightSided" class="s_timeline_content w-0 w-md-100 h-0"/>
+        <div class="s_timeline_content w-100 ps-4 ps-md-0">
+            <div t-att-class="'s_timeline_card s_card card my-0 ms-auto' + (!isRightSided ? ' text-md-end' : '')"
+                style="border-width: 0px !important;" data-vxml="001" data-snippet="s_card"
+                data-name="Milestone Event">
+                <div class="card-body">
+                    <small class="text-muted">07/11/2025</small>
+                    <h3 class="h4-fs card-title">
+                        <t t-out="isRightSided ? 'Latest ' : 'First '"/>Feature
+                    </h3>
+                    <p class="card-text">A timeline is a graphical representation on which
+                        important events are marked.</p>
+                </div>
+            </div>
+        </div>
+        <div t-if="!isRightSided" class="s_timeline_content w-0 w-md-100 h-0"/>
+    </div>
+</t>
+
+<t t-name="website.s_timeline_row_both_side">
+    <div class="s_timeline_row position-relative d-flex gap-md-5 flex-column flex-md-row pb-4" data-name="Milestone">
+        <div class="o_dot_line position-absolute top-0 bottom-0 w-0 mb-1 border-start pe-none"/>
+        <span class="o_dot o_not_editable position-absolute translate-middle-x rounded-circle pe-none" contenteditable="false"/>
+        <div class="s_timeline_content w-100 ps-4 ps-md-0">
+            <div class="s_timeline_card s_card card my-0 me-auto text-md-end" style="border-width: 0px !important;" data-vxml="001" data-snippet="s_card" data-name="Milestone Event">
+                <div class="card-body">
+                    <small class="text-muted">07/11/2025</small>
+                    <h3 class="h4-fs card-title">Second Feature</h3>
+                    <p class="card-text">A timeline is a graphical representation on which important events are marked.</p>
+                </div>
+            </div>
+        </div>
+        <div class="s_timeline_content w-100 ps-4 ps-md-0">
+            <div class="s_timeline_card s_card card my-0 me-auto" style="border-width: 0px !important;" data-vxml="001" data-snippet="s_card" data-name="Milestone Event">
+                <div class="card-body">
+                    <small class="text-muted">07/11/2025</small>
+                    <h3 class="h4-fs card-title">Third Feature</h3>
+                    <p class="card-text">A timeline is a visual display that highlights significant events in chronological order.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</t>
+
+<t t-name="website.s_timeline_row_left">
+    <t t-call="website.s_timeline_row_single_side">
+        <t t-set="isRightSided" t-value="false"/>
+    </t>
+</t>
+
+<t t-name="website.s_timeline_row_right">
+    <t t-call="website.s_timeline_row_single_side">
+        <t t-set="isRightSided" t-value="true"/>
+    </t>
+</t>
+
 <t t-name="website.TimelineOption">
-    <BuilderRow label.translate="Date">
+    <BuilderRow label.translate="Add Milestones">
         <BuilderButton
             type="'success'"
-            action="'addItem'"
-            actionParam="'.s_timeline_row'"
-            actionValue="'beforebegin'"
+            action="'addMilestone'"
+            actionValue="'left'"
             preview="false">
-            Add Date
+            Left
+        </BuilderButton>
+        <BuilderButton
+            type="'success'"
+            action="'addMilestone'"
+            actionValue="'both_side'"
+            preview="false">
+            Both
+        </BuilderButton>
+        <BuilderButton
+            type="'success'"
+            action="'addMilestone'"
+            actionValue="'right'"
+            preview="false">
+            Right
         </BuilderButton>
     </BuilderRow>
 </t>
 
 </templates>
-
