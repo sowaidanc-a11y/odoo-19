@@ -18,13 +18,45 @@
     </record>
 </data>
 
-<!-- AE : United Arab Emirates -->
-    <record id="hr_holidays.l10n_ae_leave_type_sick_leave_50" model="hr.leave.type">
-        <field name="work_entry_type_id" ref="hr_work_entry.uae_sick_leave_50_entry_type"/>
+<!-- AU: Australia -->
+    <record id="hr_holidays.l10n_au_leave_type_annual_leave" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_annual_leave" />
     </record>
 
-    <record id="hr_holidays.l10n_ae_leave_type_sick_leave_0" model="hr.leave.type">
-        <field name="work_entry_type_id" ref="hr_work_entry.uae_sick_leave_0_entry_type"/>
+    <record id="hr_holidays.l10n_au_leave_type_long_service_leave" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_long_service_leave" />
+    </record>
+
+    <record id="hr_holidays.l10n_au_leave_type_personal_leave" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_personal_leave" />
+    </record>
+
+    <record id="hr_holidays.l10n_au_leave_type_paid_parental_leave" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_parental" />
+    </record>
+
+    <record id="hr_holidays.l10n_au_leave_type_workers_compensation" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_compensation" />
+    </record>
+
+    <record id="hr_holidays.l10n_au_leave_type_ancillary_defence_leave" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_defence" />
+    </record>
+
+    <record id="hr_holidays.l10n_au_leave_type_rostered_days_off" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_rostered_days_off" />
+    </record>
+
+    <record id="hr_holidays.l10n_au_leave_type_time_off_in_lieu" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_time_off_in_lieu" />
+    </record>
+
+    <record id="hr_holidays.l10n_au_leave_type_family_domestic_violence_leave" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_family_domestic_violence_leave" />
+    </record>
+
+    <record id="hr_holidays.l10n_au_leave_type_community_service_leave" model="hr.leave.type">
+        <field name="work_entry_type_id" ref="hr_work_entry.l10n_au_work_entry_type_community_service_leave" />
     </record>
 
 <!-- BE : Belgium -->

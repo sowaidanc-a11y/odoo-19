@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-07 18:35+0000\n"
-"PO-Revision-Date: 2025-11-07 18:35+0000\n"
+"POT-Creation-Date: 2025-11-18 07:12+0000\n"
+"PO-Revision-Date: 2025-11-18 07:12+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -438,14 +438,6 @@ msgid "1500.0"
 msgstr ""
 
 #. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_2_9
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_2_9
-#: model:account.tax,name:account.2_account_tax_us_purchase_2_9
-#: model:account.tax,name:account.2_account_tax_us_sale_2_9
-msgid "2.9%"
-msgstr ""
-
-#. module: account
 #: model:account.payment.term,name:account.account_payment_term_30days_early_discount
 msgid "2/7 Net 30"
 msgstr ""
@@ -538,11 +530,6 @@ msgid "30 Days"
 msgstr ""
 
 #. module: account
-#: model:account.payment.term,name:account.account_payment_term_advance
-msgid "30% Advance End of Following Month"
-msgstr ""
-
-#. module: account
 #: model:account.payment.term,name:account.account_payment_term_advance_60days
 msgid "30% Now, Balance 60 Days"
 msgstr ""
@@ -566,80 +553,8 @@ msgid "4.05"
 msgstr ""
 
 #. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_4_2
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_4_2
-#: model:account.tax,name:account.2_account_tax_us_purchase_4_2
-#: model:account.tax,name:account.2_account_tax_us_sale_4_2
-msgid "4.2%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_4_225
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_4_225
-#: model:account.tax,name:account.2_account_tax_us_purchase_4_225
-#: model:account.tax,name:account.2_account_tax_us_sale_4_225
-msgid "4.225%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_4_5
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_4_5
-#: model:account.tax,name:account.2_account_tax_us_purchase_4_5
-#: model:account.tax,name:account.2_account_tax_us_sale_4_5
-msgid "4.5%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_4_75
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_4_75
-#: model:account.tax,name:account.2_account_tax_us_purchase_4_75
-#: model:account.tax,name:account.2_account_tax_us_sale_4_75
-msgid "4.75%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_4_875
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_4_875
-#: model:account.tax,name:account.2_account_tax_us_purchase_4_875
-#: model:account.tax,name:account.2_account_tax_us_sale_4_875
-msgid "4.875%"
-msgstr ""
-
-#. module: account
 #: model:account.payment.term,name:account.account_payment_term_45days
 msgid "45 Days"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_5_3
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_5_3
-#: model:account.tax,name:account.2_account_tax_us_purchase_5_3
-#: model:account.tax,name:account.2_account_tax_us_sale_5_3
-msgid "5.3%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_5_5
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_5_5
-#: model:account.tax,name:account.2_account_tax_us_purchase_5_5
-#: model:account.tax,name:account.2_account_tax_us_sale_5_5
-msgid "5.5%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_5_6
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_5_6
-#: model:account.tax,name:account.2_account_tax_us_purchase_5_6
-#: model:account.tax,name:account.2_account_tax_us_sale_5_6
-msgid "5.6%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_5_75
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_5_75
-#: model:account.tax,name:account.2_account_tax_us_purchase_5_75
-#: model:account.tax,name:account.2_account_tax_us_sale_5_75
-msgid "5.75%"
 msgstr ""
 
 #. module: account
@@ -655,70 +570,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_statement
 msgid "534677881234"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_6_1
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_6_1
-#: model:account.tax,name:account.2_account_tax_us_purchase_6_1
-#: model:account.tax,name:account.2_account_tax_us_sale_6_1
-msgid "6.1%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_6_25
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_6_25
-#: model:account.tax,name:account.2_account_tax_us_purchase_6_25
-#: model:account.tax,name:account.2_account_tax_us_sale_6_25
-msgid "6.25%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_6_35
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_6_35
-#: model:account.tax,name:account.2_account_tax_us_purchase_6_35
-#: model:account.tax,name:account.2_account_tax_us_sale_6_35
-msgid "6.35%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_6_5
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_6_5
-#: model:account.tax,name:account.2_account_tax_us_purchase_6_5
-#: model:account.tax,name:account.2_account_tax_us_sale_6_5
-msgid "6.5%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_6_625
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_6_625
-#: model:account.tax,name:account.2_account_tax_us_purchase_6_625
-#: model:account.tax,name:account.2_account_tax_us_sale_6_625
-msgid "6.625%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_6_85
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_6_85
-#: model:account.tax,name:account.2_account_tax_us_purchase_6_85
-#: model:account.tax,name:account.2_account_tax_us_sale_6_85
-msgid "6.85%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_6_875
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_6_875
-#: model:account.tax,name:account.2_account_tax_us_purchase_6_875
-#: model:account.tax,name:account.2_account_tax_us_sale_6_875
-msgid "6.875%"
-msgstr ""
-
-#. module: account
-#: model:account.tax,invoice_label:account.2_account_tax_us_purchase_7_25
-#: model:account.tax,invoice_label:account.2_account_tax_us_sale_7_25
-#: model:account.tax,name:account.2_account_tax_us_purchase_7_25
-#: model:account.tax,name:account.2_account_tax_us_sale_7_25
-msgid "7.25%"
 msgstr ""
 
 #. module: account
@@ -2276,7 +2127,6 @@ msgid ""
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_accounting
 #: model:ir.model.fields,field_description:account.field_res_config_settings__module_account_accountant
 #: model:ir.ui.menu,name:account.account_account_menu
 #: model:ir.ui.menu,name:account.menu_finance_entries
@@ -2359,11 +2209,6 @@ msgid "Accounts Mapping of Fiscal Position"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_payable
-msgid "Accounts Payable"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_analytic_distribution_model__account_prefix
 msgid "Accounts Prefix"
 msgstr ""
@@ -2372,16 +2217,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.account_analytic_distribution_model_form_inherit
 #: model_terms:ir.ui.view,arch_db:account.account_analytic_distribution_model_tree_inherit
 msgid "Accounts Prefixes"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_receivable
-msgid "Accounts Receivable"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_pos_receivable
-msgid "Accounts Receivable (PoS)"
 msgstr ""
 
 #. module: account
@@ -2429,11 +2264,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Accrued total"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_acc_depreciation
-msgid "Accumulated Depreciation"
 msgstr ""
 
 #. module: account
@@ -2713,11 +2543,6 @@ msgid ""
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_administration_fees
-msgid "Administration Fees"
-msgstr ""
-
-#. module: account
 #: model:res.groups,name:account.group_account_manager
 msgid "Administrator"
 msgstr ""
@@ -2730,11 +2555,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "Advanced Settings"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_marketing
-msgid "Advertising & Marketing"
 msgstr ""
 
 #. module: account
@@ -2757,11 +2577,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_line__aggregation_formula
 msgid "Aggregation Formula Shortcut"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_airfare
-msgid "Airfare"
 msgstr ""
 
 #. module: account
@@ -2810,39 +2625,8 @@ msgid "All bank & cash journals"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_office_services
-msgid ""
-"All expenses made for your office or workplace that are not material goods"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_professional_insurance
-msgid "All fees related to insurance taken in the context of your business"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_social_security
-msgid "All fees related to social security contributions"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_fuel
-msgid "All fuel and gas expenses for a car/auto"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_raw_materials
-msgid "All goods purchased as raw materials used by your activity"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__move_to_hash_ids
 msgid "All moves that will be hashed"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_expense
-msgid "All other uncategorized expenses"
 msgstr ""
 
 #. module: account
@@ -3441,11 +3225,6 @@ msgid "August"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_auto_insurance
-msgid "Auto Insurance"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Auto-Complete"
 msgstr ""
@@ -3536,11 +3315,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_search
 msgid "Automation"
-msgstr ""
-
-#. module: account
-#: model:account.group,name:account.2_us_group_665
-msgid "Automobile Expenses"
 msgstr ""
 
 #. module: account
@@ -3667,9 +3441,7 @@ msgstr ""
 #: code:addons/account/models/account_journal.py:0
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_bank_journal_default_account_44
-#: model:account.account,name:account.2_bank_journal_default_account_149
 #: model:account.journal,name:account.1_bank
-#: model:account.journal,name:account.2_bank
 #: model:ir.model.fields,field_description:account.field_account_journal__bank_id
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__bank_id
 #: model:ir.model.fields,field_description:account.field_res_partner__bank_account_count
@@ -3739,11 +3511,6 @@ msgid ""
 msgstr ""
 
 #. module: account
-#: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__l10n_us_bank_account_type
-msgid "Bank Account Type"
-msgstr ""
-
-#. module: account
 #: model:ir.actions.act_window,name:account.action_account_supplier_accounts
 #: model:ir.model,name:account.model_res_partner_bank
 msgid "Bank Accounts"
@@ -3758,9 +3525,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_expense_finance
-#: model:account.account,name:account.2_account_account_us_bank_fees
 #: model:account.reconcile.model,name:account.1_bank_fees_reco
-#: model:account.reconcile.model,name:account.2_bank_fees_reco
 msgid "Bank Fees"
 msgstr ""
 
@@ -3788,11 +3553,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_search
 msgid "Bank Reconciliation Move preset"
-msgstr ""
-
-#. module: account
-#: model:account.group,name:account.2_us_group_650
-msgid "Bank Service Charges"
 msgstr ""
 
 #. module: account
@@ -3830,7 +3590,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_account_journal_suspense_account_id
-#: model:account.account,name:account.2_account_journal_suspense_account_id
 msgid "Bank Suspense Account"
 msgstr ""
 
@@ -3948,11 +3707,6 @@ msgid "Based on Payment"
 msgstr ""
 
 #. module: account
-#: model:res.groups,name:account.group_account_basic
-msgid "Basic"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__batch_payment_sequence_id
 msgid "Batch Payment Sequence"
 msgstr ""
@@ -4058,16 +3812,6 @@ msgid "Bills Late"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_legal
-msgid "Bills from lawyers, fees paid to the justice system"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_accounting
-msgid "Bills from your bookkeeper or accounting firm"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Bills to Pay"
 msgstr ""
@@ -4085,7 +3829,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_to_receive_pay
-#: model:account.account,name:account.2_account_account_us_to_receive_pay
 msgid "Bills to receive"
 msgstr ""
 
@@ -4106,6 +3849,11 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__body_has_template_value
 msgid "Body content is the same as the template"
+msgstr ""
+
+#. module: account
+#: model:res.groups,name:account.group_account_user
+msgid "Bookkeeper"
 msgstr ""
 
 #. module: account
@@ -4141,23 +3889,8 @@ msgid "Budgets"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_buildings
-msgid "Buildings"
-msgstr ""
-
-#. module: account
 #: model:ir.model,name:account.model_account_document_import_mixin
 msgid "Business document import mixin"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_licenses
-msgid "Business licenses and permits that your company must pay to operate"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_local_tax
-msgid "Business or income taxes owed to local or municipal governments"
 msgstr ""
 
 #. module: account
@@ -4357,7 +4090,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_capital
-#: model:account.account,name:account.2_account_account_us_capital
 msgid "Capital"
 msgstr ""
 
@@ -4377,7 +4109,6 @@ msgstr ""
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_journal.py:0
-#: model:account.account,name:account.1_cash_journal_default_account_160
 #: model:ir.model.fields.selection,name:account.selection__account_journal__type__cash
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
@@ -4387,16 +4118,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "Cash Account"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.1_cash_journal_default_account_157
-msgid "Cash Bakery"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.1_cash_journal_default_account_159
-msgid "Cash Bar"
 msgstr ""
 
 #. module: account
@@ -4427,18 +4148,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.journal,name:account.1_caba
-#: model:account.journal,name:account.2_caba
 msgid "Cash Basis Taxes"
 msgstr ""
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__cash_basis_transition_account_id
 msgid "Cash Basis Transition Account"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.1_cash_journal_default_account_156
-msgid "Cash Clothes Shop"
 msgstr ""
 
 #. module: account
@@ -4450,7 +4165,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_cash_diff_income
-#: model:account.account,name:account.2_account_account_us_cash_diff_income
 msgid "Cash Difference Gain"
 msgstr ""
 
@@ -4463,7 +4177,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_cash_diff_expense
-#: model:account.account,name:account.2_account_account_us_cash_diff_expense
 msgid "Cash Difference Loss"
 msgstr ""
 
@@ -4471,7 +4184,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_cash_discount_gain
-#: model:account.account,name:account.2_account_account_us_cash_discount_gain
 msgid "Cash Discount Gain"
 msgstr ""
 
@@ -4479,7 +4191,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_cash_discount_loss
-#: model:account.account,name:account.2_account_account_us_cash_discount_loss
 msgid "Cash Discount Loss"
 msgstr ""
 
@@ -4499,19 +4210,9 @@ msgid "Cash Discount Write-Off Loss Account"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.1_cash_journal_default_account_155
-msgid "Cash Furn. Shop"
-msgstr ""
-
-#. module: account
 #: model:ir.actions.act_window,name:account.action_view_bank_statement_tree
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Cash Registers"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.1_cash_journal_default_account_158
-msgid "Cash Restaurant"
 msgstr ""
 
 #. module: account
@@ -4829,11 +4530,6 @@ msgid "Commercial Partner Country"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_common_stock
-msgid "Common Stock"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__invoice_reference_model
 msgid "Communication Standard"
 msgstr ""
@@ -4970,23 +4666,6 @@ msgid "Company related to this journal"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_other_employees_benefits
-msgid ""
-"Company's personnel costs excluding compensations, contributions and "
-"vouchers"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_salaries
-msgid "Compensation paid to employees and workers employed by the company"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_general_subcontracting
-msgid "Compensation to external workers and consultants for services"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__use_sections
 msgid "Composite Report"
 msgstr ""
@@ -4999,11 +4678,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement__balance_end
 msgid "Computed Balance"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_computers
-msgid "Computers"
 msgstr ""
 
 #. module: account
@@ -5090,11 +4764,6 @@ msgid ""
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_buildings
-msgid "Construction of buildings and costs associated to buildings"
-msgstr ""
-
-#. module: account
 #: model:ir.model,name:account.model_res_partner
 msgid "Contact"
 msgstr ""
@@ -5145,45 +4814,18 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_cost_of_goods_sold
-#: model:account.account,name:account.2_account_account_us_cost_of_goods_sold
-#: model:account.group,name:account.2_us_group_5
 #: model:ir.model.fields.selection,name:account.selection__account_move_line__display_type__cogs
 msgid "Cost of Goods Sold"
 msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_cost_of_production
-#: model:account.account,name:account.2_account_account_us_cost_of_production
 msgid "Cost of Production"
 msgstr ""
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__expense_direct_cost
 msgid "Cost of Revenue"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_equipment
-msgid "Cost of office furniture, fixtures, and business equipment"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_postage
-msgid ""
-"Costs for shipping products or materials to customers or receiving "
-"inventory."
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_disposal_fees
-msgid ""
-"Costs incurred for removal, disposal, or recycling of waste and obsolete "
-"materials"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_marketing
-msgid "Costs related to promoting the business, such as ads, campaigns, etc"
 msgstr ""
 
 #. module: account
@@ -5296,11 +4938,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "Create Payments"
-msgstr ""
-
-#. module: account
-#: model:ir.model,website_form_label:account.model_res_partner
-msgid "Create a Customer"
 msgstr ""
 
 #. module: account
@@ -5593,7 +5230,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_journal.py:0
 #: model:account.account,name:account.1_credit_card
-#: model:account.account,name:account.2_account_account_us_credit_card
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__liability_credit_card
 #: model:ir.model.fields.selection,name:account.selection__account_journal__type__credit
 msgid "Credit Card"
@@ -5781,7 +5417,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_current_assets
-#: model:account.account,name:account.2_account_account_us_current_assets
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_current
 msgid "Current Assets"
 msgstr ""
@@ -5793,7 +5428,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_current_liabilities
-#: model:account.account,name:account.2_account_account_us_current_liabilities
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__liability_current
 msgid "Current Liabilities"
 msgstr ""
@@ -5950,11 +5584,6 @@ msgstr ""
 #. module: account
 #: model:onboarding.onboarding.step,description:account.onboarding_onboarding_step_base_document_layout
 msgid "Customize the look of your documents."
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_import_fees
-msgid "Customs fees incurred while importing goods from outside of the US"
 msgstr ""
 
 #. module: account
@@ -6320,7 +5949,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_deferred_revenue
-#: model:account.account,name:account.2_account_account_us_deferred_revenue
 msgid "Deferred Revenue"
 msgstr ""
 
@@ -6398,26 +6026,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__delivery_date
 #: model:ir.model.fields,field_description:account.field_account_move__delivery_date
 msgid "Delivery Date"
-msgstr ""
-
-#. module: account
-#: model:account.account.tag,name:account.demo_ceo_wages_account
-msgid "Demo CEO Wages Account"
-msgstr ""
-
-#. module: account
-#: model:account.account.tag,name:account.demo_capital_account
-msgid "Demo Capital Account"
-msgstr ""
-
-#. module: account
-#: model:account.account.tag,name:account.demo_sale_of_land_account
-msgid "Demo Sale of Land Account"
-msgstr ""
-
-#. module: account
-#: model:account.account.tag,name:account.demo_stock_account
-msgid "Demo Stock Account"
 msgstr ""
 
 #. module: account
@@ -6503,11 +6111,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__direction_sign
 #: model:ir.model.fields,field_description:account.field_account_move__direction_sign
 msgid "Direction Sign"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_disability_insurance
-msgid "Disability Insurance"
 msgstr ""
 
 #. module: account
@@ -6827,11 +6430,6 @@ msgid "Display the total amount of an invoice in letters"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_disposal_fees
-msgid "Disposal Fees"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__repartition_line_ids
 msgid "Distribution"
 msgstr ""
@@ -6869,13 +6467,7 @@ msgid "Distribution when the tax is used on an invoice"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_distributions
-msgid "Distributions"
-msgstr ""
-
-#. module: account
 #: model:account.account,name:account.1_dividends
-#: model:account.account,name:account.2_account_account_us_dividends
 msgid "Dividends"
 msgstr ""
 
@@ -6907,7 +6499,6 @@ msgstr ""
 
 #. module: account
 #: model:account.fiscal.position,name:account.1_template_generic_domestic_fiscal_position
-#: model:account.fiscal.position,name:account.2_account_fiscal_position_us_domestic
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_tax_search
 msgid "Domestic"
@@ -7098,11 +6689,6 @@ msgid "Due Terms"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_subscriptions
-msgid "Dues & Subscriptions"
-msgstr ""
-
-#. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/section_and_note_fields_backend/section_and_note_fields_backend.xml:0
 msgid "Duplicate"
@@ -7253,11 +6839,6 @@ msgid "Edit Tax amounts if you encounter rounding issues."
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_training
-msgid "Education and training fees not including food and drinks"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "Electronic Data Interchange"
 msgstr ""
@@ -7301,43 +6882,12 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_employee_payroll_taxes
-#: model:account.account,name:account.2_account_account_us_employee_payroll_taxes
 msgid "Employee Payroll Taxes"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_commissions
-msgid "Employees Commissions"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_commissions
-msgid "Employees commissions and bonuses"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_healthcare
-msgid "Employees medical, dental, and vision benefits"
-msgstr ""
-
-#. module: account
 #: model:account.account,name:account.1_employer_payroll_taxes
-#: model:account.account,name:account.2_account_account_us_employer_payroll_taxes
 msgid "Employer Payroll Taxes"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_unemployment_insurance
-msgid ""
-"Employer contributions to state (SUI) or federal unemployment insurance "
-"programs"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_payroll_tax
-msgid ""
-"Employer's portion of payroll-related taxes (eg. Social Security, Medicare, "
-"FUTA/SUTA)"
 msgstr ""
 
 #. module: account
@@ -7471,16 +7021,6 @@ msgid "Epd Needed"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_equipment
-msgid "Equipment and Furniture"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_machines
-msgid "Equipment, machinery and tools directly related to your business"
-msgstr ""
-
-#. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/account_type_selection/account_type_selection.js:0
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__equity
@@ -7571,7 +7111,6 @@ msgstr ""
 #: code:addons/account/models/chart_template.py:0
 #: code:addons/account/static/src/components/account_payment_field/account_payment.xml:0
 #: model:account.journal,name:account.1_exch
-#: model:account.journal,name:account.2_exch
 msgid "Exchange Difference"
 msgstr ""
 
@@ -7647,24 +7186,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__expense
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
 msgid "Expenses"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_meals
-msgid "Expenses incurred when eating or drinking at bars or restaurants"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_vehicles_expense
-msgid ""
-"Expenses made for the repair and maintenance of company cars and trucks"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_computers
-msgid ""
-"Expenses made for the repair and maintenance of laptops, peripherals, and "
-"computing equipment"
 msgstr ""
 
 #. module: account
@@ -7782,11 +7303,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_company__fiscalyear_last_month__2
 msgid "February"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_federal_income_tax
-msgid "Federal Income Tax"
 msgstr ""
 
 #. module: account
@@ -8003,11 +7519,6 @@ msgid "Fixed Assets"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_airfare
-msgid "Flights or expenses related to air travel by plane"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_report_column__figure_type__float
 #: model:ir.model.fields.selection,name:account.selection__account_report_expression__figure_type__float
 msgid "Float"
@@ -8073,18 +7584,6 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_food
-msgid ""
-"Food or drinks incurred outside of bars or restaurants, like receptions, "
-"canteen and food delivery, etc"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_food
-msgid "Food: Catering & Delivery"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.email_template_mail_gateway_failed
 msgid "For any other question, write to"
 msgstr ""
@@ -8145,13 +7644,11 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_income_currency_exchange
-#: model:account.account,name:account.2_account_account_us_income_currency_exchange
 msgid "Foreign Exchange Gain"
 msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_expense_currency_exchange
-#: model:account.account,name:account.2_account_account_us_expense_currency_exchange
 msgid "Foreign Exchange Loss"
 msgstr ""
 
@@ -8162,7 +7659,6 @@ msgstr ""
 
 #. module: account
 #: model:account.fiscal.position,name:account.1_template_generic_export_fiscal_position
-#: model:account.fiscal.position,name:account.2_account_fiscal_position_us_export
 msgid "Foreign Trade"
 msgstr ""
 
@@ -8295,11 +7791,6 @@ msgid ""
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_fuel
-msgid "Fuel"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_register__installments_mode__full
 msgid "Full Amount"
 msgstr ""
@@ -8318,16 +7809,6 @@ msgstr ""
 #. module: account
 #: model:res.groups,comment:account.group_account_manager
 msgid "Full access, including configuration rights."
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_transfer_account_id
-msgid "Funds in Transit"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_furniture
-msgid "Furniture & Fixtures"
 msgstr ""
 
 #. module: account
@@ -8355,11 +7836,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_partner_property_form
 msgid "General"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_general_subcontracting
-msgid "General Subcontracting"
 msgstr ""
 
 #. module: account
@@ -8429,11 +7905,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:account.selection__account_tax__tax_scope__consu
 #: model_terms:ir.ui.view,arch_db:account.view_account_tax_search
 msgid "Goods"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_ground_transportation
-msgid "Ground Transportation"
 msgstr ""
 
 #. module: account
@@ -8600,11 +8071,6 @@ msgid "Hash integrity result PDF"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_healthcare
-msgid "Healthcare Benefits"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.autopost_bills_wizard
 msgid "Hey there !"
 msgstr ""
@@ -8676,16 +8142,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_line__horizontal_split_side
 msgid "Horizontal Split Side"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_hotels
-msgid "Hotel or accommodation expenses incurred during business trips"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_hotels
-msgid "Hotels"
 msgstr ""
 
 #. module: account
@@ -9040,11 +8496,6 @@ msgid "Import .qif files"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_import_fees
-msgid "Import Fees"
-msgstr ""
-
-#. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Import Template for Bills"
@@ -9089,11 +8540,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Import your bank statements in QIF"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_improvements
-msgid "Improvements"
 msgstr ""
 
 #. module: account
@@ -9213,16 +8659,6 @@ msgid "Income Account"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_state_income_tax
-msgid "Income taxes owed to state taxing authorities"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_federal_income_tax
-msgid "Income taxes owed to the U.S. federal government"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "Incoming Payments"
 msgstr ""
@@ -9310,23 +8746,6 @@ msgid "Installments Switch Html"
 msgstr ""
 
 #. module: account
-#: model:account.group,name:account.2_us_group_655
-msgid "Insurance Expenses"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_professional_liability_insurance
-msgid "Insurance for damage caused to third parties"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_compensation_insurance
-msgid ""
-"Insurance premiums that cover medical costs and wage replacement for "
-"employees injured on the job"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_report_column__figure_type__integer
 #: model:ir.model.fields.selection,name:account.selection__account_report_expression__figure_type__integer
 msgid "Integer"
@@ -9340,11 +8759,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__transfer_account_id
 msgid "Inter-Banks Transfer Account"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_loan_interest_expense
-msgid "Interest paid on loans or lines of credit"
 msgstr ""
 
 #. module: account
@@ -9385,7 +8799,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.reconcile.model,name:account.1_internal_transfer_reco
-#: model:account.reconcile.model,name:account.2_internal_transfer_reco
 #: model:ir.actions.act_window,name:account.action_account_payments_transfer
 msgid "Internal Transfers"
 msgstr ""
@@ -9477,13 +8890,6 @@ msgstr ""
 #: code:addons/account/models/account_report.py:0
 msgid ""
 "Invalid formula for expression '%(label)s' of line '%(line)s': %(formula)s"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_inventory_valuation
-#: model:account.journal,name:account.1_inventory_valuation
-#: model:account.journal,name:account.2_inventory_valuation
-msgid "Inventory Valuation"
 msgstr ""
 
 #. module: account
@@ -9859,6 +9265,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:account.view_partner_property_form
 msgid "Invoicing"
+msgstr ""
+
+#. module: account
+#: model:res.groups,name:account.group_account_basic
+msgid "Invoicing & Banks"
 msgstr ""
 
 #. module: account
@@ -10362,11 +9773,6 @@ msgid "Label on PoS Receipts"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_land
-msgid "Land (not built)"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__lang
 msgid "Language"
 msgstr ""
@@ -10561,11 +9967,6 @@ msgid "Left to Pay:"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_legal
-msgid "Legal"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__invoice_legal_notes
 msgid "Legal Notes"
 msgstr ""
@@ -10626,16 +10027,6 @@ msgid "Liability"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_licenses
-msgid "Licenses and Permits"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_software
-msgid "Licenses or computer services (like repairs or upgrades)"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__line_ids
 msgid "Line"
 msgstr ""
@@ -10652,12 +10043,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_report.py:0
 msgid "Line \"%s\" defines itself as its parent."
-msgstr ""
-
-#. module: account
-#: model:account.reconcile.model,name:account.1_reconcile_from_label
-#: model:account.reconcile.model,name:account.2_reconcile_from_label
-msgid "Line with Bank Fees"
 msgstr ""
 
 #. module: account
@@ -10693,21 +10078,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__load_more_limit
 msgid "Load More Limit"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_loan_interest_expense
-msgid "Loan Interest Expense"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_property_tax
-msgid "Local taxes that have to be paid due to the ownership of property"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_local_tax
-msgid "Local/City Tax"
 msgstr ""
 
 #. module: account
@@ -10779,11 +10149,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 msgid "MISC"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_machines
-msgid "Machines & Tools"
 msgstr ""
 
 #. module: account
@@ -10955,11 +10320,6 @@ msgid "Mark as fully paid"
 msgstr ""
 
 #. module: account
-#: model:account.group,name:account.2_us_group_67
-msgid "Marketing Expenses"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_reconcile_model__match_label__match_regex
 msgid "Match Regex"
 msgstr ""
@@ -11026,16 +10386,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_company__fiscalyear_last_month__5
 msgid "May"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_meals
-msgid "Meals & Entertainment"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_subscriptions
-msgid "Membership fees for industry groups, professional associations, etc"
 msgstr ""
 
 #. module: account
@@ -11117,11 +10467,6 @@ msgid "Method"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_ground_transportation
-msgid "Mileage, taxi and parking"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Misc. Operations"
 msgstr ""
@@ -11136,21 +10481,10 @@ msgid "Miscellaneous"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_expense
-msgid "Miscellaneous Expenses"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_misc_fixed_assets
-msgid "Miscellaneous Fixed Assets"
-msgstr ""
-
-#. module: account
 #. odoo-python
 #: code:addons/account/models/account_journal.py:0
 #: code:addons/account/models/chart_template.py:0
 #: model:account.journal,name:account.1_general
-#: model:account.journal,name:account.2_general
 msgid "Miscellaneous Operations"
 msgstr ""
 
@@ -11362,11 +10696,6 @@ msgid "Name Placeholder"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_bank_fees
-msgid "Nasty charges and interests from your bank"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Navigate easily through reports and see what is behind the numbers"
 msgstr ""
@@ -11462,17 +10791,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__next_activity_type_id
 msgid "Next Activity"
-msgstr ""
-
-#. module: account
-#: model:ir.model.fields,field_description:account.field_account_account__activity_calendar_event_id
-#: model:ir.model.fields,field_description:account.field_account_bank_statement_line__activity_calendar_event_id
-#: model:ir.model.fields,field_description:account.field_account_journal__activity_calendar_event_id
-#: model:ir.model.fields,field_description:account.field_account_move__activity_calendar_event_id
-#: model:ir.model.fields,field_description:account.field_account_payment__activity_calendar_event_id
-#: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__activity_calendar_event_id
-#: model:ir.model.fields,field_description:account.field_res_partner_bank__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
 msgstr ""
 
 #. module: account
@@ -11642,14 +10960,12 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_non_current_liabilities
-#: model:account.account,name:account.2_account_account_us_non_current_liabilities
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__liability_non_current
 msgid "Non-current Liabilities"
 msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_non_current_assets
-#: model:account.account,name:account.2_account_account_us_non_current_assets
 msgid "Non-current assets"
 msgstr ""
 
@@ -11900,41 +11216,6 @@ msgid "Off-Balance Sheet"
 msgstr ""
 
 #. module: account
-#: model:account.group,name:account.2_us_group_651
-msgid "Office Expenses"
-msgstr ""
-
-#. module: account
-#: model:account.account.tag,name:account.demo_office_furniture_account
-msgid "Office Furniture"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_office_maintenance
-msgid "Office Maintenance"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_office_rent
-msgid "Office Rent"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_office_services
-msgid "Office Services"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_office_supplies
-msgid "Office Supplies"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_furniture
-msgid "Office desks, chairs, shelving, etc"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_term__early_pay_discount_computation__included
 msgid "On early payment"
 msgstr ""
@@ -12148,11 +11429,6 @@ msgid "Operating Activities"
 msgstr ""
 
 #. module: account
-#: model:account.group,name:account.2_us_group_6
-msgid "Operating Expenses"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
 msgid "Operation Templates"
 msgstr ""
@@ -12248,19 +11524,12 @@ msgid "Other"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_other_employees_benefits
-msgid "Other Employees Benefits"
-msgstr ""
-
-#. module: account
-#: model:account.group,name:account.2_us_group_7
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__expense_other
 msgid "Other Expenses"
 msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_other_income
-#: model:account.account,name:account.2_account_account_us_other_income
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__income_other
 msgid "Other Income"
 msgstr ""
@@ -12268,16 +11537,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Other Info"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_other_property
-msgid "Other property"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_other_property
-msgid "Other type of property, like plants, machinery or various equipment"
 msgstr ""
 
 #. module: account
@@ -12317,7 +11576,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_account_journal_payment_credit_account_id
-#: model:account.account,name:account.2_account_journal_payment_credit_account_id
 msgid "Outstanding Payments"
 msgstr ""
 
@@ -12330,7 +11588,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.account,name:account.1_account_journal_payment_debit_account_id
-#: model:account.account,name:account.2_account_journal_payment_debit_account_id
 msgid "Outstanding Receipts"
 msgstr ""
 
@@ -12388,9 +11645,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_owner_current_account
-#: model:account.account,name:account.2_account_account_us_owner_current_account
-#: model:account.reconcile.model,name:account.1_owner_current_account_model
-#: model:account.reconcile.model,name:account.2_owner_current_account_model
 msgid "Owner's Current Account"
 msgstr ""
 
@@ -12864,11 +12118,6 @@ msgid "Payment terms: 30 Days, 2% Early Payment Discount under 7 days"
 msgstr ""
 
 #. module: account
-#: model_terms:account.payment.term,note:account.account_payment_term_advance
-msgid "Payment terms: 30% Advance End of Following Month"
-msgstr ""
-
-#. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_advance_60days
 msgid "Payment terms: 30% Now, Balance 60 Days"
 msgstr ""
@@ -12940,21 +12189,6 @@ msgid "Payments that have been reconciled with this invoice."
 msgstr ""
 
 #. module: account
-#: model:account.group,name:account.2_us_group_61
-msgid "Payroll Expenses"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_payroll_tax
-msgid "Payroll Tax"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_pension
-msgid "Pension"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_term_line__value__percent
 msgid "Percent"
 msgstr ""
@@ -13017,12 +12251,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Phishing risk: Medium"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_internet
-msgid ""
-"Phone and internet bills from your telco provider for business operations"
 msgstr ""
 
 #. module: account
@@ -13102,11 +12330,6 @@ msgid "Post Payments"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_postage
-msgid "Postage and Delivery"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_move__state__posted
 #: model:ir.model.fields.selection,name:account.selection__account_move__status_in_payment__posted
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
@@ -13182,27 +12405,12 @@ msgid ""
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_disability_insurance
-msgid ""
-"Premiums for short-term or long-term disability coverage provided to "
-"employees"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_auto_insurance
-msgid ""
-"Premiums paid for insurance coverage on company-owned or leased vehicles"
-msgstr ""
-
-#. module: account
 #: model:account.account,name:account.1_prepaid_expenses
-#: model:account.account,name:account.2_account_account_us_prepaid_expenses
 msgid "Prepaid Expenses"
 msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_prepayments
-#: model:account.account,name:account.2_account_account_us_prepayments
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_prepayments
 msgid "Prepayments"
 msgstr ""
@@ -13283,11 +12491,6 @@ msgid "Print checks to pay your vendors"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_printing_and_reproduction
-msgid "Printing and Reproduction"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__non_deductible_account_id
 msgid "Private Share Account"
 msgstr ""
@@ -13341,7 +12544,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_income
-#: model:account.account,name:account.2_account_account_us_income
 msgid "Product Sales"
 msgstr ""
 
@@ -13356,13 +12558,6 @@ msgid "Product Variant"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_printing_and_reproduction
-msgid ""
-"Production of printed or digital materials, such as photocopies, brochures, "
-"flyers, manuals."
-msgstr ""
-
-#. module: account
 #: model:ir.actions.act_window,name:account.product_product_action_purchasable
 #: model:ir.actions.act_window,name:account.product_product_action_sellable
 #: model:ir.model.fields.selection,name:account.selection__account_account_tag__applicability__products
@@ -13373,28 +12568,12 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_to_receive_rec
-#: model:account.account,name:account.2_account_account_us_to_receive_rec
 msgid "Products to receive"
 msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Professional %"
-msgstr ""
-
-#. module: account
-#: model:account.group,name:account.2_us_group_62
-msgid "Professional Fees"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_professional_insurance
-msgid "Professional Insurance"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_professional_liability_insurance
-msgid "Professional Liability Insurance"
 msgstr ""
 
 #. module: account
@@ -13442,11 +12621,6 @@ msgid "Property Outbound Payment Method Line"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_property_tax
-msgid "Property Tax"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid ""
 "Propose to validate bills automatically when AI accuracy is right 3 times in"
@@ -13457,11 +12631,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:account.field_mail_mail__account_audit_log_restricted
 #: model:ir.model.fields,field_description:account.field_mail_message__account_audit_log_restricted
 msgid "Protected by restricted Audit Logs"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_public_transportation
-msgid "Public Transportation"
 msgstr ""
 
 #. module: account
@@ -13514,33 +12683,15 @@ msgid "Purchase of Equipments"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_vehicles
-msgid ""
-"Purchase of a car or truck, including second hand or after-lease contract"
-msgstr ""
-
-#. module: account
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.journal,name:account.1_purchase
-#: model:account.journal,name:account.2_purchase
 #: model:ir.actions.act_window,name:account.action_account_moves_journal_purchase
 #: model:ir.model.fields.selection,name:account.selection__account_tax__type_tax_use__purchase
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Purchases"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_improvements
-msgid ""
-"Purchases of installations related to buildings, like solar panels or HVAC"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_land
-msgid "Purchases of land without buildings"
 msgstr ""
 
 #. module: account
@@ -13609,27 +12760,13 @@ msgid "RD Expenses"
 msgstr ""
 
 #. module: account
-#: model:ir.model.fields,field_description:account.field_account_account__rating_ids
-#: model:ir.model.fields,field_description:account.field_account_bank_statement_line__rating_ids
-#: model:ir.model.fields,field_description:account.field_account_journal__rating_ids
-#: model:ir.model.fields,field_description:account.field_account_move__rating_ids
-#: model:ir.model.fields,field_description:account.field_account_payment__rating_ids
-#: model:ir.model.fields,field_description:account.field_account_reconcile_model__rating_ids
-#: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__rating_ids
-#: model:ir.model.fields,field_description:account.field_account_tax__rating_ids
-#: model:ir.model.fields,field_description:account.field_res_company__rating_ids
-#: model:ir.model.fields,field_description:account.field_res_partner_bank__rating_ids
-msgid "Ratings"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_raw_materials
-msgid "Raw Materials"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_resequence_view
 msgid "Re-Sequence"
+msgstr ""
+
+#. module: account
+#: model:res.groups,name:account.group_account_readonly
+msgid "Read-only"
 msgstr ""
 
 #. module: account
@@ -13937,17 +13074,6 @@ msgid "Rent"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_office_rent
-msgid "Rent or lease of buildings"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_vehicle_rent
-msgid ""
-"Rental of cars or trucks, including shared services, but excluding leasing"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_resequence_wizard__ordering__date
 msgid "Reorder by accounting date"
 msgstr ""
@@ -14107,14 +13233,8 @@ msgid "Restrictive Audit Trail"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_pension
-msgid "Retirement plans costs (401K match)"
-msgstr ""
-
-#. module: account
 #. odoo-python
 #: code:addons/account/wizard/accrued_orders.py:0
-#: model:account.group,name:account.2_us_group_4
 #: model:ir.model.fields,field_description:account.field_digest_digest__kpi_account_total_revenue
 #: model:ir.model.fields.selection,name:account.selection__account_automatic_entry_wizard__account_type__income
 msgid "Revenue"
@@ -14367,8 +13487,8 @@ msgid "STANDARD TERMS AND CONDITIONS OF SALE"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_salaries
-msgid "Salaries & Wages"
+#: model:account.journal,name:account.1_hr_payroll_account_journal
+msgid "Salaries"
 msgstr ""
 
 #. module: account
@@ -14378,7 +13498,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_salary_payable
-#: model:account.account,name:account.2_account_account_us_salary_payable
 msgid "Salary Payable"
 msgstr ""
 
@@ -14396,7 +13515,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 #: model:account.journal,name:account.1_sale
-#: model:account.journal,name:account.2_sale
 #: model:ir.actions.act_window,name:account.action_account_moves_journal_sales
 #: model:ir.model.fields.selection,name:account.selection__account_journal__type__sale
 #: model:ir.model.fields.selection,name:account.selection__account_tax__type_tax_use__sale
@@ -14436,7 +13554,6 @@ msgid "Sales Receipt Created"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_sales_tax
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding_sale_tax
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Sales Tax"
@@ -14446,11 +13563,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:account.field_product_product__taxes_id
 #: model:ir.model.fields,field_description:account.field_product_template__taxes_id
 msgid "Sales Taxes"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_sales_tax
-msgid "Sales and use tax paid on purchases where not otherwise recoverable"
 msgstr ""
 
 #. module: account
@@ -14947,20 +14059,6 @@ msgid "Services"
 msgstr ""
 
 #. module: account
-#: model:account.account,description:account.2_account_account_us_administration_fees
-msgid ""
-"Services incurred for the administration of your business (excluding "
-"supplies)"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_office_maintenance
-msgid ""
-"Services related to the maintenance of your worplace, like repair or "
-"janitorial"
-msgstr ""
-
-#. module: account
 #: model:onboarding.onboarding.step,title:account.onboarding_onboarding_step_company_data
 msgid "Set Company Data"
 msgstr ""
@@ -15068,16 +14166,6 @@ msgid ""
 msgstr ""
 
 #. module: account
-#: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__show_aba_routing
-msgid "Show Aba Routing"
-msgstr ""
-
-#. module: account
-#: model:res.groups,name:account.group_account_readonly
-msgid "Show Accounting Features - Readonly"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_res_partner__show_credit_limit
 #: model:ir.model.fields,field_description:account.field_res_users__show_credit_limit
 msgid "Show Credit Limit"
@@ -15103,11 +14191,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__show_refresh_out_einvoices_status_button
 msgid "Show E-Invoice Status Buttons"
-msgstr ""
-
-#. module: account
-#: model:res.groups,name:account.group_account_user
-msgid "Show Full Accounting Features"
 msgstr ""
 
 #. module: account
@@ -15212,16 +14295,6 @@ msgid "Snailmail"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_social_security
-msgid "Social Security"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_software
-msgid "Software"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "Some"
 msgstr ""
@@ -15320,11 +14393,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:account.field_account_payment__state
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
 msgid "State"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_state_income_tax
-msgid "State Income Tax"
 msgstr ""
 
 #. module: account
@@ -15605,9 +14673,6 @@ msgstr ""
 
 #. module: account
 #: model:account.tax.group,name:account.1_tax_group_0
-#: model:account.tax.group,name:account.2_account_tax_group_us_0
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_0
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_0
 msgid "Tax 0%"
 msgstr ""
 
@@ -15617,160 +14682,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.document_tax_totals_template
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Tax 15%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_2_9
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_2_9
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_2_9
-msgid "Tax 2.9%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_4
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_4
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_4
-msgid "Tax 4%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_4_2
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_4_2
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_4_2
-msgid "Tax 4.2%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_4_225
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_4_225
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_4_225
-msgid "Tax 4.225%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_4_5
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_4_5
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_4_5
-msgid "Tax 4.5%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_4_75
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_4_75
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_4_75
-msgid "Tax 4.75%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_4_875
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_4_875
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_4_875
-msgid "Tax 4.875%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_5
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_5
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_5
-msgid "Tax 5%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_5_3
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_5_3
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_5_3
-msgid "Tax 5.3%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_5_5
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_5_5
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_5_5
-msgid "Tax 5.5%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_5_6
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_5_6
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_5_6
-msgid "Tax 5.6%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_5_75
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_5_75
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_5_75
-msgid "Tax 5.75%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_6
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_6
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_6
-msgid "Tax 6%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_6_1
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_6_1
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_6_1
-msgid "Tax 6.1%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_6_25
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_6_25
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_6_25
-msgid "Tax 6.25%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_6_35
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_6_35
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_6_35
-msgid "Tax 6.35%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_6_5
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_6_5
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_6_5
-msgid "Tax 6.5%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_6_625
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_6_625
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_6_625
-msgid "Tax 6.625%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_6_85
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_6_85
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_6_85
-msgid "Tax 6.85%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_6_875
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_6_875
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_6_875
-msgid "Tax 6.875%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_7
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_7
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_7
-msgid "Tax 7%"
-msgstr ""
-
-#. module: account
-#: model:account.tax.group,name:account.2_account_tax_group_us_7_25
-#: model_terms:account.tax,description:account.2_account_tax_us_purchase_7_25
-#: model_terms:account.tax,description:account.2_account_tax_us_sale_7_25
-msgid "Tax 7.25%"
 msgstr ""
 
 #. module: account
@@ -15889,13 +14800,11 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_tax_paid
-#: model:account.account,name:account.2_account_account_us_tax_paid
 msgid "Tax Paid"
 msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_tax_payable
-#: model:account.account,name:account.2_account_account_us_tax_payable
 msgid "Tax Payable"
 msgstr ""
 
@@ -15906,7 +14815,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_tax_receivable
-#: model:account.account,name:account.2_account_account_us_tax_receivable
 msgid "Tax Receivable"
 msgstr ""
 
@@ -15917,7 +14825,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_tax_received
-#: model:account.account,name:account.2_account_account_us_tax_received
 msgid "Tax Received"
 msgstr ""
 
@@ -16023,7 +14930,6 @@ msgstr ""
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_account.py:0
-#: model:account.group,name:account.2_us_group_8
 #: model:ir.actions.act_window,name:account.action_tax_form
 #: model:ir.model.fields,field_description:account.field_account_fiscal_position__tax_ids
 #: model:ir.model.fields,field_description:account.field_account_move_line__tax_ids
@@ -16135,21 +15041,6 @@ msgid ""
 "This is a regex that can include all the following capture groups: prefix1, year, prefix2, month, prefix3, seq, suffix.\n"
 "The prefix* groups are the separators between the year, month and the actual increasing sequence number (seq).\n"
 "e.g: ^(?P<prefix1>.*?)(?P<year>\\d{4})(?P<prefix2>\\D*?)(?P<month>\\d{2})(?P<prefix3>\\D+?)(?P<seq>\\d+)(?P<suffix>\\D*?)$"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_technology
-msgid "Technological products like laptops, desktops, servers, etc."
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_technology
-msgid "Technology"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_internet
-msgid "Telephone & Internet"
 msgstr ""
 
 #. module: account
@@ -17808,11 +16699,6 @@ msgid "Trade %s"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_training
-msgid "Training and Documentation"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__transaction_details
 msgid "Transaction Details"
 msgstr ""
@@ -17871,16 +16757,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/wizard/account_automatic_entry_wizard.py:0
 msgid "Transfer to %s"
-msgstr ""
-
-#. module: account
-#: model:account.group,name:account.2_us_group_661
-msgid "Travel Expenses"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_public_transportation
-msgid "Travel expenses done using public transit (metro, bus, tramways, ...)"
 msgstr ""
 
 #. module: account
@@ -17973,13 +16849,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/company.py:0
 #: model:account.account,name:account.1_unaffected_earnings_account
-#: model:account.account,name:account.2_unaffected_earnings_account
 msgid "Undistributed Profits/Losses"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_unemployment_insurance
-msgid "Unemployment Insurance"
 msgstr ""
 
 #. module: account
@@ -18357,17 +17227,6 @@ msgid "User Tax Lock Date"
 msgstr ""
 
 #. module: account
-#: model:account.account,name:account.2_account_account_us_utilities
-#: model:account.group,name:account.2_us_group_64
-msgid "Utilities"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_utilities
-msgid "Utility bills for water, gas, electricity, heating, etc"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_accrued_orders_wizard__currency_id
 #: model:ir.model.fields,help:account.field_account_partial_reconcile__company_currency_id
 msgid "Utility field to express amount currency"
@@ -18454,24 +17313,6 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__variant_report_ids
 msgid "Variants"
-msgstr ""
-
-#. module: account
-#: model:account.account,description:account.2_account_account_us_office_supplies
-msgid ""
-"Various supplies bought for your workplace or office, like pencils, paper, "
-"consumables, etc"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_vehicle_rent
-msgid "Vehicle Rent"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_vehicles
-#: model:account.account,name:account.2_account_account_us_vehicles_expense
-msgid "Vehicles"
 msgstr ""
 
 #. module: account
@@ -18742,13 +17583,7 @@ msgstr ""
 
 #. module: account
 #: model:account.account,name:account.1_wip
-#: model:account.account,name:account.2_account_account_us_wip
 msgid "Work in Progress"
-msgstr ""
-
-#. module: account
-#: model:account.account,name:account.2_account_account_us_compensation_insurance
-msgid "Workers Compensation Insurance"
 msgstr ""
 
 #. module: account
@@ -19538,6 +18373,19 @@ msgid "[Partner id]"
 msgstr ""
 
 #. module: account
+#: model:res.groups,comment:account.group_account_user
+msgid ""
+"access to all Accounting features, including reporting, asset management, "
+"analytic accounting, without configuration rights."
+msgstr ""
+
+#. module: account
+#: model:res.groups,comment:account.group_account_readonly
+msgid ""
+"access to all the accounting data but in readonly mode, no actions allowed."
+msgstr ""
+
+#. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "account.move.line"
@@ -19551,6 +18399,11 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the invoice"
+msgstr ""
+
+#. module: account
+#: model:res.groups,comment:account.group_account_basic
+msgid "adds the accounting dashboard, bank management and follow-up reports."
 msgstr ""
 
 #. module: account
