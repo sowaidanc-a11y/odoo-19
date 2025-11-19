@@ -32,25 +32,24 @@ class CRMHelpers(models.Model):
     @api.model
     def lead_vals_from_response(self, lead_type, team_id, tag_ids, user_id, company_data, people_data):
         country_id = self.env['res.country'].search([('code', '=', company_data['country_code'])]).id
-        website_url = 'https://www.%s' % company_data['domain'] if company_data['domain'] else False
         lead_vals = {
             # Lead vals from record itself
             'type': lead_type,
             'team_id': team_id,
             'tag_ids': [(6, 0, tag_ids)],
             'user_id': user_id,
-            'reveal_id': company_data['clearbit_id'],
             # Lead vals from data
             'name': company_data['name'] or company_data['domain'],
-            'partner_name': company_data['legal_name'] or company_data['name'],
-            'email_from': next(iter(company_data.get('email', [])), ''),
-            'phone': company_data['phone'] or (company_data['phone_numbers'] and company_data['phone_numbers'][0]) or '',
-            'website': website_url,
-            'street': company_data['location'],
+            'partner_name': company_data['name'],
+            'email_from': company_data['email'],
+            'phone': company_data['phone'],
+            'website': company_data['website'],
+            'street': company_data['street'],
+            'street2': company_data['street2'],
             'city': company_data['city'],
-            'zip': company_data['postal_code'],
+            'zip': company_data['zip'],
             'country_id': country_id,
-            'state_id': self._find_state_id(company_data['state_code'], country_id),
+            'state_id': self._find_state_id(company_data['state_name'], country_id),
         }
 
         # If type is people then add first contact in lead data
@@ -63,8 +62,8 @@ class CRMHelpers(models.Model):
         return lead_vals
 
     @api.model
-    def _find_state_id(self, state_code, country_id):
-        state_id = self.env['res.country.state'].search([('code', '=', state_code), ('country_id', '=', country_id)])
+    def _find_state_id(self, state_name, country_id):
+        state_id = self.env['res.country.state'].search([('name', '=ilike', state_name), ('country_id', '=', country_id)])
         if state_id:
             return state_id.id
         return False

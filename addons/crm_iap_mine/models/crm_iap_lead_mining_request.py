@@ -3,7 +3,7 @@
 
 import logging
 
-from odoo import api, fields, models, _
+from odoo import api, fields, models, _, release
 from odoo.addons.iap.tools import iap_tools
 from odoo.exceptions import UserError
 from odoo.tools import is_html_empty
@@ -203,13 +203,15 @@ class CRMLeadMiningRequest(models.Model):
             'search_type': self.search_type,
             'countries': [{
                 'code': country.code,
-                'states': self.state_ids.filtered(lambda state: state in country.state_ids).mapped('code'),
+                'states': self.state_ids.filtered(lambda state: state in country.state_ids).mapped('name'),
             } for country in self.country_ids],
         }
 
         if self.filter_on_size:
-            payload.update({'company_size_min': self.company_size_min,
-                            'company_size_max': self.company_size_max})
+            payload.update({'number_of_employees': {
+                'company_size_min': self.company_size_min,
+                'company_size_max': self.company_size_max}
+            })
         if self.industry_ids:
             # accumulate all reveal_ids (separated by ',') into one list
             # eg: 3 records with values: "175,176", "177" and "190,191"
@@ -240,9 +242,12 @@ class CRMLeadMiningRequest(models.Model):
         reveal_account = self.env['iap.account'].get('reveal')
         dbuuid = self.env['ir.config_parameter'].sudo().get_param('database.uuid')
         params = {
+            'db_uuid': dbuuid,
+            'db_version': release.version,
+            'db_lang': self.env.lang,
             'account_token': reveal_account.account_token,
-            'dbuuid': dbuuid,
-            'data': server_payload
+            'country_code': self.env.company.country_id.code,
+            'query': server_payload
         }
         try:
             response = self._iap_contact_mining(params, timeout=300)
@@ -259,38 +264,24 @@ class CRMLeadMiningRequest(models.Model):
             raise UserError(_("Your request could not be executed: %s", e))
 
     def _iap_contact_mining(self, params, timeout=300):
-        endpoint = self.env['ir.config_parameter'].sudo().get_param('reveal.endpoint', DEFAULT_ENDPOINT) + '/iap/clearbit/2/lead_mining_request'
+        endpoint = self.env['ir.config_parameter'].sudo().get_param('reveal.endpoint', DEFAULT_ENDPOINT) + '/api/dnb/1/search_by_criteria'
         return iap_tools.iap_jsonrpc(endpoint, params=params, timeout=timeout)
 
     def _create_leads_from_response(self, result):
         """ This method will get the response from the service and create the leads accordingly """
         self.ensure_one()
         lead_vals_list = []
-        messages_to_post = {}
         for data in result:
             lead_vals_list.append(self._lead_vals_from_response(data))
 
-            template_values = data['company_data']
-            template_values.update({
-                'flavor_text': _("Opportunity created by Odoo Lead Generation"),
-                'people_data': data.get('people_data'),
-            })
-            messages_to_post[data['company_data']['clearbit_id']] = template_values
         leads = self.env['crm.lead'].create(lead_vals_list)
-        for lead in leads:
-            if messages_to_post.get(lead.reveal_id):
-                lead.message_post_with_source(
-                    'iap_mail.enrich_company',
-                    render_values=messages_to_post[lead.reveal_id],
-                    subtype_xmlid='mail.mt_note',
-                )
 
     # Methods responsible for format response data into valid odoo lead data
     @api.model
     def _lead_vals_from_response(self, data):
         self.ensure_one()
-        company_data = data.get('company_data')
-        people_data = data.get('people_data')
+        company_data = data
+        people_data = []
         lead_vals = self.env['crm.iap.lead.helpers'].lead_vals_from_response(self.lead_type, self.team_id.id, self.tag_ids.ids, self.user_id.id, company_data, people_data)
         lead_vals['lead_mining_request_id'] = self.id
         return lead_vals
