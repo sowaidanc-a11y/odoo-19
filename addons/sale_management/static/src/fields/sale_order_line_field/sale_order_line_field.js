@@ -20,7 +20,7 @@ patch(SaleOrderLineListRenderer.prototype, {
 
     getRowClass(record) {
         let rowClasses = super.getRowClass(record);
-        if (record.data.is_optional || this.shouldCollapse(record, 'is_optional')) {
+        if (this.shouldCollapse(record, 'is_optional')) {
             rowClasses += ' text-primary';
         }
         return rowClasses;

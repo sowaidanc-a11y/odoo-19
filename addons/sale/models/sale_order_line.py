@@ -312,13 +312,13 @@ class SaleOrderLine(models.Model):
     )  # The section or subsection this line belongs to.
     collapse_prices = fields.Boolean(
         string="Collapse Prices",
-        copy=True,
         default=False,
+        copy=True,
     )  # Whether this section's lines' prices will be hidden in reports and in the portal.
     collapse_composition = fields.Boolean(
         string="Collapse Composition",
-        copy=True,
         default=False,
+        copy=True,
     )  # Whether this section's lines will be hidden in reports and in the portal.
 
     #=== COMPUTE METHODS ===#
